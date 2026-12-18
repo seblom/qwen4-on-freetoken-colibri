@@ -1,0 +1,31 @@
+def solve(data):
+    """Count log lines by level (INFO/WARN/ERROR).
+
+    Input: JSON-compatible list of log lines "LEVEL message" (a single
+    string is also tolerated). Output: JSON-compatible dict mapping the
+    uppercase levels present to their counts; zero counts are omitted.
+    """
+    counts = {"INFO": 0, "WARN": 0, "ERROR": 0}
+
+    if isinstance(data, str):
+        lines = data.splitlines()
+    elif isinstance(data, (list, tuple)):
+        lines = data
+    else:
+        lines = []
+
+    for line in lines:
+        if not isinstance(line, str):
+            continue
+        parts = line.strip().split(None, 1)
+        if len(parts) < 2:
+            # empty line or line without a message
+            continue
+        level, message = parts[0], parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+
+    return {level: count for level, count in counts.items() if count}
+

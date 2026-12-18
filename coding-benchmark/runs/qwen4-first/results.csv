@@ -1,0 +1,5 @@
+id,category,difficulty,mode,attempt,status,passed,score,passed_tests,total_tests,syntax,seconds,ttft,prompt_tokens,completion_tokens,reasoning_tokens,prefill_tps,generation_tps,peak_vram_mib,peak_ram_mib,peak_gpu_temp,peak_gpu_watts,peak_gpu_util
+P01,Python,facile,off,1,evaluated,False,20.0,0,3,True,6.213043405001372,2.4722592570014967,142,139,,105.71353446116241,61.17936708127306,6885.0,27283,41.81,78.71,95.0
+P01,Python,facile,off,2,evaluated,False,20.0,0,3,True,6.18907192199913,2.43278121000003,586,139,,338.8768329882536,56.02594828962132,6885.0,27309,43.59,78.79,97.0
+P01,Python,facile,off,3,evaluated,False,20.0,0,3,True,6.1775263939998695,2.4263416539997706,1030,139,,338.6654942295589,56.238797078779726,6885.0,27309,44.78,78.75,97.0
+P08,Python,avanzato,off,1,evaluated,False,20.0,0,4,True,9.277808950999315,2.423660614000255,143,310,,107.06435597408345,61.64963486370084,6885.0,27354,46.44,79.06,95.0

@@ -1,0 +1,18 @@
+import json
+import html
+
+def solve(data):
+    def escape_string(s):
+        if isinstance(s, str):
+            return html.escape(s, quote=True)
+        return s
+    
+    def process_item(item):
+        if isinstance(item, dict):
+            return {key: process_item(value) for key, value in item.items()}
+        elif isinstance(item, list):
+            return [process_item(element) for element in item]
+        else:
+            return escape_string(item)
+    
+    return process_item(data)

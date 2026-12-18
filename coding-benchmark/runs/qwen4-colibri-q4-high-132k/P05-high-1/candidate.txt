@@ -1,0 +1,42 @@
+"""RFC 7396 JSON Merge Patch (Python 3.11 standard library only)."""
+
+from copy import deepcopy
+
+
+def _merge_patch(target, patch):
+    """Apply RFC 7396 merge patch semantics.
+
+    - If ``patch`` is not an object (null, array, scalar, string, number,
+      boolean) it replaces the target value entirely.
+    - If ``patch`` is an object, it is merged recursively into the target
+      object; a ``null`` value removes the corresponding key.
+    """
+    if not isinstance(patch, dict):
+        # null / array / scalar -> full replacement
+        return deepcopy(patch)
+
+    if not isinstance(target, dict):
+        target = {}
+
+    result = deepcopy(target)
+
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        else:
+            result[key] = _merge_patch(target.get(key), value)
+
+    return result
+
+
+def solve(data, patch=None):
+    """Apply a JSON Merge Patch to ``data`` and return the result.
+
+    Accepts either ``solve(data, patch)`` or a single JSON-compatible object
+    shaped as ``{"data": ..., "patch": ...}``.
+    """
+    if patch is None and isinstance(data, dict) and "data" in data and "patch" in data:
+        patch = data["patch"]
+        data = data["data"]
+
+    return _merge_patch(data, patch)

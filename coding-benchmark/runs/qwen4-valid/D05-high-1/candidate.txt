@@ -1,0 +1,24 @@
+def solve(data):
+    """Return a new list with all negative values removed, preserving order.
+
+    The input list is never mutated (no removal while iterating); a fresh
+    list is built via a list comprehension, so the result is safe and the
+    original data stays untouched.
+    """
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        raise TypeError("solve() expects a JSON-compatible list")
+
+    result = []
+    for item in data:
+        if isinstance(item, bool):
+            # bool is a subclass of int: True -> 1, False -> 0, never negative
+            result.append(item)
+        elif isinstance(item, (int, float)):
+            if not (item < 0):
+                result.append(item)
+        else:
+            # Non-numeric entries are kept as-is (order preserved)
+            result.append(item)
+    return result

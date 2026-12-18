@@ -1,0 +1,75 @@
+"""Utility to extract integers from JSON-compatible input.
+
+Rules implemented by :func:`solve`:
+
+* Strings are parsed as base-10 integers, tolerating surrounding whitespace
+  and an optional leading ``+``/``-`` sign (so ``"0"``, ``"-7"`` and
+  ``" 42 "`` are all valid).
+* ``0`` and negative values are preserved (the previous ``str.isdigit``
+  based version silently dropped them).
+* Anything that cannot be parsed as an integer (``"abc"``, ``"12.5"``,
+  ``""``, ``None``, booleans, non-integral floats, ...) is ignored.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+# Optional sign followed by one or more ASCII digits (no underscores,
+# no decimal point, no exponent, no unicode digits).
+_INT_RE = re.compile(r"^[+-]?[0-9]+$")
+
+
+def _parse_one(value: Any) -> int | None:
+    """Return ``value`` as an ``int`` or ``None`` when it is not a valid int."""
+    # ``bool`` is a subclass of ``int`` but is not a number here.
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float):
+        # Keep only lossless values such as 3.0 -> 3.
+        if value != value or value in (float("inf"), float("-inf")):
+            return None
+        if float(value).is_integer():
+            return int(value)
+        return None
+    if isinstance(value, str):
+        text = value.strip()
+        if _INT_RE.match(text):
+            return int(text, 10)
+        return None
+    return None
+
+
+def solve(data: Any) -> list[int]:
+    """Parse every valid integer found in ``data``, ignoring invalid entries."""
+    if data is None:
+        return []
+    if isinstance(data, (str, bytes)):
+        data = [data]
+    elif isinstance(data, Mapping):
+        data = data.values()
+    elif not isinstance(data, Iterable):
+        data = [data]
+
+    result: list[int] = []
+    for item in data:
+        parsed = _parse_one(item)
+        if parsed is not None:
+            result.append(parsed)
+    return result
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    assert solve(["1", "0", "-3", "abc", "", " 42 ", "+7", None, True, 5, 2.0, 1.5]) == [
+        1,
+        0,
+        -3,
+        42,
+        7,
+        5,
+        2,
+    ]

@@ -1,0 +1,59 @@
+"""Fixed memoization for solve().
+
+Bugs in the original implementation:
+  1. ``cache`` was a module-level global, so state leaked between calls.
+     The cache must live only for the duration of one ``solve`` call.
+  2. The cache ignored the namespace: keys from different namespaces
+     collided.  Each namespace needs its own key space.
+  3. ``if not cache.get(key)`` is a truthiness test, so legitimate
+     falsy values (0, False, None, "", [], {}) were treated as "missing"
+     and silently overwritten.  Membership must be tested with ``in``.
+  4. "First write wins" was only accidental; with the truthiness bug a
+     later falsy write could replace an earlier truthy one.
+"""
+
+from typing import Any, Dict, Iterable, List, Sequence, Tuple
+
+
+def _unpack(entry: Any) -> Tuple[Any, Any, Any]:
+    """Return (namespace, key, value) from a JSON-compatible request."""
+    if isinstance(entry, dict):
+        try:
+            return entry["namespace"], entry["key"], entry["value"]
+        except KeyError as exc:  # pragma: no cover - defensive
+            raise ValueError(f"request is missing field: {exc}") from None
+    if isinstance(entry, Sequence) and not isinstance(entry, (str, bytes)):
+        if len(entry) != 3:
+            raise ValueError(f"request must have exactly 3 items, got {len(entry)}")
+        return entry[0], entry[1], entry[2]
+    raise TypeError(f"unsupported request type: {type(entry).__name__}")
+
+
+def solve(data: Iterable[Any]) -> List[Any]:
+    """Apply write-once-per-key memoization, scoped to this call only.
+
+    Each request is ``[namespace, key, value]``.  For every namespace a
+    separate cache is used; the first value written for a key wins and all
+    later requests for that same (namespace, key) pair return the cached
+    value.  The effective value of each request is returned, in order.
+    """
+    cache: Dict[Any, Dict[Any, Any]] = {}
+    result: List[Any] = []
+
+    if data is None:
+        return result
+
+    for entry in data:
+        namespace, key, value = _unpack(entry)
+
+        ns_cache = cache.get(namespace)
+        if ns_cache is None:
+            ns_cache = {}
+            cache[namespace] = ns_cache
+
+        if key not in ns_cache:          # first write wins
+            ns_cache[key] = value
+
+        result.append(ns_cache[key])     # effective value for this request
+
+    return result

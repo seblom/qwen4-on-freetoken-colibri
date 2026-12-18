@@ -1,0 +1,16 @@
+def solve(data):
+    """Return the first duplicated timestamp (detected at its second
+    occurrence) or None if every timestamp is unique.
+
+    Runs in O(n) time and O(n) space using a hash set.
+    """
+    if data is None:
+        return None
+    if isinstance(data, dict):
+        data = data.get("timestamps", data.get("data", []))
+    seen = set()
+    for item in data:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None

@@ -1,0 +1,37 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput [archivi,keep] con archivi di nome formato YYYY-MM-DD.tar.gz; mantieni i keep più recenti validi (date reali), restituisci lista da rimuovere in ordine lessicografico, ignora altri file e duplicati."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nimport re\nimport calendar\nfrom datetime import date\n\n\ndef solve(data):\n    \"\"\"\n    data: list of filenames.\n    Keep the `keep` most recent valid archives (YYYY-MM-DD.tar.gz with real dates).\n    Return list of filenames to remove in lexicographic order.\n    Ignore other files and duplicates.\n    \"\"\"\n    archives = data[\"archivi\"]\n    keep = data[\"keep\"]\n\n    pattern = re.compile(r\"^(\\d{4})-(\\d{2})-(\\d{2})\\.tar\\.gz$\")\n\n    valid = set()\n    for name in archives:\n        m = pattern.match(name)\n        if not m:\n            continue\n        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))\n        if month < 1 or month > 12 or day < 1:\n            continue\n        max_day = calendar.monthrange(year, month)[1]\n        if day > max_day:\n            continue\n        try:\n            date(year, month, day)\n        except ValueError:\n            continue\n        valid.add(name)\n\n    # Sort valid archives by date descending, then by name for stable ordering\n    def sort_key(name):\n        m = pattern.match(name)\n        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))\n        return (-y, -mo, -d, name)\n\n    sorted_valid = sorted(valid, key=sort_key)\n\n    # Keep the first `keep` most recent, remove the rest\n    to_remove = sorted_valid[keep:]\n\n    # Return in lexicographic order\n    return sorted(to_remove)\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 14, in solve\n    archives = data[\"archivi\"]\n               ~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 2: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 14, in solve\n    archives = data[\"archivi\"]\n               ~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 3: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 14, in solve\n    archives = data[\"archivi\"]\n               ~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nimport re\nimport calendar\nfrom datetime import date\n\n\ndef solve(data):\n    \"\"\"\n    data: dict with keys \"archivi\" (list of filenames) and \"keep\" (int).\n    Keep the `keep` most recent valid archives (YYYY-MM-DD.tar.gz with real dates).\n    Return list of filenames to remove in lexicographic order.\n    Ignore other files and duplicates.\n    \"\"\"\n    archives = data[\"archivi\"]\n    keep = data[\"keep\"]\n\n    pattern = re.compile(r\"^(\\d{4})-(\\d{2})-(\\d{2})\\.tar\\.gz$\")\n\n    valid = set()\n    for name in archives:\n        m = pattern.match(name)\n        if not m:\n            continue\n        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))\n        if month < 1 or month > 12 or day < 1:\n            continue\n        max_day = calendar.monthrange(year, month)[1]\n        if day > max_day:\n            continue\n        try:\n            date(year, month, day)\n        except ValueError:\n            continue\n        valid.add(name)\n\n    # Sort valid archives by date descending, then by name for stable ordering\n    def sort_key(name):\n        m = pattern.match(name)\n        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))\n        return (-y, -mo, -d, name)\n\n    sorted_valid = sorted(valid, key=sort_key)\n\n    # Keep the first `keep` most recent, remove the rest\n    to_remove = sorted_valid[keep:]\n\n    # Return in lexicographic order\n    return sorted(to_remove)\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 14, in solve\n    archives = data[\"archivi\"]\n               ~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 2: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 14, in solve\n    archives = data[\"archivi\"]\n               ~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 3: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 14, in solve\n    archives = data[\"archivi\"]\n               ~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

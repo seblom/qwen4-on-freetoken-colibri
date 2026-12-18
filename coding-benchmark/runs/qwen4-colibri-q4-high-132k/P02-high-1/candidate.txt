@@ -1,0 +1,67 @@
+"""
+solve(data) -> dict
+
+Input : CSV (stringa JSON-compatible) con intestazione ``name,amount``.
+Output: dizionario {nome: somma_intera} ignorando:
+        * righe con ``amount`` non intero (es. "abc", "1.5", "", "1,234")
+        * righe con nome vuoto / solo spazi
+        * righe malformate (meno di due colonne) o vuote
+Gestisce virgolette CSV, newline interni ai campi, BOM e Unicode.
+"""
+
+import csv
+import io
+import re
+
+_INT_RE = re.compile(r"^[+-]?[0-9]+$")
+
+
+def _to_text(data):
+    """Normalizza l'input accettato in una stringa di testo."""
+    if isinstance(data, str):
+        return data
+    if isinstance(data, (bytes, bytearray, memoryview)):
+        return bytes(data).decode("utf-8-sig", errors="replace")
+    if data is None:
+        return ""
+    if isinstance(data, (list, tuple)):
+        return "\n".join(
+            _to_text(item) if isinstance(item, (str, bytes, bytearray)) else str(item)
+            for item in data
+        )
+    return str(data)
+
+
+def solve(data):
+    text = _to_text(data)
+    if text.startswith("\ufeff"):          # BOM residuo
+        text = text[1:]
+
+    totals = {}
+    reader = csv.reader(io.StringIO(text, newline=""))
+
+    first_row = True
+    for row in reader:
+        if not row:                        # riga vuota
+            continue
+
+        if first_row:
+            first_row = False
+            head = [c.strip().lower() for c in row[:2]]
+            if head == ["name", "amount"]:  # intestazione
+                continue
+
+        if len(row) < 2:                   # riga incompleta
+            continue
+
+        name = row[0].strip()
+        if not name:                       # nome vuoto
+            continue
+
+        amount = row[1].strip()
+        if not _INT_RE.match(amount):      # amount non intero
+            continue
+
+        totals[name] = totals.get(name, 0) + int(amount)
+
+    return totals

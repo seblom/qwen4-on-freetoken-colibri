@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput oggetto con chiavi annidate. Applica RFC7396 JSON Merge Patch a data e patch: null cancella, array o scalare sostituiscono, oggetti fondono ricorsivamente. Restituisci risultato."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\n\"\"\"RFC 7396 JSON Merge Patch — Python 3.11 standard library only.\n\nsolve(data) accepts a JSON-compatible input and returns a JSON-compatible result.\n\nAccepted input shapes:\n  * {\"data\": <target>, \"patch\": <patch>}  -> merge patch applied to target\n  * <target>                              -> target returned unchanged (no patch)\nsolve(data, patch) is also supported for a two-argument call.\n\nRules (RFC 7396):\n  * patch value is null  -> the key is removed from the result\n  * patch value is an object -> merged recursively into the target value\n  * patch value is an array or scalar -> it replaces the target value\n  * a non-object patch replaces the whole target\n\"\"\"\n\nfrom __future__ import annotations\n\nimport copy\nfrom typing import Any\n\n_MISSING = object()\n\n\ndef merge_patch(target: Any, patch: Any) -> Any:\n    \"\"\"Return a new value obtained by applying *patch* to *target* (RFC 7396).\"\"\"\n    if not isinstance(patch, dict):\n        # null, array or scalar: replaces the target entirely.\n        return copy.deepcopy(patch)\n\n    base = target if isinstance(target, dict) else {}\n    result: dict[str, Any] = {}\n\n    for key, value in patch.items():\n        if value is None:\n            # null deletes the key (nothing to add -> key absent from result)\n            continue\n        result[key] = merge_patch(base.get(key), value)\n\n    return result\n\n\ndef solve(data: Any, patch: Any = _MISSING) -> Any:\n    \"\"\"Apply a JSON Merge Patch and return the JSON-compatible result.\"\"\"\n    if patch is _MISSING:\n        if isinstance(data, dict) and \"data\" in data and \"patch\" in data:\n            return merge_patch(data[\"data\"], data[\"patch\"])\n        return merge_patch(data, {})\n    return merge_patch(data, patch)\n\n\nif __name__ == \"__main__\":  # pragma: no cover\n    pass\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

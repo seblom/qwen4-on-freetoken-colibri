@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nRefactor conservando comportamento: restituisci lista label per interi (<0 NEG, 0 ZERO, >0 POS). Riduci duplicazione.\n\nExisting implementation to fix/refactor:\n```python\ndef solve(xs):\n    out=[]\n    for x in xs:\n        if x<0: out.append(\"NEG\")\n        elif x==0: out.append(\"ZERO\")\n        else: out.append(\"POS\")\n    return out\n```"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

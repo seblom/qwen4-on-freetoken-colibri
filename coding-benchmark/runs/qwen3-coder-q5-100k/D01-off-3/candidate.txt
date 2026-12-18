@@ -1,0 +1,11 @@
+def solve(data):
+    if not data:
+        return 0
+    try:
+        return sum(data) / len(data)
+    except TypeError:
+        # Handle case where data contains non-numeric values
+        numeric_data = [x for x in data if isinstance(x, (int, float)) and not isinstance(x, bool)]
+        if not numeric_data:
+            return 0
+        return sum(numeric_data) / len(numeric_data)

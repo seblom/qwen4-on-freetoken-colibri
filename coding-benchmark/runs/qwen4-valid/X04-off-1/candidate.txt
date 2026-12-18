@@ -1,0 +1,28 @@
+def solve(data):
+    """
+    HTML-escape untrusted text. Escapes &, <, >, ", and ' (as &#x27;).
+    Accepts JSON-compatible input, returns JSON-compatible output.
+    """
+    if isinstance(data, str):
+        return _escape(data)
+    elif isinstance(data, list):
+        return [_escape(item) if isinstance(item, str) else solve(item) for item in data]
+    elif isinstance(data, dict):
+        return {
+            (_escape(k) if isinstance(k, str) else k): (
+                _escape(v) if isinstance(v, str) else solve(v)
+            )
+            for k, v in data.items()
+        }
+    else:
+        return data
+
+
+def _escape(s):
+    """Escape &, <, >, ", ' in a string for safe HTML embedding."""
+    s = s.replace("&", "&amp;")
+    s = s.replace("<", "&lt;")
+    s = s.replace(">", "&gt;")
+    s = s.replace('"', "&quot;")
+    s = s.replace("'", "&#x27;")
+    return s

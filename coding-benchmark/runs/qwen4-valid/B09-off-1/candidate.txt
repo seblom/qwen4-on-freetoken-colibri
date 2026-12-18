@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Audit symlink: read TSV (path<TAB>target), print paths whose target
+# resolved lexically (relative to dirname of path) falls outside /backup
+# (but inside /backup2 etc.). Malformed lines are ignored.
+
+declare -a results
+
+while IFS=$'\t' read -r path target; do
+    # Skip malformed: need exactly 2 non-empty fields
+    [[ -z "$path" || -z "$target" ]] && continue
+
+    # Determine directory context
+    if [[ "$path" == /* ]]; then
+        dir="/"
+    else
+        dir="$(dirname "$path")"
+    fi
+
+    # Build full target path
+    if [[ "$target" == /* ]]; then
+        full="$target"
+    else
+        full="$dir/$target"
+    fi
+
+    # Lexical normalization (no filesystem access)
+    norm="$(realpath -m -- "$full")"
+
+    # Check if normalized path is outside /backup
+    # /backup itself and /backup/... are OK; /backup2, /backupper, etc. are NOT
+    if [[ "$norm" != /backup && "$norm" != /backup/* ]]; then
+        results+=("$path")
+    fi
+done
+
+# Output sorted, one per line
+if (( ${#results[@]} )); then
+    printf '%s\n' "${results[@]}" | sort
+fi

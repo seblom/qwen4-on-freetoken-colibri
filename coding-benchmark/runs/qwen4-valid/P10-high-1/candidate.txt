@@ -1,0 +1,56 @@
+from collections import defaultdict
+
+
+def _meta_key(meta):
+    if not isinstance(meta, dict):
+        return (None, None)
+    return (meta.get("sha"), meta.get("size"))
+
+
+def solve(data):
+    if not isinstance(data, dict):
+        data = {}
+
+    previous = data.get("previous")
+    current = data.get("current")
+    if not isinstance(previous, dict):
+        previous = {}
+    if not isinstance(current, dict):
+        current = {}
+
+    copy_list = []
+    delete_list = []
+    added = []
+    removed = []
+
+    for path, meta in previous.items():
+        if path in current:
+            if _meta_key(meta) != _meta_key(current[path]):
+                copy_list.append(path)
+        else:
+            removed.append(path)
+
+    for path in current:
+        if path not in previous:
+            added.append(path)
+
+    copy_list.sort()
+    delete_list = sorted(removed)
+    added.sort()
+    removed.sort()
+
+    buckets = defaultdict(list)
+    for path in added:
+        buckets[_meta_key(current[path])].append(path)
+
+    rename = []
+    for old in removed:
+        key = _meta_key(previous[old])
+        bucket = buckets.get(key)
+        if bucket:
+            new = bucket.pop(0)
+            rename.append([old, new])
+
+    rename.sort()
+
+    return {"copy": copy_list, "delete": delete_list, "rename": rename}

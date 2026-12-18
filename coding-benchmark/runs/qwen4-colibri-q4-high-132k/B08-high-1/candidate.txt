@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Input TSV: uid <TAB> name <TAB> groups(comma-separated)
+# Output: name, ordered by UID (numeric ascending), then by name,
+#         only for UID >= 1000 with exact group "sudo".
+# Non-numeric UIDs and malformed lines are ignored.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+TAB=$'\t'
+ZEROS="00000000000000000000"
+
+tmp=$(mktemp) || exit 1
+trap 'rm -f "$tmp"' EXIT INT TERM
+
+while IFS= read -r line || [[ -n ${line-} ]]; do
+    line=${line%$'\r'}
+
+    # exactly two tab separators -> exactly three fields
+    tabs=${line//[!$'\t']/}
+    (( ${#tabs} == 2 )) || continue
+
+    rest=$line
+    uid=${rest%%$'\t'*}
+    rest=${rest#*$'\t'}
+    name=${rest%%$'\t'*}
+    rest=${rest#*$'\t'}
+    groups=$rest
+
+    # UID must be a plain non-negative integer
+    [[ $uid =~ ^[0-9]+$ ]] || continue
+    [[ -n $name ]] || continue
+
+    # strip leading zeros for a safe magnitude comparison
+    u=${uid#"${uid%%[!0]*}"}
+    [[ -n $u ]] || u=0
+
+    ge=0
+    if (( ${#u} > 4 )); then
+        ge=1
+    elif (( ${#u} == 4 )); then
+        [[ ! $u < "1000" ]] && ge=1
+    fi
+    (( ge )) || continue
+
+    # exact group match "sudo"
+    found=0
+    IFS=',' read -r -a gl <<< "$groups"
+    for g in "${gl[@]}"; do
+        if [[ $g == "sudo" ]]; then
+            found=1
+            break
+        fi
+    done
+    (( found )) || continue
+
+    pad=$(( 20 - ${#u} ))
+    (( pad < 0 )) && pad=0
+    key=${ZEROS:0:pad}$u
+
+    printf '%s\t%s\n' "$key" "$name" >> "$tmp"
+done
+
+sort -t "$TAB" -k1,1 -k2,2 "$tmp" | cut -d "$TAB" -f2-
+exit 0

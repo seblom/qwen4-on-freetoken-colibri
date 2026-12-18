@@ -1,0 +1,28 @@
+def solve(intervals):
+    if not intervals:
+        return 0
+    
+    # Create events for sweep line
+    events = []
+    for start, end in intervals:
+        if end <= start:
+            continue
+        events.append((start, 1))      # start event
+        events.append((end, -1))       # end event
+    
+    # Sort events by position
+    events.sort()
+    
+    # Sweep line algorithm
+    total_duration = 0
+    current_count = 0
+    last_position = None
+    
+    for position, delta in events:
+        if last_position is not None and current_count >= 2:
+            total_duration += position - last_position
+        
+        current_count += delta
+        last_position = position
+    
+    return total_duration

@@ -1,0 +1,18 @@
+def solve(data):
+    """Return the first index of `needle` in `items`, or -1 if absent."""
+    if not isinstance(data, dict):
+        return -1
+
+    items = data.get("items")
+    if not isinstance(items, (list, tuple)):
+        return -1
+
+    needle = data.get("needle")
+
+    for index, value in enumerate(items):
+        if type(value) is type(needle) and value == needle:
+            return index
+        if value is needle:
+            return index
+
+    return -1

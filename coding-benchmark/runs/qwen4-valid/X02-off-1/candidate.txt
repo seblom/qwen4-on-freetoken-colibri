@@ -1,0 +1,14 @@
+import re
+
+def solve(data):
+    if not isinstance(data, str):
+        return False
+    if len(data) < 1 or len(data) > 64:
+        return False
+    if not re.fullmatch(r'[A-Za-z0-9.\-_]+', data):
+        return False
+    if data in ('.', '..'):
+        return False
+    if data.startswith('.'):
+        return False
+    return True

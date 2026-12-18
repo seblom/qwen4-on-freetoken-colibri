@@ -1,0 +1,1 @@
+SELECT u.id FROM users u JOIN logins l ON l.uid = u.id GROUP BY u.id HAVING COUNT(CASE WHEN l.success = 1 THEN 1 END) = 0 ORDER BY u.id;

@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nRefactor duplicazione di aggregazione: input lista [service,ms]; output object per service {count,total,max}, supporta ms negativi e vuoto.\n\nExisting implementation to fix/refactor:\n```python\ndef solve(data):\n    return {s:{\"count\":len([x for k,x in data if k==s]),\"total\":sum(x for k,x in data if k==s),\"max\":max(x for k,x in data if k==s)} for s,_ in data}\n```"
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    agg = {}\n    for service, ms in data:\n        if service not in agg:\n            agg[service] = {\"count\": 0, \"total\": 0, \"max\": ms}\n        else:\n            agg[service][\"count\"] += 1\n            agg[service][\"total\"] += ms\n            if ms > agg[service][\"max\"]:\n                agg[service][\"max\"] = ms\n    return agg\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

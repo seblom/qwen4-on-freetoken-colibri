@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula backup incrementali: input {previous,current}, ciascun valore dizionario path=>{sha,size}; output {copy,delete,rename} con copy nuovi/modificati, delete rimossi, rename abbinamenti rimossi/nuovi di uguale sha e size. Abbina in ordine lessicografico per vecchio e nuovo, uno a uno. rename lista [old,new] ordinata, copy/delete ordinate. Path già presenti modificati non partecipano a rename."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    prev = data[\"previous\"]\n    curr = data[\"current\"]\n\n    prev_paths = set(prev.keys())\n    curr_paths = set(curr.keys())\n\n    added = sorted(curr_paths - prev_paths)\n    removed = sorted(prev_paths - curr_paths)\n    common = sorted(prev_paths & curr_paths)\n\n    modified = sorted(p for p in common if prev[p][\"sha\"] != curr[p][\"sha\"] or prev[p][\"size\"] != curr[p][\"size\"])\n\n    unchanged = sorted(p for p in common if prev[p][\"sha\"] == curr[p][\"sha\"] and prev[p][\"size\"] == curr[p][\"size\"])\n\n    # Build sha+size -> paths mapping for removed and added\n    from collections import defaultdict\n\n    removed_by_key = defaultdict(list)\n    for p in removed:\n        key = (prev[p][\"sha\"], prev[p][\"size\"])\n        removed_by_key[key].append(p)\n\n    added_by_key = defaultdict(list)\n    for p in added:\n        key = (curr[p][\"sha\"], curr[p][\"size\"])\n        added_by_key[key].append(p)\n\n    # Match renames: for each key present in both, pair in lexicographic order\n    rename = []\n    all_keys = sorted(set(removed_by_key.keys()) & set(added_by_key.keys()))\n    for key in all_keys:\n        old_list = sorted(removed_by_key[key])\n        new_list = sorted(added_by_key[key])\n        for i in range(min(len(old_list), len(new_list))):\n            rename.append([old_list[i], new_list[i]])\n\n    # copy: new files + modified files\n    copy = sorted(added + modified)\n\n    # delete: removed files that were NOT matched as rename sources\n    renamed_old = set(pair[0] for pair in rename)\n    delete = sorted(p for p in removed if p not in renamed_old)\n\n    return {\"copy\": copy, \"delete\": delete, \"rename\": rename}\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

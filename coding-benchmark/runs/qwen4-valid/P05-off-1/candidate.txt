@@ -1,0 +1,21 @@
+def solve(data):
+    """
+    data: {"data": <JSON value>, "patch": <JSON value>}
+    Applies RFC 7396 JSON Merge Patch of patch onto data.
+    Returns the merged result.
+    """
+    def merge_patch(target, patch):
+        if not isinstance(patch, dict):
+            return patch
+        if not isinstance(target, dict):
+            target = {}
+        else:
+            target = dict(target)
+        for key, value in patch.items():
+            if value is None:
+                target.pop(key, None)
+            else:
+                target[key] = merge_patch(target.get(key), value)
+        return target
+
+    return merge_patch(data["data"], data["patch"])

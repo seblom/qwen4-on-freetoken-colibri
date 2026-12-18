@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula autenticazione ACL senza side effects: input {users,roles,request}, users mappa nome a lista ruoli, roles mappa ruolo a {allow:[azioni],deny:[azioni],inherits:[nomi]}; espandi transitivamente ruoli con cicli; deny prevale su allow, assente utente o ruolo sconosciuto o azione mancante produce false (ignora ruoli sconosciuti se esistono altri validi). Azioni confronto esatto, nessun wildcard. Ritorna booleano."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nfrom collections import defaultdict, deque\n\ndef solve(data):\n    users = data.get('users', {})\n    roles = data.get('roles', {})\n    request = data.get('request', {})\n    \n    user = request.get('user')\n    action = request.get('action')\n    \n    if not user or not action:\n        return False\n    \n    if user not in users:\n        return False\n    \n    user_roles = users[user]\n    \n    # Build role graph with transitive inheritance\n    role_graph = defaultdict(list)\n    role_inheritance = defaultdict(list)\n    \n    # Build inheritance relationships\n    for role_name, role_data in roles.items():\n        if 'inherits' in role_data:\n            for inherited_role in role_data['inherits']:\n                if inherited_role in roles:\n                    role_inheritance[role_name].append(inherited_role)\n    \n    # Find all roles reachable from user roles (transitive closure)\n    visited = set()\n    to_visit = deque(user_roles)\n    reachable_roles = set()\n    \n    while to_visit:\n        role = to_visit.popleft()\n        if role in visited:\n            continue\n        visited.add(role)\n        reachable_roles.add(role)\n        \n        if role in role_inheritance:\n            for inherited_role in role_inheritance[role]:\n                if inherited_role not in visited:\n                    to_visit.append(inherited_role)\n    \n    # Check permissions\n    allow_actions = set()\n    deny_actions = set()\n    \n    for role in reachable_roles:\n        if role not in roles:\n            continue\n        role_data = roles[role]\n        if 'allow' in role_data:\n            allow_actions.update(role_data['allow'])\n        if 'deny' in role_data:\n            deny_actions.update(role_data['deny'])\n    \n    # deny prevails over allow\n    if action in deny_actions:\n        return False\n    if action in allow_actions:\n        return True\n    \n    return False\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 9, in solve\n    user = request.get('user')\n           ^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'get'\n; case 2: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 9, in solve\n    user = request.get('user')\n           ^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'get'\n; case 3: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 9, in solve\n    user = request.get('user')\n           ^^^^^^^^^^^\nAttributeError: 'list' object has no attribute 'get'\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

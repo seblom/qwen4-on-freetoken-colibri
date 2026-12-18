@@ -1,0 +1,19 @@
+def solve(data):
+    """Return the intersection of two lists of strings, deduplicated,
+    preserving the order of first appearance in the first list.
+
+    Runs in O(len(a) + len(b)) time using hash sets instead of the
+    original quadratic membership/duplication checks.
+    """
+    a, b = data
+
+    in_b = set(b)
+    emitted = set()
+    out = []
+
+    for x in a:
+        if x in in_b and x not in emitted:
+            emitted.add(x)
+            out.append(x)
+
+    return out

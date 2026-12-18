@@ -1,0 +1,175 @@
+{
+  "content": "```sql\nSELECT u.id\nFROM users AS u\nWHERE EXISTS (\n        SELECT 1\n        FROM logins AS l\n        WHERE l.uid = u.id\n      )\n  AND NOT EXISTS (\n        SELECT 1\n        FROM logins AS l\n        WHERE l.uid = u.id\n          AND l.success = 1\n      )\nORDER BY u.id;\n```",
+  "reasoning_content": "We need a query returning user ids with at least one login but no login with success=1. success NULL counts as failure. Order by id.\n\nSimple:\n\nSELECT u.id FROM users u WHERE EXISTS (SELECT 1 FROM logins l WHERE l.uid = u.id) AND NOT EXISTS (SELECT 1 FROM logins l WHERE l.uid = u.id AND l.success = 1) ORDER BY u.id;\n\nNote: success=1 is false for NULL, so that's fine. Output only code artifact.\n\nMaybe use GROUP BY approach. Either fine. Provide single query.\n\nShould we dedupe users? users.id presumably unique. Fine.\n\nReturn only code block.",
+  "usage": {
+    "prompt_tokens": 140,
+    "completion_tokens": 226,
+    "total_tokens": 366,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 76,
+    "prompt_ms": 1324.2976540004747,
+    "prompt_per_token_ms": 17.424969131585193,
+    "prompt_per_second": 57.38891084675497,
+    "predicted_n": 226,
+    "predicted_ms": 3864.7079189995566,
+    "predicted_per_token_ms": 17.17647963999803,
+    "predicted_per_second": 58.219147401505296,
+    "queue_ms": 0.5888089999643853
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 9.29116188199987,
+  "ttft": 2.413958998999078,
+  "prompt_tokens": 140,
+  "completion_tokens": 226,
+  "reasoning_tokens": null,
+  "prefill_tps": 57.38891084675497,
+  "generation_tps": 58.219147401505296,
+  "estimated_generation_tps": 58.53284849173107,
+  "hardware": [
+    {
+      "time": 1797602788.8375154,
+      "ram_available_mib": 3395,
+      "ram_used_mib": 27685,
+      "swap_used_mib": 1132,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 59.88,
+      "gpu_watts": 22.94,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2226954,
+        423,
+        209773,
+        22601502,
+        98233,
+        79434,
+        40687,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 178915,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602791.9284468,
+      "ram_available_mib": 3418,
+      "ram_used_mib": 27662,
+      "swap_used_mib": 1132,
+      "gpu_util": 95.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 66.59,
+      "gpu_watts": 58.55,
+      "gpu_sm_mhz": 2557.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2227775,
+        423,
+        209794,
+        22606635,
+        98274,
+        79472,
+        40692,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 178915,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602795.0318284,
+      "ram_available_mib": 3420,
+      "ram_used_mib": 27660,
+      "swap_used_mib": 1132,
+      "gpu_util": 93.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 66.78,
+      "gpu_watts": 78.61,
+      "gpu_sm_mhz": 2505.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2230753,
+        423,
+        209833,
+        22609604,
+        98287,
+        79518,
+        40701,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 178915,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602796.1189866,
+      "ram_available_mib": 3442,
+      "ram_used_mib": 27638,
+      "swap_used_mib": 1132,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 60.25,
+      "gpu_watts": 38.86,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2230882,
+        423,
+        209844,
+        22611585,
+        98287,
+        79532,
+        40703,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 178915,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6889.0,
+  "peak_ram_mib": 27685,
+  "peak_gpu_temp": 66.78,
+  "peak_gpu_watts": 78.61,
+  "peak_gpu_util": 95.0
+}

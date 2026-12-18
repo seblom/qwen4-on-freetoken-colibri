@@ -1,0 +1,35 @@
+def solve(data):
+    """
+    Parse log lines of the form "LEVEL message" and return counts per level.
+
+    Only the levels INFO, WARN and ERROR are considered. Lines that are empty,
+    that have no message part, or that carry any other level are ignored.
+    Levels whose count ends up being zero are omitted from the result.
+    """
+    VALID = ("INFO", "WARN", "ERROR")
+    counts = {level: 0 for level in VALID}
+
+    if isinstance(data, str):
+        lines = data.splitlines()
+    elif isinstance(data, (list, tuple)):
+        lines = list(data)
+    else:
+        return {}
+
+    for line in lines:
+        if not isinstance(line, str):
+            continue
+        stripped = line.strip()
+        if not stripped:
+            continue
+        parts = stripped.split(None, 1)
+        if len(parts) < 2:
+            continue
+        level, message = parts[0], parts[1]
+        if not message.strip():
+            continue
+        if level not in counts:
+            continue
+        counts[level] += 1
+
+    return {level: counts[level] for level in VALID if counts[level]}

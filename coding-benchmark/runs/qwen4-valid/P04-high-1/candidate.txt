@@ -1,0 +1,61 @@
+import re
+from datetime import date
+
+_DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})\.tar\.gz$")
+
+
+def _valid_archive(name):
+    """Return the name if it is a str of the form YYYY-MM-DD.tar.gz with a real date."""
+    if not isinstance(name, str):
+        return None
+    m = _DATE_RE.match(name)
+    if m is None:
+        return None
+    year, month, day = (int(g) for g in m.groups())
+    try:
+        date(year, month, day)
+    except ValueError:
+        return None
+    return name
+
+
+def _split(data):
+    """Extract (archivi, keep) from a JSON-compatible payload."""
+    if isinstance(data, dict):
+        archivi = data.get("archivi", data.get("files", []))
+        keep = data.get("keep", 0)
+    elif isinstance(data, (list, tuple)):
+        if len(data) == 2:
+            archivi, keep = data
+        else:
+            archivi, keep = data, 0
+    else:
+        archivi, keep = [], 0
+    if not isinstance(archivi, (list, tuple)):
+        archivi = []
+    try:
+        keep = int(keep)
+    except (TypeError, ValueError):
+        keep = 0
+    return archivi, keep
+
+
+def solve(data):
+    archivi, keep = _split(data)
+
+    # ignore non-matching files and duplicates
+    valid = set()
+    for name in archivi:
+        checked = _valid_archive(name)
+        if checked is not None:
+            valid.add(checked)
+
+    if keep < 0:
+        keep = 0
+
+    # fixed-width ISO dates: lexicographic order == chronological order
+    ordered = sorted(valid, reverse=True)
+    kept = set(ordered[:keep])
+
+    return sorted(n for n in valid if n not in kept)
+

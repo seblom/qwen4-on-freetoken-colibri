@@ -1,0 +1,12 @@
+import unicodedata
+
+
+def solve(data):
+    seen = set()
+    result = []
+    for s in data:
+        key = unicodedata.normalize("NFC", s).casefold()
+        if key not in seen:
+            seen.add(key)
+            result.append(s)
+    return result

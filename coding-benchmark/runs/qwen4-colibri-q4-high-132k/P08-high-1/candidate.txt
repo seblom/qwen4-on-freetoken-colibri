@@ -1,0 +1,99 @@
+"""Deterministic topological sort over a list of jobs.
+
+Input : JSON-compatible list of objects {"id": <id>, "deps": [<id>, ...]}
+Output: JSON-compatible list with the topological order, always picking the
+        lexicographically smallest available id (Kahn + min-heap).
+        Returns None when a dependency is unknown or the graph has a cycle.
+"""
+
+import heapq
+
+
+def _key(value):
+    """Total, deterministic ordering key for job identifiers."""
+    if isinstance(value, str):
+        return (0, value)
+    if isinstance(value, bool):
+        return (1, str(value).lower())
+    if isinstance(value, (int, float)):
+        return (2, repr(value))
+    return (3, repr(value))
+
+
+def solve(data):
+    # --- normalise the container -------------------------------------------
+    if data is None:
+        return []
+    if not isinstance(data, list):
+        return None
+
+    deps_map = {}          # id -> set of dependency ids (first seen wins, merged)
+    for item in data:
+        if not isinstance(item, dict):
+            return None
+        if "id" not in item:
+            return None
+        jid = item["id"]
+        try:
+            hash(jid)
+        except TypeError:
+            return None
+
+        raw = item.get("deps", [])
+        if raw is None:
+            raw = []
+        if not isinstance(raw, list):
+            return None
+
+        deps = set()
+        for dep in raw:
+            try:
+                hash(dep)
+            except TypeError:
+                return None
+            deps.add(dep)
+
+        if jid in deps_map:
+            deps_map[jid] |= deps          # duplicate entry: merge dependencies
+        else:
+            deps_map[jid] = deps
+
+    # --- unknown dependencies ----------------------------------------------
+    known = set(deps_map)
+    for deps in deps_map.values():
+        for dep in deps:
+            if dep not in known:
+                return None
+
+    # --- build the graph ----------------------------------------------------
+    dependents = {jid: [] for jid in deps_map}
+    indegree = {jid: len(deps) for jid, deps in deps_map.items()}
+    for jid, deps in deps_map.items():
+        for dep in deps:
+            dependents[dep].append(jid)
+
+    # --- Kahn's algorithm with a lexicographic min-heap ---------------------
+    heap = [_key(jid) for jid, deg in indegree.items() if deg == 0]
+    heapq.heapify(heap)
+    # keep a mapping key -> original id (keys are unique per distinct id)
+    key_to_id = {}
+    for jid in deps_map:
+        key_to_id.setdefault(_key(jid), jid)
+
+    result = []
+    while heap:
+        _, _ = (None, None) if False else (None, None)  # placeholder (no-op)
+        k = heapq.heappop(heap)
+        node = key_to_id[k]
+        result.append(node)
+        for nxt in dependents[node]:
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                heapq.heappush(heap, _key(nxt))
+
+    # --- cycle detection ----------------------------------------------------
+    if len(result) != len(deps_map):
+        return None
+
+    return result
+

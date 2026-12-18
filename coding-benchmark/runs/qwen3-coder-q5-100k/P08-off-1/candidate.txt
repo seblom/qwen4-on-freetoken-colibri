@@ -1,0 +1,58 @@
+import json
+from collections import defaultdict, deque
+
+def solve(data):
+    # Parse input
+    jobs = data['jobs']
+    
+    # Build dependency graph and in-degree count
+    graph = defaultdict(list)
+    in_degree = defaultdict(int)
+    job_ids = set()
+    
+    # Initialize all job IDs
+    for job in jobs:
+        job_ids.add(job['id'])
+        in_degree[job['id']] = 0
+    
+    # Build graph and in-degrees
+    for job in jobs:
+        job_id = job['id']
+        deps = job['deps']
+        for dep in deps:
+            if dep not in job_ids:
+                return None  # Unknown dependency
+            graph[dep].append(job_id)
+            in_degree[job_id] += 1
+    
+    # Find all nodes with in-degree 0
+    queue = deque()
+    for job_id in job_ids:
+        if in_degree[job_id] == 0:
+            queue.append(job_id)
+    
+    # Sort queue lexicographically
+    queue = deque(sorted(queue))
+    
+    result = []
+    
+    # Process nodes
+    while queue:
+        # Get the lexicographically smallest node
+        current = queue.popleft()
+        result.append(current)
+        
+        # Remove current node and update in-degrees
+        for neighbor in graph[current]:
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                queue.append(neighbor)
+        
+        # Sort queue lexicographically again
+        queue = deque(sorted(queue))
+    
+    # Check for cycles
+    if len(result) != len(job_ids):
+        return None  # Cycle detected
+    
+    return result

@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nRefactor algoritmo per trovare primo timestamp duplicato in lista (rilevato in ordine di seconda occorrenza), null se assente, complessità O(n).\n\nExisting implementation to fix/refactor:\n```python\ndef solve(xs):\n    for i,x in enumerate(xs):\n        if x in xs[:i]: return x\n    return None\n```"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

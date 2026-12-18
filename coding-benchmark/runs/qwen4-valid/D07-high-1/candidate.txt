@@ -1,0 +1,32 @@
+def solve(data):
+    """Count words in a text using Unicode casefolding and full whitespace splitting.
+
+    - Words are normalized with str.casefold() (stronger than str.lower()).
+    - Splitting uses str.split() with no argument, so it treats every Unicode
+      whitespace character (space, tab, newline, CR, form feed, vertical tab,
+      non-breaking space, various Unicode spaces, ...) as a separator.
+    - Empty tokens produced by runs of whitespace or leading/trailing
+      whitespace are ignored automatically.
+
+    Accepts a string, or an iterable of strings (which are joined), and
+    returns a JSON-compatible dict mapping each word to its occurrence count.
+    """
+    if data is None:
+        text = ""
+    elif isinstance(data, str):
+        text = data
+    elif isinstance(data, (bytes, bytearray)):
+        text = data.decode("utf-8", errors="replace")
+    elif isinstance(data, dict):
+        # Join all string values, keeping keys out of the word counts.
+        text = " ".join(str(v) for v in data.values())
+    elif isinstance(data, (list, tuple, set, frozenset)):
+        text = " ".join(str(item) for item in data)
+    else:
+        text = str(data)
+
+    counts = {}
+    for word in text.casefold().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+

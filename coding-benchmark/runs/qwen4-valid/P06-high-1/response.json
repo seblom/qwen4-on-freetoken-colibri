@@ -1,0 +1,208 @@
+{
+  "content": "```python\ndef solve(data):\n    \"\"\"Merge overlapping or adjacent half-open intervals [start, end).\n\n    Input: JSON-compatible list of [start, end] pairs (integers).\n    Pairs with end <= start are ignored.\n    Output: JSON-compatible list of merged intervals, sorted by start.\n    \"\"\"\n    if not isinstance(data, (list, tuple)):\n        return []\n\n    valid = []\n    for item in data:\n        if not isinstance(item, (list, tuple)) or len(item) != 2:\n            continue\n        a, b = item[0], item[1]\n        if isinstance(a, bool) or isinstance(b, bool):\n            continue\n        if not isinstance(a, int) or not isinstance(b, int):\n            continue\n        if b <= a:\n            continue\n        valid.append((a, b))\n\n    valid.sort()\n\n    merged = []\n    for start, end in valid:\n        if merged and start <= merged[-1][1]:\n            if end > merged[-1][1]:\n                merged[-1][1] = end\n        else:\n            merged.append([start, end])\n\n    return merged\n```",
+  "reasoning_content": "We need to merge intervals, ignoring end<=start. Return sorted merged intervals.\n\nInput: list of [start, end] pairs. Output: list of merged intervals.\n\nHandle non-JSON-compatible? Just standard. Let's write robust code: validate each item is a list/tuple of two ints (maybe bools excluded). Ignore end<=start.\n\nMerge overlapping or adjacent: if next.start <= current.end, merge.\n\nReturn list of lists.\n\nLet me write:\n\n```python\ndef solve(data):\n    if not isinstance(data, (list, tuple)):\n        return []\n    valid = []\n    for item in data:\n        if not isinstance(item, (list, tuple)) or len(item) != 2:\n            continue\n        a, b = item\n        if isinstance(a, bool) or isinstance(b, bool):\n            continue\n        if not isinstance(a, int) or not isinstance(b, int):\n            continue\n        if b <= a:\n            continue\n        valid.append((a, b))\n    valid.sort()\n    merged = []\n    for s, e in valid:\n        if merged and s <= merged[-1][1]:\n            if e > merged[-1][1]:\n                merged[-1][1] = e\n        else:\n            merged.append([s, e])\n    return [[s, e] for s, e in merged]\n```\n\nMaybe also accept floats? Task says integers. Keep ints only but maybe accept float that is integral? Keep simple.\n\nReturn only code artifact.",
+  "usage": {
+    "prompt_tokens": 136,
+    "completion_tokens": 596,
+    "total_tokens": 732,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 72,
+    "prompt_ms": 1327.6995239993994,
+    "prompt_per_token_ms": 18.440271166658324,
+    "prompt_per_second": 54.22913746561874,
+    "predicted_n": 596,
+    "predicted_ms": 9920.345219999945,
+    "predicted_per_token_ms": 16.672849109243604,
+    "predicted_per_second": 59.97775145974238,
+    "queue_ms": 0.5822679995617364
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 13.418159276001461,
+  "ttft": 2.4145978260003176,
+  "prompt_tokens": 136,
+  "completion_tokens": 596,
+  "reasoning_tokens": null,
+  "prefill_tps": 54.22913746561874,
+  "generation_tps": 59.97775145974238,
+  "estimated_generation_tps": 60.10113183311656,
+  "hardware": [
+    {
+      "time": 1797601843.443222,
+      "ram_available_mib": 3693,
+      "ram_used_mib": 27387,
+      "swap_used_mib": 1159,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 62.44,
+      "gpu_watts": 23.29,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        1420433,
+        380,
+        192587,
+        21595001,
+        90583,
+        69561,
+        38005,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 169929,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601846.5330527,
+      "ram_available_mib": 3705,
+      "ram_used_mib": 27375,
+      "swap_used_mib": 1159,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 68.34,
+      "gpu_watts": 67.29,
+      "gpu_sm_mhz": 2505.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1421281,
+        380,
+        192620,
+        21600150,
+        90623,
+        69574,
+        38010,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 169988,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601849.6351016,
+      "ram_available_mib": 3709,
+      "ram_used_mib": 27371,
+      "swap_used_mib": 1159,
+      "gpu_util": 95.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 68.62,
+      "gpu_watts": 78.78,
+      "gpu_sm_mhz": 2445.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1424320,
+        380,
+        192659,
+        21603121,
+        90636,
+        69593,
+        38019,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 170045,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601852.7361557,
+      "ram_available_mib": 3736,
+      "ram_used_mib": 27344,
+      "swap_used_mib": 1159,
+      "gpu_util": 97.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 68.28,
+      "gpu_watts": 78.69,
+      "gpu_sm_mhz": 2445.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1427355,
+        380,
+        192703,
+        21606083,
+        90644,
+        69614,
+        38028,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 170103,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601855.7844577,
+      "ram_available_mib": 3771,
+      "ram_used_mib": 27309,
+      "swap_used_mib": 1159,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 68.56,
+      "gpu_watts": 78.73,
+      "gpu_sm_mhz": 2482.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1430362,
+        380,
+        192744,
+        21608985,
+        90648,
+        69634,
+        38037,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 170157,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6887.0,
+  "peak_ram_mib": 27387,
+  "peak_gpu_temp": 68.62,
+  "peak_gpu_watts": 78.78,
+  "peak_gpu_util": 97.0
+}

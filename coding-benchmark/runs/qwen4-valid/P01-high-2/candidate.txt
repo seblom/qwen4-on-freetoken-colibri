@@ -1,0 +1,42 @@
+import json
+
+_LEVELS = ("INFO", "WARN", "ERROR")
+
+
+def _as_lines(data):
+    if data is None:
+        return []
+    if isinstance(data, str):
+        text = data.strip()
+        if text[:1] in ("[", "{"):
+            try:
+                parsed = json.loads(text)
+            except (ValueError, TypeError):
+                parsed = None
+            if isinstance(parsed, (list, dict)):
+                return _as_lines(parsed)
+        return data.splitlines()
+    if isinstance(data, dict):
+        for key in ("lines", "logs", "entries", "records", "data", "items"):
+            if key in data:
+                return _as_lines(data[key])
+        return []
+    if isinstance(data, (list, tuple)):
+        return list(data)
+    return []
+
+
+def solve(data):
+    counts = {level: 0 for level in _LEVELS}
+    for line in _as_lines(data):
+        if not isinstance(line, str):
+            continue
+        parts = line.strip().split(None, 1)
+        if len(parts) < 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if level in counts and message:
+            counts[level] += 1
+    return {level: counts[level] for level in _LEVELS if counts[level] > 0}
+

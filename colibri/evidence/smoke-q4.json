@@ -1,0 +1,19 @@
+{
+  "timings": {},
+  "prefill_server_tps": null,
+  "generation_server_tps": null,
+  "content": "OK",
+  "reasoning_content": "The user asks me to respond only \"OK\". I should comply.",
+  "usage": {
+    "prompt_tokens": 27,
+    "completion_tokens": 16,
+    "total_tokens": 43
+  },
+  "finish_reason": "stop",
+  "seconds": 6.2201288739997835,
+  "ttft": 3.813585494997824,
+  "input_tokens": 27,
+  "output_tokens": 16,
+  "generation_tps": 6.63655189663368,
+  "prefill_estimate_tps": 7.079951409353524
+}

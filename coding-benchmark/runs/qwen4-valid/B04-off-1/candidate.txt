@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+while IFS=$'\t' read -r host usage; do
+    [[ "$usage" =~ ^[0-9]+$ ]] && (( usage >= 0 && usage <= 100 )) && (( usage >= 85 )) && printf '%s\t%s\n' "$host" "$usage"
+done | sort -t$'\t' -k2,2nr -k1,1

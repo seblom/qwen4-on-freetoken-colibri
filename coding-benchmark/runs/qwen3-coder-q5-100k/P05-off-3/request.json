@@ -1,0 +1,37 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput oggetto con chiavi annidate. Applica RFC7396 JSON Merge Patch a data e patch: null cancella, array o scalare sostituiscono, oggetti fondono ricorsivamente. Restituisci risultato."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\n\ndef solve(data):\n    def merge_patch(target, patch):\n        if patch is None:\n            return None\n        if not isinstance(patch, dict):\n            return patch\n        if not isinstance(target, dict):\n            return patch\n        result = target.copy()\n        for key, value in patch.items():\n            if value is None:\n                result.pop(key, None)\n            else:\n                if key in result:\n                    if isinstance(result[key], dict) and isinstance(value, dict):\n                        result[key] = merge_patch(result[key], value)\n                    else:\n                        result[key] = value\n                else:\n                    result[key] = value\n        return result\n    \n    if isinstance(data, dict) and 'patch' in data and 'data' in data:\n        return merge_patch(data['data'], data['patch'])\n    return data\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\n\ndef solve(data):\n    def merge_patch(target, patch):\n        if patch is None:\n            return None\n        if not isinstance(patch, dict):\n            return patch\n        if not isinstance(target, dict):\n            return patch\n        result = target.copy()\n        for key, value in patch.items():\n            if value is None:\n                result.pop(key, None)\n            else:\n                if key in result:\n                    if isinstance(result[key], dict) and isinstance(value, dict):\n                        result[key] = merge_patch(result[key], value)\n                    else:\n                        result[key] = value\n                else:\n                    result[key] = value\n        return result\n    \n    if isinstance(data, dict) and 'patch' in data and 'data' in data:\n        return merge_patch(data['data'], data['patch'])\n    return data\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

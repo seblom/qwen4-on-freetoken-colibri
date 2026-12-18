@@ -1,0 +1,22 @@
+def solve(data):
+    a, b = data
+    
+    # Convert to strings to handle dotted version comparison
+    a_parts = str(a).split('.')
+    b_parts = str(b).split('.')
+    
+    # Pad shorter version with zeros
+    max_len = max(len(a_parts), len(b_parts))
+    a_parts.extend(['0'] * (max_len - len(a_parts)))
+    b_parts.extend(['0'] * (max_len - len(b_parts)))
+    
+    # Compare component by component
+    for i in range(max_len):
+        a_comp = int(a_parts[i])
+        b_comp = int(b_parts[i])
+        if a_comp > b_comp:
+            return 1
+        elif a_comp < b_comp:
+            return -1
+    
+    return 0

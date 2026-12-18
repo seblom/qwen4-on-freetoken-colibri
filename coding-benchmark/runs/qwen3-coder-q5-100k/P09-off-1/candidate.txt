@@ -1,0 +1,30 @@
+import json
+
+def solve(data):
+    statuses = data['statuses']
+    base = data['base']
+    cap = data['cap']
+    max_attempts = data['max_attempts']
+    
+    ok = False
+    attempts = 0
+    delays = []
+    
+    for status in statuses:
+        attempts += 1
+        if 200 <= status <= 299:
+            ok = True
+            break
+        elif status == 429 or (500 <= status <= 599):
+            if attempts >= max_attempts:
+                break
+            delay = min(cap, base * (2 ** (attempts - 1)))
+            delays.append(delay)
+        else:
+            break
+    
+    return {
+        'ok': ok,
+        'attempts': attempts,
+        'delays': delays
+    }

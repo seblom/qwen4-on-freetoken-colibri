@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nRefactor con sweep line O(n log n): input intervalli interi semiaperti; calcola durata totale coperta almeno da due intervalli (ignora end<=start), risultato intero. Funziona con coordinate negative o molto grandi.\n\nExisting implementation to fix/refactor:\n```python\ndef solve(xs):\n    counts={}\n    for a,b in xs:\n        for p in range(a,b): counts[p]=counts.get(p,0)+1\n    return sum(v>=2 for v in counts.values())\n```"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

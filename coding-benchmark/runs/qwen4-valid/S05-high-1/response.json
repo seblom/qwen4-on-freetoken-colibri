@@ -1,0 +1,142 @@
+{
+  "content": "```sql\nSELECT\n    client,\n    ts,\n    id,\n    SUM(amount) OVER (\n        PARTITION BY client\n        ORDER BY ts, id\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS running_total\nFROM entries\nORDER BY client, ts, id;\n```",
+  "reasoning_content": "We need a running total per client, ordered by client, ts, id. Window frame must distinguish equal timestamps — so ORDER BY client, ts, id and frame ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW.\n\nOutput columns: client, ts, id, running total amount.\n\nQuery:\n\nSELECT client, ts, id,\n       SUM(amount) OVER (PARTITION BY client ORDER BY ts, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total\nFROM entries\nORDER BY client, ts, id;\n\nThat's it.",
+  "usage": {
+    "prompt_tokens": 141,
+    "completion_tokens": 195,
+    "total_tokens": 336,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 77,
+    "prompt_ms": 1322.377778000373,
+    "prompt_per_token_ms": 17.17373737662822,
+    "prompt_per_second": 58.22844370270285,
+    "predicted_n": 195,
+    "predicted_ms": 3421.480568998959,
+    "predicted_per_token_ms": 17.63649777834515,
+    "predicted_per_second": 56.70059966371799,
+    "queue_ms": 0.5717879994335817
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 6.9143102600010025,
+  "ttft": 2.408411017000617,
+  "prompt_tokens": 141,
+  "completion_tokens": 195,
+  "reasoning_tokens": null,
+  "prefill_tps": 58.22844370270285,
+  "generation_tps": 56.70059966371799,
+  "estimated_generation_tps": 57.06564841310958,
+  "hardware": [
+    {
+      "time": 1797602799.1453938,
+      "ram_available_mib": 3435,
+      "ram_used_mib": 27645,
+      "swap_used_mib": 1132,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 59.25,
+      "gpu_watts": 22.89,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2230983,
+        424,
+        209885,
+        22617325,
+        98314,
+        79573,
+        40708,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 178924,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602802.2342932,
+      "ram_available_mib": 3413,
+      "ram_used_mib": 27667,
+      "swap_used_mib": 1132,
+      "gpu_util": 94.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 65.66,
+      "gpu_watts": 66.34,
+      "gpu_sm_mhz": 2557.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2231801,
+        424,
+        209911,
+        22622480,
+        98353,
+        79611,
+        40712,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 178924,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602804.981634,
+      "ram_available_mib": 3398,
+      "ram_used_mib": 27682,
+      "swap_used_mib": 1132,
+      "gpu_util": 92.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 66.28,
+      "gpu_watts": 79.1,
+      "gpu_sm_mhz": 2520.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2234473,
+        424,
+        209965,
+        22625054,
+        98363,
+        79654,
+        40721,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 178924,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6889.0,
+  "peak_ram_mib": 27682,
+  "peak_gpu_temp": 66.28,
+  "peak_gpu_watts": 79.1,
+  "peak_gpu_util": 94.0
+}

@@ -1,0 +1,8 @@
+def solve(data):
+    result = []
+    for xs in data:
+        acc = []
+        for x in xs:
+            acc.append((acc[-1] if acc else 0) + x)
+        result.append(acc)
+    return result

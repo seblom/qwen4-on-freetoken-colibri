@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#
+# Simulazione inventario + rotazione backup.
+# Input (stdin, TSV): hostname <TAB> timestamp <TAB> status
+#   - per ogni host si conservano i 2 timestamp SUCCESS distinti più recenti
+#   - ogni SUCCESS più vecchio viene stampato come: hostname <TAB> timestamp
+#   - gli eventi FAILED sono sempre conservati (non contano, non vengono stampati)
+#   - le righe malformate vengono ignorate
+# Output: righe ordinate per hostname e timestamp crescenti (ordinamento lessicografico).
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+declare -A seen=()   # "host<TAB>ts" -> 1  (SUCCESS distinti già incontrati)
+declare -A succ=()   # host -> timestamp SUCCESS distinti, separati da newline
+
+while IFS= read -r line || [[ -n ${line-} ]]; do
+    line=${line%$'\r'}
+    [[ -n $line ]] || continue
+
+    # devono esserci esattamente 2 tab (3 campi)
+    notabs=${line//$'\t'/}
+    (( ${#line} - ${#notabs} == 2 )) || continue
+
+    IFS=$'\t' read -r host ts status rest <<< "$line"
+    [[ -n $host && -n $ts && -n $status && -z $rest ]] || continue
+
+    case ${status^^} in
+        SUCCESS) ;;
+        FAILED)  continue ;;
+        *)       continue ;;
+    esac
+
+    key=$host$'\t'$ts
+    [[ -n ${seen[$key]:-} ]] && continue
+    seen[$key]=1
+
+    if [[ -n ${succ[$host]:-} ]]; then
+        succ[$host]+=$'\n'$ts
+    else
+        succ[$host]=$ts
+    fi
+done
+
+for host in "${!succ[@]}"; do
+    mapfile -t arr < <(printf '%s\n' "${succ[$host]}" | sort -u)
+    n=${#arr[@]}
+    (( n > 2 )) || continue
+    for (( i = 0; i < n - 2; i++ )); do
+        printf '%s\t%s\n' "$host" "${arr[i]}"
+    done
+done | sort -t$'\t' -k1,1 -k2,2
+
+exit 0

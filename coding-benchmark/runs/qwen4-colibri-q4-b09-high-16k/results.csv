@@ -1,0 +1,2 @@
+id,category,difficulty,mode,attempt,status,passed,score,passed_tests,total_tests,syntax,seconds,ttft,prompt_tokens,completion_tokens,reasoning_tokens,prefill_tps,generation_tps,peak_vram_mib,peak_ram_mib,peak_gpu_temp,peak_gpu_watts,peak_gpu_util
+B09,Bash e Linux,avanzato,high,1,evaluated,True,100.0,3,3,True,179.11253447000126,9.591766759000166,178,4178,,18.557582192350402,24.65553932591817,7327.0,21765,65.03,35.08,100.0

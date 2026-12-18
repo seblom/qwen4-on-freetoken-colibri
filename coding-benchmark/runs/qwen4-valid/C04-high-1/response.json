@@ -1,0 +1,172 @@
+{
+  "content": "```json\n{\n  \"services\": {\n    \"web\": {\n      \"image\": \"nginx:alpine\",\n      \"networks\": [\"front\", \"back\"]\n    },\n    \"db\": {\n      \"image\": \"postgres:16\",\n      \"networks\": [\"back\"]\n    }\n  },\n  \"networks\": {\n    \"front\": {},\n    \"back\": {\n      \"internal\": true\n    }\n  }\n}\n```",
+  "reasoning_content": "The user wants a single JSON object representing a Compose configuration. Fields: services web (image nginx:alpine) and db (image postgres:16), networks front {} and back {internal: true}. web on both front and back networks, db only on back, db without ports.\n\nUse exactly the explicitly requested field shapes: top-level `services` and `networks`. networks as objects: front {}, back {internal:true}.\n\nLet me produce JSON.\n\nShould I include depends_on? Not explicitly requested — \"Use exactly the explicitly requested field shapes\" suggests minimal. I'll keep it minimal: services with image and networks lists; networks objects.\n\nMaybe include ports for web? Not requested explicitly (\"db senza ports\" implies web may have ports, but not specified). Hmm, \"db senza ports\" — db without ports. It doesn't say web has ports. To be safe, minimal: no ports at all. But mentioning \"db senza ports\" hints web might have ports... but not specified. I'll keep minimal without ports to avoid inventing. Actually, a web service on nginx would typically expose port 80. But \"Use exactly the explicitly requested field shapes\" — ports weren't requested. I'll omit.\n\nOutput JSON in a code fence.",
+  "usage": {
+    "prompt_tokens": 152,
+    "completion_tokens": 373,
+    "total_tokens": 525
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 152,
+    "prompt_ms": 1342.098872999486,
+    "prompt_per_token_ms": 8.829597848680828,
+    "prompt_per_second": 113.25544120329367,
+    "predicted_n": 373,
+    "predicted_ms": 6376.464146998842,
+    "predicted_per_token_ms": 17.141032653222695,
+    "predicted_per_second": 58.33954232693148,
+    "queue_ms": 0.47450600141019095
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 10.778080571000828,
+  "ttft": 3.3181625899997016,
+  "prompt_tokens": 152,
+  "completion_tokens": 373,
+  "reasoning_tokens": null,
+  "prefill_tps": 113.25544120329367,
+  "generation_tps": 58.33954232693148,
+  "estimated_generation_tps": 58.51695421222532,
+  "hardware": [
+    {
+      "time": 1797603232.850307,
+      "ram_available_mib": 2386,
+      "ram_used_mib": 28694,
+      "swap_used_mib": 1496,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 51.19,
+      "gpu_watts": 22.2,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2484010,
+        474,
+        220722,
+        23184623,
+        112665,
+        84077,
+        41906,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 231420,
+        "pswpout": 811845,
+        "oom_kill": 0
+      },
+      "container_memory": "21.45GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603236.8290956,
+      "ram_available_mib": 2405,
+      "ram_used_mib": 28675,
+      "swap_used_mib": 1496,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 57.53,
+      "gpu_watts": 55.76,
+      "gpu_sm_mhz": 2632.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2484874,
+        474,
+        220752,
+        23191431,
+        112740,
+        84101,
+        41912,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 231495,
+        "pswpout": 811845,
+        "oom_kill": 0
+      },
+      "container_memory": "21.46GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603239.9409316,
+      "ram_available_mib": 2416,
+      "ram_used_mib": 28664,
+      "swap_used_mib": 1496,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 58.78,
+      "gpu_watts": 78.99,
+      "gpu_sm_mhz": 2512.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2488008,
+        474,
+        220798,
+        23194262,
+        112770,
+        84130,
+        41922,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 231497,
+        "pswpout": 811845,
+        "oom_kill": 0
+      },
+      "container_memory": "21.46GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603242.5496337,
+      "ram_available_mib": 2370,
+      "ram_used_mib": 28710,
+      "swap_used_mib": 1496,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 58.72,
+      "gpu_watts": 78.91,
+      "gpu_sm_mhz": 2445.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2490627,
+        474,
+        220843,
+        23196643,
+        112786,
+        84155,
+        41931,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 231511,
+        "pswpout": 811845,
+        "oom_kill": 0
+      },
+      "container_memory": "21.46GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6703.0,
+  "peak_ram_mib": 28710,
+  "peak_gpu_temp": 58.78,
+  "peak_gpu_watts": 78.99,
+  "peak_gpu_util": 96.0
+}

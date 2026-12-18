@@ -1,0 +1,72 @@
+from collections import defaultdict
+
+
+def _key(meta):
+    if not isinstance(meta, dict):
+        return (None, None)
+    return (meta.get("sha"), meta.get("size"))
+
+
+def solve(data):
+    if not isinstance(data, dict):
+        data = {}
+
+    previous = data.get("previous")
+    current = data.get("current")
+    if not isinstance(previous, dict):
+        previous = {}
+    if not isinstance(current, dict):
+        current = {}
+
+    copy_list = []
+    delete_list = []
+    removed = []   # (path, key)
+    added = []     # (path, key)
+
+    for path, meta in previous.items():
+        if path in current:
+            if _key(meta) != _key(current[path]):
+                copy_list.append(path)
+        else:
+            removed.append((path, _key(meta)))
+
+    for path, meta in current.items():
+        if path not in previous:
+            added.append((path, _key(meta)))
+
+    removed.sort(key=lambda t: t[0])
+    added.sort(key=lambda t: t[0])
+
+    rem_by_key = defaultdict(list)
+    for path, k in removed:
+        rem_by_key[k].append(path)
+
+    add_by_key = defaultdict(list)
+    for path, k in added:
+        add_by_key[k].append(path)
+
+    renamed_old = set()
+    renamed_new = set()
+    renames = []
+
+    for k in set(rem_by_key) | set(add_by_key):
+        olds = rem_by_key.get(k, [])
+        news = add_by_key.get(k, [])
+        for old, new in zip(olds, news):
+            renames.append([old, new])
+            renamed_old.add(old)
+            renamed_new.add(new)
+
+    for path, _k in removed:
+        if path not in renamed_old:
+            delete_list.append(path)
+
+    for path, _k in added:
+        if path not in renamed_new:
+            copy_list.append(path)
+
+    copy_list.sort()
+    delete_list.sort()
+    renames.sort()
+
+    return {"copy": copy_list, "delete": delete_list, "rename": renames}

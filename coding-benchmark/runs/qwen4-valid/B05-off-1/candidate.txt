@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+declare -A m
+while IFS=$'\t' read -r p b; do
+    [[ -z "$p" || -z "$b" ]] && continue
+    [[ "$b" =~ ^[0-9]+$ ]] || continue
+    m["$p"]=$(( ${m["$p"]:-0} + b ))
+done
+for p in "${!m[@]}"; do
+    printf '%s\t%s\n' "$p" "${m[$p]}"
+done | sort -t$'\t' -k1,1

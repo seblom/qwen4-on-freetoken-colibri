@@ -1,0 +1,37 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nLeggi righe TSV user<TAB>shell; stampa in ordine gli utenti con shell esattamente /bin/bash, ignora righe malformate."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/usr/bin/env bash\nwhile IFS=$'\\t' read -r user shell; do\n    [[ -n \"$user\" && \"$shell\" == \"/bin/bash\" ]] && printf '%s\\n' \"$user\"\ndone\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: a\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/usr/bin/env bash\nwhile IFS=$'\\t' read -r user shell; do\n    [[ -n \"$user\" && \"$shell\" == \"/bin/bash\" ]] && printf '%s\\n' \"$user\"\ndone\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: a\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

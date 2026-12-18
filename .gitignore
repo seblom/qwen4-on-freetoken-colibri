@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+cache/
+logs/
+colibri/models/
+*.gguf
+*.safetensors
+*.lock
+*.tmp

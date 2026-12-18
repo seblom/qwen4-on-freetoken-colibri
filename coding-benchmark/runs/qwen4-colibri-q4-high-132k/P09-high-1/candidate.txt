@@ -1,0 +1,121 @@
+"""Simulate an HTTP client with exponential backoff. No network, no I/O.
+
+Input (JSON-compatible object):
+    {
+        "statuses":     [int, ...],   # status codes of successive responses
+        "base":         number,       # base delay (default 1)
+        "cap":          number,       # maximum delay (default 30)
+        "max_attempts": int           # attempt budget (default 5)
+    }
+
+Rules:
+    * 200-299            -> success, stop
+    * 429, 500-599       -> retryable, insert min(cap, base * 2**i) before the
+                            next attempt that is actually available
+    * anything else      -> definitive failure, stop
+    * no attempt left    -> failure
+
+Output: {"ok": bool, "attempts": int, "delays": [number, ...]}
+"""
+
+from typing import Any, Dict, List, Sequence
+
+__all__ = ["solve"]
+
+_DEFAULT_BASE = 1.0
+_DEFAULT_CAP = 30.0
+_DEFAULT_MAX_ATTEMPTS = 5
+
+
+def _to_number(value: Any, default: float) -> float:
+    """Best-effort conversion of a JSON value to a float."""
+    if value is None or isinstance(value, bool):
+        return float(default)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.strip())
+        except ValueError:
+            return float(default)
+    return float(default)
+
+
+def _to_int(value: Any, default: int) -> int:
+    number = _to_number(value, default)
+    if number != number or number in (float("inf"), float("-inf")):  # NaN / inf
+        return int(default)
+    return int(number)
+
+
+def _to_status(value: Any) -> int:
+    """Coerce a JSON value to an HTTP status code."""
+    if isinstance(value, bool):
+        raise ValueError(f"invalid status code: {value!r}")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if text.isdigit():
+            return int(text)
+        # tolerate forms like "HTTP/1.1 429 Too Many Requests"
+        for token in text.replace("/", " ").split():
+            if token.isdigit():
+                return int(token)
+    raise ValueError(f"invalid status code: {value!r}")
+
+
+def _normalize(value: float) -> Any:
+    """Return an int when the float is integral, so output stays tidy."""
+    if isinstance(value, float) and value.is_integer() and abs(value) < 2 ** 53:
+        return int(value)
+    return value
+
+
+def _iter_statuses(raw: Any) -> Sequence[Any]:
+    if raw is None:
+        return ()
+    if isinstance(raw, (list, tuple)):
+        return raw
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        return (raw,)
+    if isinstance(raw, str):
+        return (raw,)
+    raise TypeError("'statuses' must be a list of status codes")
+
+
+def solve(data: Any) -> Dict[str, Any]:
+    """Simulate backoff over the given sequence of response statuses."""
+    if not isinstance(data, dict):
+        raise TypeError("data must be a JSON object")
+
+    statuses = _iter_statuses(data.get("statuses"))
+    base = max(0.0, _to_number(data.get("base"), _DEFAULT_BASE))
+    cap = max(0.0, _to_number(data.get("cap"), _DEFAULT_CAP))
+    max_attempts = max(0, _to_int(data.get("max_attempts"), _DEFAULT_MAX_ATTEMPTS))
+
+    delays: List[Any] = []
+    attempts = 0
+    ok = False
+
+    for index, raw_status in enumerate(statuses):
+        if index >= max_attempts:          # attempt budget exhausted
+            break
+
+        attempts = index + 1
+        status = _to_status(raw_status)
+
+        if 200 <= status <= 299:           # success
+            ok = True
+            break
+
+        if status == 429 or 500 <= status <= 599:   # retryable
+            if index + 1 < max_attempts:            # next attempt really available
+                delays.append(_normalize(min(cap, base * (2 ** index))))
+            continue
+
+        break                                   # definitive failure
+
+    return {"ok": ok, "attempts": attempts, "delays": delays}

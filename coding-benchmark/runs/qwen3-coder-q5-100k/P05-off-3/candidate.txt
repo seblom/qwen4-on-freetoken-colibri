@@ -1,0 +1,27 @@
+import json
+
+def solve(data):
+    def merge_patch(target, patch):
+        if patch is None:
+            return None
+        if not isinstance(patch, dict):
+            return patch
+        if not isinstance(target, dict):
+            return patch
+        result = target.copy()
+        for key, value in patch.items():
+            if value is None:
+                result.pop(key, None)
+            else:
+                if key in result:
+                    if isinstance(result[key], dict) and isinstance(value, dict):
+                        result[key] = merge_patch(result[key], value)
+                    else:
+                        result[key] = value
+                else:
+                    result[key] = value
+        return result
+    
+    if isinstance(data, dict) and 'patch' in data and 'data' in data:
+        return merge_patch(data['data'], data['patch'])
+    return data

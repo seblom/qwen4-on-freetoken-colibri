@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula un audit symlink senza accedere a filesystem: input TSV path,target assoluti o relativi; stampa path ordinati se target normalizzato lessicalmente è fuori da /backup (incluso /backup2). Risolvi target relativo alla dirname di path, collassa . e .., non seguire altri link. Ignora righe malformate. Bash e utility standard, realpath -m permesso."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/usr/bin/env bash\n#\n# audit_symlink.sh — audit \"a secco\" (nessun accesso al filesystem) di symlink.\n#\n# Input  : TSV su stdin, un record per riga:  <path><TAB><target>\n#          target assoluto o relativo.\n# Output : i <path> (in ordine lessicografico) il cui target, normalizzato\n#          LESSICALMENTE (risolto rispetto a dirname(path), collasso di \".\" e\n#          \"..\", nessun altro link seguito), NON ricade sotto /backup.\n#          /backup2, /backupxyz, /backups sono considerati FUORI da /backup.\n#          Le righe malformate (numero di campi != 2, campi vuoti) sono ignorate.\n\nset -u\nLC_ALL=C\nexport LC_ALL\n\nTAB=$'\\t'\n\n# dirname portabile in bash: $1 -> dirname\ndir_of() {\n    local p=$1 d\n    if [[ $p == */* ]]; then\n        d=${p%/*}\n        [[ -z $d ]] && d='/'\n        printf '%s' \"$d\"\n    else\n        printf '.'\n    fi\n}\n\n# normalizzazione lessicale: $1 = target, $2 = base (dirname di path)\nnorm_target() {\n    local target=$1 base=$2 abs=0 cur='' joined=''\n    local -a stack=() toks=()\n    local t i\n\n    [[ $target == /* ]] && abs=1\n    if (( abs )); then cur=''; else cur=$base; fi\n\n    IFS='/' read -r -a toks <<< \"$cur\"\n\n    for t in \"${toks[@]}\"; do\n        case $t in\n            ''|'.')\n                ;;\n            '..')\n                if (( ${#stack[@]} > 0 )); then\n                    unset 'stack[-1]'\n                    stack=( \"${stack[@]}\" )\n                elif (( ! abs )); then\n                    stack+=( '..' )      # nei relativi i .. restano\n                fi\n                ;;                       # nei assoluti la radice non si sale\n            *)\n                stack+=( \"$t\" )\n                ;;\n        esac\n    done\n\n    if (( ${#stack[@]} > 0 )); then\n        joined=${stack[0]}\n        for (( i = 1; i < ${#stack[@]}; i++ )); do\n            joined+=\"/${stack[i]}\"\n        done\n    fi\n\n    if (( abs )); then\n        printf '/%s' \"$joined\"\n    elif [[ -z $joined ]]; then\n        printf '.'\n    else\n        printf '%s' \"$joined\"\n    fi\n}\n\nmain() {\n    local -a hits=()\n    local line path target base norm tmp ntabs\n\n    while IFS= read -r line || [[ -n $line ]]; do\n        line=${line%$'\\r'}\n\n        # deve avere esattamente 2 campi (esattamente un TAB)\n        tmp=${line//$TAB/}\n        ntabs=$(( ${#line} - ${#tmp} ))\n        (( ntabs == 1 )) || continue\n\n        path=${line%%\"$TAB\"*}\n        target=${line#*\"$TAB\"}\n\n        [[ -n $path && -n $target ]] || continue\n\n        base=$(dir_of \"$path\")\n        norm=$(norm_target \"$target\" \"$base\")\n\n        case $norm in\n            /backup|/backup/*) ;;        # dentro: nessun output\n            *) hits+=( \"$path\" ) ;;      # fuori (anche /backup2, relativi, ...)\n        esac\n    done\n\n    if (( ${#hits[@]} > 0 )); then\n        printf '%s\\n' \"${hits[@]}\" | sort\n    fi\n}\n\nmain \"$@\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

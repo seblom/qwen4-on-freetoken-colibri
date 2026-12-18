@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput lista job {id,deps}; restituisci ordinamento topologico deterministico scegliendo sempre id lessicograficamente minore fra disponibili. Dipendenze sconosciute o cicli restituiscono null."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nfrom collections import defaultdict, deque\n\ndef solve(data):\n    # Parse input\n    jobs = data['jobs']\n    \n    # Build dependency graph and in-degree count\n    graph = defaultdict(list)\n    in_degree = defaultdict(int)\n    job_ids = set()\n    \n    # Initialize all job IDs\n    for job in jobs:\n        job_ids.add(job['id'])\n        in_degree[job['id']] = 0\n    \n    # Build graph and in-degrees\n    for job in jobs:\n        job_id = job['id']\n        deps = job['deps']\n        for dep in deps:\n            if dep not in job_ids:\n                return None  # Unknown dependency\n            graph[dep].append(job_id)\n            in_degree[job_id] += 1\n    \n    # Find all nodes with in-degree 0\n    queue = deque()\n    for job_id in job_ids:\n        if in_degree[job_id] == 0:\n            queue.append(job_id)\n    \n    # Sort queue lexicographically\n    queue = deque(sorted(queue))\n    \n    result = []\n    \n    # Process nodes\n    while queue:\n        # Get the lexicographically smallest node\n        current = queue.popleft()\n        result.append(current)\n        \n        # Remove current node and update in-degrees\n        for neighbor in graph[current]:\n            in_degree[neighbor] -= 1\n            if in_degree[neighbor] == 0:\n                queue.append(neighbor)\n        \n        # Sort queue lexicographically again\n        queue = deque(sorted(queue))\n    \n    # Check for cycles\n    if len(result) != len(job_ids):\n        return None  # Cycle detected\n    \n    return result\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    jobs = data['jobs']\n           ~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 2: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    jobs = data['jobs']\n           ~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 3: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    jobs = data['jobs']\n           ~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 4: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    jobs = data['jobs']\n           ~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

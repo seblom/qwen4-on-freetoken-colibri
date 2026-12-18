@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nDa una lista di righe log \"LEVEL messaggio\", restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    counts = {\"INFO\": 0, \"WARN\": 0, \"ERROR\": 0}\n    for line in data:\n        if not isinstance(line, str):\n            continue\n        line = line.strip()\n        if not line:\n            continue\n        parts = line.split(None, 1)\n        if len(parts) < 2:\n            continue\n        level = parts[0].upper()\n        message = parts[1].strip()\n        if not message:\n            continue\n        if level in counts:\n            counts[level] += 1\n    return counts\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n; case 2: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n; case 3: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

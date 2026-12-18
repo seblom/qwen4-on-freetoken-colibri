@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return one read-only SQLite SELECT query (SQLite 3.34+). All tables already exist. Output columns in specified order.\n\nRestituisci service e count degli eventi ERROR, ordinati service. Schema SQLite: CREATE TABLE logs(service TEXT,level TEXT);"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

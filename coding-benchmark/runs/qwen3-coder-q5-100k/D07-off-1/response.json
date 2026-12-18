@@ -1,0 +1,142 @@
+{
+  "content": "```python\nimport json\nimport re\nfrom collections import Counter\n\ndef solve(data):\n    # Convert data to string if it's not already\n    if isinstance(data, str):\n        text = data\n    else:\n        text = json.dumps(data)\n    \n    # Split by whitespace and filter out empty strings\n    words = re.split(r'\\s+', text.strip())\n    words = [word for word in words if word]\n    \n    # Convert to lowercase using casefold for Unicode support\n    words = [word.casefold() for word in words]\n    \n    # Count occurrences\n    counter = Counter(words)\n    \n    # Convert Counter to regular dict\n    return dict(counter)\n```",
+  "reasoning_content": "",
+  "usage": {
+    "prompt_tokens": 160,
+    "completion_tokens": 142,
+    "total_tokens": 302,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 96,
+    "prompt_ms": 1623.1200319998607,
+    "prompt_per_token_ms": 16.907500333331882,
+    "prompt_per_second": 59.14534853082772,
+    "predicted_n": 142,
+    "predicted_ms": 3257.2024340006465,
+    "predicted_per_token_ms": 23.100726482274087,
+    "predicted_per_second": 43.28868188484597,
+    "queue_ms": 0.6702809987473302
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 7.037401608999062,
+  "ttft": 2.7008294990009745,
+  "prompt_tokens": 160,
+  "completion_tokens": 142,
+  "reasoning_tokens": null,
+  "prefill_tps": 59.14534853082772,
+  "generation_tps": 43.28868188484597,
+  "estimated_generation_tps": 43.59157758549008,
+  "hardware": [
+    {
+      "time": 1797615298.8980434,
+      "ram_available_mib": 3746,
+      "ram_used_mib": 27334,
+      "swap_used_mib": 1189,
+      "gpu_util": 0.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 54.66,
+      "gpu_watts": 22.36,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        3352692,
+        898,
+        397920,
+        45746765,
+        144094,
+        163355,
+        72955,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1753654,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615301.9847207,
+      "ram_available_mib": 3041,
+      "ram_used_mib": 28039,
+      "swap_used_mib": 1188,
+      "gpu_util": 75.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 58.78,
+      "gpu_watts": 50.2,
+      "gpu_sm_mhz": 2685.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3353753,
+        898,
+        398139,
+        45751394,
+        144183,
+        163392,
+        72967,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1754064,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615304.8640137,
+      "ram_available_mib": 3046,
+      "ram_used_mib": 28034,
+      "swap_used_mib": 1188,
+      "gpu_util": 86.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 60.0,
+      "gpu_watts": 56.99,
+      "gpu_sm_mhz": 2677.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3356525,
+        898,
+        398201,
+        45754153,
+        144187,
+        163419,
+        72978,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1754074,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 7185.0,
+  "peak_ram_mib": 28039,
+  "peak_gpu_temp": 60.0,
+  "peak_gpu_watts": 56.99,
+  "peak_gpu_util": 86.0
+}

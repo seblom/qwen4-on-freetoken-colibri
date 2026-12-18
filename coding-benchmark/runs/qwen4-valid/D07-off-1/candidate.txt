@@ -1,0 +1,5 @@
+def solve(data):
+    out = {}
+    for word in data.casefold().split():
+        out[word] = out.get(word, 0) + 1
+    return out

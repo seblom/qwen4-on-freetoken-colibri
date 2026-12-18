@@ -1,0 +1,2 @@
+id,category,difficulty,mode,attempt,status,passed,score,passed_tests,total_tests,syntax,seconds,ttft,prompt_tokens,completion_tokens,reasoning_tokens,prefill_tps,generation_tps,peak_vram_mib,peak_ram_mib,peak_gpu_temp,peak_gpu_watts,peak_gpu_util
+P10,Python,molto complesso,high,1,evaluated,True,100.0,3,3,True,43.577394212999934,3.6642810159992223,196,2230,,1.5595548452497912,57.40742755437675,6889.0,27512,60.72,78.91,99.0

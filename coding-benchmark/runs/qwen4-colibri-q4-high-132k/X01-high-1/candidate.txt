@@ -1,0 +1,43 @@
+"""Recursive redaction of sensitive keys in JSON-compatible data."""
+
+import re
+
+_REDACTED = "[REDACTED]"
+
+# Sensitive markers (already normalized: lowercase, separators removed).
+_SENSITIVE_MARKERS = ("password", "token", "secret", "apikey")
+
+_SEPARATORS = re.compile(r"[\s_\-.]+")
+
+
+def _normalize(key):
+    """Lowercase a key and strip separators so 'api_key', 'apiKey', 'API-KEY' match."""
+    if not isinstance(key, str):
+        return ""
+    return _SEPARATORS.sub("", key.lower())
+
+
+def _is_sensitive(key):
+    normalized = _normalize(key)
+    if not normalized:
+        return False
+    return any(marker in normalized for marker in _SENSITIVE_MARKERS)
+
+
+def solve(data):
+    """Return a deep copy of `data` with sensitive keys' values redacted.
+
+    Keys containing (case-insensitively, ignoring '_', '-', '.', spaces)
+    'password', 'token', 'secret' or 'apikey' have their value replaced by
+    "[REDACTED]". All other keys, values, dicts and lists are preserved.
+    """
+    if isinstance(data, dict):
+        return {
+            key: (_REDACTED if _is_sensitive(key) else solve(value))
+            for key, value in data.items()
+        }
+    if isinstance(data, list):
+        return [solve(item) for item in data]
+    if isinstance(data, tuple):
+        return tuple(solve(item) for item in data)
+    return data

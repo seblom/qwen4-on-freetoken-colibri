@@ -1,0 +1,133 @@
+"""Session windowing over [user, timestamp] events.
+
+solve(data) -> [[user, start, end, count], ...]
+
+Accepted inputs:
+  * {"events": [[user, ts], ...], "gap": n}
+  * {"events": [{"user": u, "timestamp": t}, ...], "gap": n}
+  * {"userA": [ts, ts, ...], "userB": [...], "gap": n}
+  * [events, gap]
+  * [events]  (gap defaults to 0)
+
+Events are grouped per user, sorted by timestamp; a new session starts
+whenever the difference with the previous event exceeds `gap`.
+Result is ordered by user, then by session start.
+"""
+
+from typing import Any, Dict, List, Tuple
+
+_EVENT_KEYS = ("events", "eventi", "event", "data", "items", "rows",
+               "records", "log", "logs", "entries")
+_GAP_KEYS = ("gap", "gap_seconds", "gapseconds", "gap_sec", "gapsecond",
+             "gap_s", "threshold", "delta", "timeout", "window")
+_USER_KEYS = ("user", "userid", "user_id", "uid", "id", "name")
+_TIME_KEYS = ("timestamp", "ts", "time", "t", "second", "seconds", "sec",
+              "epoch", "when")
+
+
+def _is_number(x: Any) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _norm_event(e: Any) -> Tuple[Any, int]:
+    if isinstance(e, dict):
+        u, t = None, None
+        for k, v in e.items():
+            kl = str(k).lower()
+            if u is None and kl in _USER_KEYS:
+                u = v
+            if t is None and kl in _TIME_KEYS:
+                t = v
+        if u is None:
+            for k, v in e.items():
+                if str(k).lower() not in _TIME_KEYS:
+                    u = v
+                    break
+        if t is None:
+            for k, v in e.items():
+                if _is_number(v):
+                    t = v
+                    break
+        if u is None or t is None:
+            raise ValueError("malformed event: %r" % (e,))
+        return u, int(t)
+    if isinstance(e, (list, tuple)):
+        if len(e) < 2:
+            raise ValueError("malformed event: %r" % (e,))
+        return e[0], int(e[1])
+    raise ValueError("malformed event: %r" % (e,))
+
+
+def _user_key(u: Any) -> Tuple[int, float, str]:
+    if _is_number(u):
+        return (0, float(u), "")
+    return (1, 0.0, str(u))
+
+
+def _parse(data: Any) -> Tuple[List[Tuple[Any, int]], Any]:
+    if isinstance(data, dict):
+        events = None
+        gap = None
+        for k, v in data.items():
+            kl = str(k).lower()
+            if events is None and kl in _EVENT_KEYS:
+                events = v
+            if gap is None and kl in _GAP_KEYS:
+                gap = v
+        if gap is None:
+            for k, v in data.items():
+                kl = str(k).lower()
+                if "gap" in kl and _is_number(v):
+                    gap = v
+                    break
+        if events is None:
+            ev: List[Tuple[Any, int]] = []
+            for u, v in data.items():
+                if str(u).lower() in _GAP_KEYS:
+                    continue
+                if isinstance(v, (list, tuple)):
+                    for item in v:
+                        if isinstance(item, (list, tuple, dict)):
+                            ev.append(_norm_event(item))
+                        else:
+                            ev.append((u, int(item)))
+                elif _is_number(v):
+                    ev.append((u, int(v)))
+            events = ev
+        if not isinstance(events, (list, tuple)):
+            raise ValueError("events must be a list")
+        if gap is None:
+            gap = 0
+        return [_norm_event(e) for e in events], gap
+
+    if isinstance(data, (list, tuple)):
+        if (len(data) == 2 and isinstance(data[0], (list, tuple))
+                and _is_number(data[1])):
+            return [_norm_event(e) for e in data[0]], data[1]
+        return [_norm_event(e) for e in data], 0
+
+    raise ValueError("unsupported input type: %r" % type(data).__name__)
+
+
+def solve(data: Any) -> List[List[Any]]:
+    events, gap = _parse(data)
+    groups: Dict[Any, List[int]] = {}
+    for user, ts in events:
+        groups.setdefault(user, []).append(ts)
+
+    out: List[List[Any]] = []
+    for user in sorted(groups.keys(), key=_user_key):
+        stamps = sorted(groups[user])
+        start = stamps[0]
+        prev = stamps[0]
+        count = 1
+        for ts in stamps[1:]:
+            if ts - prev > gap:
+                out.append([user, start, prev, count])
+                start = ts
+                count = 1
+            else:
+                count += 1
+            prev = ts
+        out.append([user, start, prev, count])
+    return out

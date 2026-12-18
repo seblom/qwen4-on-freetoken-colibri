@@ -1,0 +1,12 @@
+def solve(data):
+    """Return the intersection of two lists of strings, without duplicates,
+    preserving the order of the first list. O(len(a) + len(b))."""
+    a, b = data
+    in_b = set(b)
+    out = []
+    added = set()
+    for x in a:
+        if x in in_b and x not in added:
+            added.add(x)
+            out.append(x)
+    return out

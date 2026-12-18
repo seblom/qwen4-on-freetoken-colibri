@@ -1,0 +1,27 @@
+def solve(data):
+    """Count words of a text using Unicode casefolding.
+
+    - Words are separated by *any* whitespace (str.split() semantics).
+    - Empty tokens are ignored (never produced by str.split()).
+    - Comparison/counting is done on the casefolded form (Unicode-aware,
+      stronger than lower(): e.g. 'SS' -> 'ss', 'ß' -> 'ss').
+
+    Returns a JSON-compatible dict {word: count}.
+    """
+    if data is None:
+        return {}
+
+    if isinstance(data, str):
+        text = data
+    elif isinstance(data, (list, tuple)):
+        text = " ".join("" if item is None else str(item) for item in data)
+    else:
+        text = str(data)
+
+    counts = {}
+    for raw_word in text.split():          # splits on all whitespace, drops empties
+        word = raw_word.casefold()         # Unicode case folding
+        if not word:                       # defensive: never happens with split()
+            continue
+        counts[word] = counts.get(word, 0) + 1
+    return counts

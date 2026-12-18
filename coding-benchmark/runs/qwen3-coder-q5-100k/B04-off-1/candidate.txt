@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# Read input and filter valid lines
+while IFS=$'\t' read -r hostname usage; do
+    # Check if hostname and usage are valid
+    if [[ -n "$hostname" && "$usage" =~ ^[0-9]+$ && "$usage" -ge 0 && "$usage" -le 100 ]]; then
+        # Only process if usage >= 85
+        if [[ "$usage" -ge 85 ]]; then
+            echo -e "$hostname\t$usage"
+        fi
+    fi
+done < /dev/stdin | sort -k2,2nr -k1,1 | cut -f1,2

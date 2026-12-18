@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula un audit symlink senza accedere a filesystem: input TSV path,target assoluti o relativi; stampa path ordinati se target normalizzato lessicalmente è fuori da /backup (incluso /backup2). Risolvi target relativo alla dirname di path, collassa . e .., non seguire altri link. Ignora righe malformate. Bash e utility standard, realpath -m permesso."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/usr/bin/env bash\n# Audit symlink: read TSV (path<TAB>target), print paths whose target\n# resolved lexically (relative to dirname of path) falls outside /backup\n# (but inside /backup2 etc.). Malformed lines are ignored.\n\ndeclare -a results\n\nwhile IFS=$'\\t' read -r path target; do\n    # Skip malformed: need exactly 2 non-empty fields\n    [[ -z \"$path\" || -z \"$target\" ]] && continue\n\n    # Determine directory context\n    if [[ \"$path\" == /* ]]; then\n        dir=\"/\"\n    else\n        dir=\"$(dirname \"$path\")\"\n    fi\n\n    # Build full target path\n    if [[ \"$target\" == /* ]]; then\n        full=\"$target\"\n    else\n        full=\"$dir/$target\"\n    fi\n\n    # Lexical normalization (no filesystem access)\n    norm=\"$(realpath -m -- \"$full\")\"\n\n    # Check if normalized path is outside /backup\n    # /backup itself and /backup/... are OK; /backup2, /backupper, etc. are NOT\n    if [[ \"$norm\" != /backup && \"$norm\" != /backup/* ]]; then\n        results+=(\"$path\")\n    fi\ndone\n\n# Output sorted, one per line\nif (( ${#results[@]} )); then\n    printf '%s\\n' \"${results[@]}\" | sort\nfi\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

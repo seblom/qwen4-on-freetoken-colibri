@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Raggruppa per path (TSV: path<TAB>bytes), somma i byte, stampa path<TAB>sum
+# ordinato lessicograficamente. Le righe non valide vengono ignorate.
+
+set -u
+export LC_ALL=C
+
+awk -F'\t' -v OFS='\t' '
+{
+  sub(/\r$/, "")                      # gestisce eventuali CRLF
+  if (NF != 2) next                   # servono esattamente due campi
+  path = $1
+  val  = $2
+  if (path == "") next                # path vuoto: non valido
+  if (val !~ /^[0-9]+$/) next         # byte: intero non negativo
+  tot[path] += val + 0
+}
+END {
+  for (p in tot) print p, tot[p]
+}
+' | sort -t"$(printf '\t')" -k1,1

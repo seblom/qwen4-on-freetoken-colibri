@@ -1,0 +1,27 @@
+import json
+
+def solve(data):
+    # Initialize counters for each level
+    counts = {'INFO': 0, 'WARN': 0, 'ERROR': 0}
+    
+    # Process each line in the input data
+    for line in data:
+        # Skip empty lines
+        if not line.strip():
+            continue
+            
+        # Split the line into level and message
+        parts = line.split(' ', 1)
+        if len(parts) < 2:
+            continue
+            
+        level, message = parts[0], parts[1]
+        
+        # Check if the level is one of our target levels (case insensitive)
+        if level.upper() in counts:
+            counts[level.upper()] += 1
+    
+    # Filter out levels with zero counts
+    result = {level: count for level, count in counts.items() if count > 0}
+    
+    return result

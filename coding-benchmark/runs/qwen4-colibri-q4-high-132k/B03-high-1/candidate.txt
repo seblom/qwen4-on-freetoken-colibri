@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#
+# Leggi da stdin righe TSV del tipo:  user<TAB>shell
+# Stampa (in ordine, una per riga) gli utenti la cui shell è esattamente /bin/bash.
+# Le righe malformate (non esattamente 2 campi, campi vuoti) vengono ignorate.
+
+set -u
+IFS=''
+
+TAB=$'\t'
+
+while IFS= read -r line || [[ -n ${line-} ]]; do
+    # normalizza eventuali fine riga DOS
+    line=${line%$'\r'}
+
+    # deve contenere almeno un TAB
+    [[ $line == *"$TAB"* ]] || continue
+
+    user=${line%%"$TAB"*}
+    rest=${line#*"$TAB"}
+
+    # non deve contenere altri TAB (esattamente 2 campi)
+    [[ $rest == *"$TAB"* ]] && continue
+
+    # campi non vuoti
+    [[ -n $user ]] || continue
+    [[ -n $rest ]] || continue
+
+    # shell esattamente /bin/bash
+    [[ $rest == '/bin/bash' ]] || continue
+
+    printf '%s\n' "$user"
+done
+
+exit 0

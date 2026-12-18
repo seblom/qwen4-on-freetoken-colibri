@@ -1,0 +1,23 @@
+import json
+import re
+from collections import Counter
+
+def solve(data):
+    # Convert data to string if it's not already
+    if isinstance(data, str):
+        text = data
+    else:
+        text = json.dumps(data)
+    
+    # Split by whitespace and filter out empty strings
+    words = re.split(r'\s+', text.strip())
+    words = [word for word in words if word]
+    
+    # Convert to lowercase using casefold for Unicode support
+    words = [word.casefold() for word in words]
+    
+    # Count occurrences
+    counter = Counter(words)
+    
+    # Convert Counter to regular dict
+    return dict(counter)

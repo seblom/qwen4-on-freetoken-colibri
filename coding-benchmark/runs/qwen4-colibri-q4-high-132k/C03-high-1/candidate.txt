@@ -1,0 +1,30 @@
+{
+  "services": {
+    "db": {
+      "image": "postgres:16",
+      "volumes": [
+        "pgdata:/var/lib/postgresql/data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "pg_isready",
+          "-U",
+          "postgres"
+        ],
+        "interval": "10s"
+      }
+    },
+    "api": {
+      "image": "example/api:1",
+      "depends_on": {
+        "db": {
+          "condition": "service_healthy"
+        }
+      }
+    }
+  },
+  "volumes": {
+    "pgdata": {}
+  }
+}

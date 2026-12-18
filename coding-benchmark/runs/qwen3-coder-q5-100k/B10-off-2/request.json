@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula inventario e rotazione backup: input TSV hostname<TAB>timestamp (testo ordinabile lessicograficamente, normalmente ISO UTC)<TAB>status. Per ogni host mantieni i 2 timestamp SUCCESS distinti più recenti; stampa ogni SUCCESS più vecchio in formato hostname<TAB>timestamp, ordinato hostname e timestamp crescenti. Eventi FAILED sempre conservati. Ignora righe malformate."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\n# Legge l'input TSV e processa gli eventi\nwhile IFS=$'\\t' read -r host timestamp status; do\n    # Verifica se la riga è ben formata\n    if [[ -z \"$host\" || -z \"$timestamp\" || -z \"$status\" ]]; then\n        continue\n    fi\n    \n    # Se è un evento FAILED, lo conserva sempre\n    if [[ \"$status\" == \"FAILED\" ]]; then\n        echo -e \"$host\\t$timestamp\\tFAILED\"\n        continue\n    fi\n    \n    # Se è un SUCCESS, lo memorizza per l'host corrente\n    if [[ \"$status\" == \"SUCCESS\" ]]; then\n        # Memorizza i timestamp SUCCESS per ogni host\n        if [[ -z \"${successes[$host]}\" ]]; then\n            successes[$host]=\"$timestamp\"\n        else\n            # Aggiungi il nuovo timestamp e ordina\n            successes[$host]=\"${successes[$host]} $timestamp\"\n        fi\n    fi\ndone\n\n# Processa i SUCCESS per ogni host\nfor host in \"${!successes[@]}\"; do\n    # Ordina i timestamp SUCCESS e prende i primi 2 più recenti\n    sorted_timestamps=$(echo \"${successes[$host]}\" | tr ' ' '\\n' | sort -r | head -2)\n    \n    # Per ogni timestamp SUCCESS, se è più vecchio dei 2 più recenti, lo stampa\n    # Questo è un workaround per il fatto che non possiamo facilmente tenere solo i 2 più recenti\n    # durante l'input, quindi li stampiamo tutti e li filtriamo dopo\n    echo \"$sorted_timestamps\" | while read -r timestamp; do\n        if [[ -n \"$timestamp\" ]]; then\n            # Per ogni host, stampa i SUCCESS che non sono tra i 2 più recenti\n            # Questo richiede un approccio diverso: memorizziamo tutti i SUCCESS e poi filtriamo\n            # Ma per rispettare il requisito di stampare solo i SUCCESS più vecchi, usiamo un approccio diverso\n            \n            # Invece, riscriviamo il tutto per gestire correttamente i SUCCESS\n            # Memorizziamo tutti i SUCCESS per ogni host e li processiamo alla fine\n            if [[ -z \"${all_successes[$host]}\" ]]; then\n                all_successes[$host]=\"$timestamp\"\n            else\n                all_successes[$host]=\"${all_successes[$host]} $timestamp\"\n            fi\n        fi\n    done\ndone\n\n# Ora stampiamo i SUCCESS più vecchi (quelli che non sono tra i 2 più recenti)\nfor host in \"${!all_successes[@]}\"; do\n    # Ordina i timestamp SUCCESS in ordine decrescente\n    sorted=$(echo \"${all_successes[$host]}\" | tr ' ' '\\n' | sort -r)\n    \n    # Prendi i primi 2 (più recenti)\n    recent=$(echo \"$sorted\" | head -2)\n    \n    # Prendi tutti i SUCCESS tranne i 2 più recenti\n    old=$(echo \"$sorted\" | tail -n +3)\n    \n    # Stampa i SUCCESS più vecchi\n    echo \"$old\" | while read -r timestamp; do\n        if [[ -n \"$timestamp\" ]]; then\n            echo -e \"$host\\t$timestamp\"\n        fi\n    done\ndone\n\n# Per rispettare il requisito, riscriviamo completamente il codice\n# Leggiamo tutto l'input, poi processiamo\n\n# Inizializziamo array per memorizzare gli eventi\ndeclare -A host_events\ndeclare -A host_successes\n\n# Leggiamo l'input e lo organizziamo\nwhile IFS=$'\\t' read -r host timestamp status; do\n    # Verifica se la riga è ben formata\n    if [[ -z \"$host\" || -z \"$timestamp\" || -z \"$status\" ]]; then\n        continue\n    fi\n    \n    # Memorizza l'evento\n    if [[ -z \"${host_events[$host]}\" ]]; then\n        host_events[$host]=\"$status\\t$timestamp\"\n    else\n        host_events[$host]=\"${host_events[$host]}|$status\\t$timestamp\"\n    fi\n    \n    # Se è SUCCESS, lo memorizziamo per il calcolo dei 2 più recenti\n    if [[ \"$status\" == \"SUCCESS\" ]]; then\n        if [[ -z \"${host_successes[$host]}\" ]]; then\n            host_successes[$host]=\"$timestamp\"\n        else\n            host_successes[$host]=\"${host_successes[$host]} $timestamp\"\n        fi\n    fi\ndone\n\n# Processa i SUCCESS per ogni host\nfor host in \"${!host_successes[@]}\"; do\n    # Ordina i timestamp SUCCESS in ordine decrescente\n    sorted_timestamps=$(echo \"${host_successes[$host]}\" | tr ' ' '\\n' | sort -r)\n    \n    # Prendi i primi 2 (più recenti)\n    recent_2=$(echo \"$sorted_timestamps\" | head -2)\n    \n    # Prendi tutti tranne i 2 più recenti\n    old_timestamps=$(echo \"$sorted_timestamps\" | tail -n +3)\n    \n    # Stampa i SUCCESS più vecchi\n    echo \"$old_timestamps\" | while read -r timestamp; do\n        if [[ -n \"$timestamp\" ]]; then\n            echo -e \"$host\\t$timestamp\"\n        fi\n    done\ndone | sort -k1,1 -k2,2\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

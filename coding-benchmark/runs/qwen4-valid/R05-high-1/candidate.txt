@@ -1,0 +1,50 @@
+def solve(data):
+    """
+    Total length of the region covered by at least two half-open integer
+    intervals [a, b). Intervals with b <= a are ignored.
+
+    Sweep line in O(n log n): each interval contributes two events
+    (+1 at a, -1 at b). Between two consecutive event coordinates the
+    coverage is constant, so we add the gap length whenever the running
+    count is >= 2.
+
+    Works with negative and arbitrarily large coordinates (Python ints).
+    """
+    if data is None:
+        return 0
+    if isinstance(data, dict):
+        for key in ("intervals", "data", "items", "ranges"):
+            if key in data:
+                data = data[key]
+                break
+
+    events = []
+    for interval in data:
+        a = int(interval[0])
+        b = int(interval[1])
+        if b > a:
+            events.append((a, 1))
+            events.append((b, -1))
+
+    if not events:
+        return 0
+
+    events.sort()
+
+    total = 0
+    count = 0
+    n = len(events)
+    i = 0
+    while i < n:
+        x = events[i][0]
+        # apply every event happening exactly at x (starts and ends)
+        while i < n and events[i][0] == x:
+            count += events[i][1]
+            i += 1
+        if i < n:
+            y = events[i][0]
+            if count >= 2:
+                total += y - x
+
+    return int(total)
+

@@ -1,0 +1,32 @@
+import csv
+import io
+from collections import defaultdict
+
+def solve(data):
+    if isinstance(data, str):
+        # Assume it's a CSV string
+        reader = csv.DictReader(io.StringIO(data))
+    else:
+        # Assume it's already a list of dicts or similar
+        reader = data
+    
+    sums = defaultdict(int)
+    
+    for row in reader:
+        name = row.get('name', '').strip()
+        amount_str = row.get('amount', '').strip()
+        
+        # Skip empty names
+        if not name:
+            continue
+            
+        # Try to convert amount to integer
+        try:
+            amount = int(amount_str)
+            sums[name] += amount
+        except (ValueError, TypeError):
+            # Skip rows with non-integer amounts
+            continue
+    
+    # Convert defaultdict to regular dict for JSON serialization
+    return dict(sums)

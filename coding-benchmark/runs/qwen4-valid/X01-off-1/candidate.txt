@@ -1,0 +1,23 @@
+def solve(data):
+    """
+    Recursively redact sensitive values in a JSON-compatible structure.
+    Keys matching (case-insensitive) password, token, secret, api_key
+    have their values replaced with "[REDACTED]".
+    """
+    SENSITIVE = {"password", "token", "secret", "api_key"}
+
+    def _redact(obj):
+        if isinstance(obj, dict):
+            result = {}
+            for key, value in obj.items():
+                if isinstance(key, str) and key.lower() in SENSITIVE:
+                    result[key] = "[REDACTED]"
+                else:
+                    result[key] = _redact(value)
+            return result
+        elif isinstance(obj, list):
+            return [_redact(item) for item in obj]
+        else:
+            return obj
+
+    return _redact(data)

@@ -1,0 +1,56 @@
+def _parse_component(value):
+    """Convert a single version component to a non-negative int."""
+    if isinstance(value, bool):
+        raise ValueError("invalid version component: %r" % (value,))
+    if isinstance(value, int):
+        if value < 0:
+            raise ValueError("negative version component: %r" % (value,))
+        return value
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError("invalid version component: %r" % (value,))
+        if value < 0:
+            raise ValueError("negative version component: %r" % (value,))
+        return int(value)
+    text = str(value).strip()
+    if not text:
+        raise ValueError("empty version component")
+    return int(text)
+
+
+def _parse_version(value):
+    """Parse a dotted version into a list of ints with trailing zeros removed."""
+    if isinstance(value, (list, tuple)):
+        parts = [_parse_component(v) for v in value]
+    else:
+        text = str(value).strip()
+        if not text:
+            parts = [0]
+        else:
+            parts = [_parse_component(p) for p in text.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    if not parts:
+        parts = [0]
+    return parts
+
+
+def _compare(a, b):
+    pa, pb = _parse_version(a), _parse_version(b)
+    if pa < pb:
+        return -1
+    if pa > pb:
+        return 1
+    return 0
+
+
+def solve(data):
+    """Compare two dotted versions; return -1, 0 or 1."""
+    if isinstance(data, dict):
+        a, b = data.get("a"), data.get("b")
+    else:
+        items = list(data)
+        if len(items) != 2:
+            raise ValueError("expected exactly two versions")
+        a, b = items
+    return _compare(a, b)

@@ -1,0 +1,155 @@
+{
+  "planned": 50,
+  "completed": 1,
+  "attempts": 1,
+  "first": {
+    "n": 1,
+    "pass_count": 0,
+    "pass_percent": 0.0,
+    "score": 27.5,
+    "syntax_percent": 100.0,
+    "tests_percent": 33.33,
+    "latency_mean": 151.6,
+    "latency_median": 151.6,
+    "generation_mean": 6.33,
+    "generation_median": 6.33,
+    "prefill_mean": 6.91,
+    "prefill_median": 6.91,
+    "prompt_tokens": 150,
+    "completion_tokens": 821,
+    "reasoning_tokens": null
+  },
+  "best": {
+    "n": 1,
+    "pass_count": 0,
+    "pass_percent": 0.0,
+    "score": 27.5,
+    "syntax_percent": 100.0,
+    "tests_percent": 33.33,
+    "latency_mean": 151.6,
+    "latency_median": 151.6,
+    "generation_mean": 6.33,
+    "generation_median": 6.33,
+    "prefill_mean": 6.91,
+    "prefill_median": 6.91,
+    "prompt_tokens": 150,
+    "completion_tokens": 821,
+    "reasoning_tokens": null
+  },
+  "recovered": 0,
+  "initial_failures": 1,
+  "by_mode": {
+    "high": {
+      "first": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 27.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 33.33,
+        "latency_mean": 151.6,
+        "latency_median": 151.6,
+        "generation_mean": 6.33,
+        "generation_median": 6.33,
+        "prefill_mean": 6.91,
+        "prefill_median": 6.91,
+        "prompt_tokens": 150,
+        "completion_tokens": 821,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 27.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 33.33,
+        "latency_mean": 151.6,
+        "latency_median": 151.6,
+        "generation_mean": 6.33,
+        "generation_median": 6.33,
+        "prefill_mean": 6.91,
+        "prefill_median": 6.91,
+        "prompt_tokens": 150,
+        "completion_tokens": 821,
+        "reasoning_tokens": null
+      }
+    }
+  },
+  "by_category": {
+    "Python": {
+      "first": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 27.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 33.33,
+        "latency_mean": 151.6,
+        "latency_median": 151.6,
+        "generation_mean": 6.33,
+        "generation_median": 6.33,
+        "prefill_mean": 6.91,
+        "prefill_median": 6.91,
+        "prompt_tokens": 150,
+        "completion_tokens": 821,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 27.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 33.33,
+        "latency_mean": 151.6,
+        "latency_median": 151.6,
+        "generation_mean": 6.33,
+        "generation_median": 6.33,
+        "prefill_mean": 6.91,
+        "prefill_median": 6.91,
+        "prompt_tokens": 150,
+        "completion_tokens": 821,
+        "reasoning_tokens": null
+      }
+    }
+  },
+  "by_difficulty": {
+    "facile": {
+      "first": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 27.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 33.33,
+        "latency_mean": 151.6,
+        "latency_median": 151.6,
+        "generation_mean": 6.33,
+        "generation_median": 6.33,
+        "prefill_mean": 6.91,
+        "prefill_median": 6.91,
+        "prompt_tokens": 150,
+        "completion_tokens": 821,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 27.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 33.33,
+        "latency_mean": 151.6,
+        "latency_median": 151.6,
+        "generation_mean": 6.33,
+        "generation_median": 6.33,
+        "prefill_mean": 6.91,
+        "prefill_median": 6.91,
+        "prompt_tokens": 150,
+        "completion_tokens": 821,
+        "reasoning_tokens": null
+      }
+    }
+  }
+}

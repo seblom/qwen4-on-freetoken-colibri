@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+#
+# audit-symlink.sh — audit "lessicale" di symlink, nessun accesso al filesystem.
+#
+# Input  : TSV su stdin, un record per riga:  <path><TAB><target>
+#          target assoluto (/...) o relativo; i relativi sono risolti rispetto
+#          alla dirname di <path>.
+# Output : gli <path> il cui target, normalizzato lessicalmente (collasso di
+#          "." e "..", nessun symlink seguito, nessuna syscall), risiede FUORI
+#          da /backup.  "/backup" e "/backup/..." sono DENTRO; "/backup2" è FUORI.
+#          L'output è ordinato (LC_ALL=C). Le righe malformate sono ignorate.
+
+set -uo pipefail
+export LC_ALL=C
+
+# ---------------------------------------------------------------------------
+# split_path <stringa>
+# divide una stringa in componenti di path (i separatori sono scartati);
+# il risultato finisce nell'array globale COMPS.
+# ---------------------------------------------------------------------------
+COMPS=()
+split_path() {
+    local s=$1 c
+    COMPS=()
+    while :; do
+        if [[ $s == /* ]]; then
+            s=${s:1}
+            continue
+        fi
+        c=${s%%/*}
+        if [[ $c == "$s" ]]; then
+            s=
+        else
+            s=${s:$((${#c}+1))}
+        fi
+        [[ -n $c ]] && COMPS+=("$c")
+        [[ -z $s ]] && break
+    done
+}
+
+# ---------------------------------------------------------------------------
+# normalize_target <path> <target>
+# stampa su stdout il target normalizzato lessicalmente.
+# ---------------------------------------------------------------------------
+normalize_target() {
+    local path=$1 target=$2 base combined abs=0 c
+    local -a stack=()
+
+    if [[ $target == /* ]]; then
+        abs=1
+        combined=$target
+    else
+        if [[ $path == */* ]]; then
+            base=${path%/*}
+        else
+            base=.
+        fi
+        [[ -z $base ]] && base=/
+        combined=$base/$target
+    fi
+
+    split_path "$combined"
+
+    for c in "${COMPS[@]}"; do
+        case $c in
+            .)
+                ;;
+            ..)
+                if ((${#stack[@]} > 0)); then
+                    if [[ ${stack[-1]} == .. ]]; then
+                        stack+=("..")
+                    else
+                        stack=("${stack[@]:0:${#stack[@]}-1}")
+                    fi
+                elif ((abs == 0)); then
+                    stack+=("..")
+                fi
+                ;;
+            *)
+                stack+=("$c")
+                ;;
+        esac
+    done
+
+    if ((abs)); then
+        if ((${#stack[@]} == 0)); then
+            printf '/\n'
+        else
+            local IFS=/
+            printf '/%s\n' "${stack[*]}"
+        fi
+    else
+        if ((${#stack[@]} == 0)); then
+            printf '.\n'
+        else
+            local IFS=/
+            printf '%s\n' "${stack[*]}"
+        fi
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# main
+# ---------------------------------------------------------------------------
+main() {
+    local line path target tabs norm
+    local -a hits=()
+
+    while IFS= read -r line || [[ -n $line ]]; do
+        line=${line%$'\r'}
+        [[ -z $line ]] && continue
+
+        # malformata: deve esserci esattamente un TAB
+        tabs=${line//[!$'\t']/}
+        (( ${#tabs} == 1 )) || continue
+
+        path=${line%%$'\t'*}
+        target=${line#*$'\t'}
+
+        # malformata: campi vuoti
+        [[ -n $path && -n $target ]] || continue
+
+        norm=$(normalize_target "$path" "$target")
+
+        if [[ $norm != /backup && $norm != /backup/* ]]; then
+            hits+=("$path")
+        fi
+    done
+
+    if ((${#hits[@]} > 0)); then
+        printf '%s\n' "${hits[@]}" | sort
+    fi
+}
+
+main "$@"

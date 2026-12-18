@@ -1,0 +1,75 @@
+"""Thread-safe parallel sum of squares.
+
+Fixes the original implementation:
+  * the nested ``with lock:`` acquired the same non-reentrant
+    ``threading.Lock`` twice from the same thread -> guaranteed deadlock.
+    Now the lock is acquired exactly once per update.
+  * the executor is used through ``submit`` + ``as_completed`` and closed
+    with the context manager (``shutdown(wait=True)``), so every worker
+    thread is guaranteed to finish (also on errors) before returning.
+"""
+
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+_MAX_WORKERS = 4
+
+
+def _coerce_int(value):
+    """Validate a JSON-compatible element and return it as ``int``."""
+    if isinstance(value, bool):          # bool is a subclass of int -> reject
+        raise TypeError("booleans are not valid integers in input")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError("float input must be finite")
+        if float(value).is_integer():
+            return int(value)
+        raise TypeError("float input must have an integral value")
+    raise TypeError("input elements must be integers")
+
+
+def solve(data):
+    """Sum the squares of ``data`` using 4 worker threads.
+
+    Parameters
+    ----------
+    data : list | tuple | None
+        JSON-compatible sequence of integers (``None`` is treated as empty).
+
+    Returns
+    -------
+    int
+        The total sum of squares (0 for empty/None input).
+    """
+    if data is None:
+        return 0
+    if isinstance(data, (str, bytes, bytearray)) or not isinstance(data, (list, tuple)):
+        raise TypeError("data must be a list of integers")
+
+    values = [_coerce_int(item) for item in data]
+    if not values:
+        return 0
+
+    total = 0
+    lock = threading.Lock()
+
+    def add(x):
+        nonlocal total
+        square = x * x                      # heavy work outside the lock
+        with lock:                          # single acquisition: no deadlock
+            total += square
+        return square
+
+    with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as executor:
+        futures = [executor.submit(add, value) for value in values]
+        try:
+            for future in as_completed(futures):
+                future.result()             # re-raise worker exceptions
+        finally:
+            # Context manager exit performs shutdown(wait=True):
+            # every submitted task is finished and every thread terminated.
+            executor.shutdown(wait=True)
+
+    return int(total)

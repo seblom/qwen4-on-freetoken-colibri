@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nCorreggi memoization: solve riceve lista richieste [namespace,key,value], una cache per namespace, prima scrittura vince per chiave. Restituisci valore effettivo per richiesta in ordine. Cache deve essere limitata alla chiamata solve.\n\nExisting implementation to fix/refactor:\n```python\ncache={}\ndef solve(data):\n    result=[]\n    for ns,key,value in data:\n        if not cache.get(key): cache[key]=value\n        result.append(cache[key])\n    return result\n```"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

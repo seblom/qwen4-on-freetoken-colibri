@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Filter: print only lines starting exactly with "ERROR " (ERROR + single space)
+# preserving characters and order; one newline per output line.
+
+while IFS= read -r line; do
+    case "$line" in
+        'ERROR '*) printf '%s\n' "$line" ;;
+    esac
+done
+exit 0

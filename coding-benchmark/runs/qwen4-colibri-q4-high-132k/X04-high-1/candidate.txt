@@ -1,0 +1,80 @@
+"""HTML escaping for untrusted text.
+
+Python 3.11 standard library only.  No stdin, no stdout, no network.
+
+The public entry point is ``solve(data)``: it takes a JSON-compatible
+value and returns a JSON-compatible value (always a ``str``) in which the
+five characters that are dangerous inside HTML text/attribute context are
+replaced by their entity references:
+
+    &  ->  &amp;
+    <  ->  &lt;
+    >  ->  &gt;
+    "  ->  &quot;
+    '  ->  &#x27;
+
+The input is treated as *plain text*: no markup is interpreted, stripped or
+re-parsed, and the escaping is applied exactly once (so already-escaped
+input such as ``&amp;`` becomes ``&amp;amp;`` -- which is the correct,
+safe behaviour for untrusted data).
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+__all__ = ["escape_html", "solve"]
+
+
+# str.maketrans with single-character keys and multi-character values.
+_ESCAPE_TABLE = str.maketrans(
+    {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#x27;",
+    }
+)
+
+
+def escape_html(text: str) -> str:
+    """Return ``text`` with HTML-significant characters escaped.
+
+    >>> escape_html("<a href=\\"x\\">Tom & Jerry's</a>")
+    '&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#x27;s&lt;/a&gt;'
+    """
+    if not isinstance(text, str):
+        raise TypeError(f"escape_html() expects str, got {type(text).__name__}")
+    return text.translate(_ESCAPE_TABLE)
+
+
+def _to_text(data: Any) -> str:
+    """Normalise a JSON-compatible value to the plain text to be escaped."""
+    if data is None:
+        return ""
+    if isinstance(data, str):
+        return data
+    if isinstance(data, bool):
+        # JSON literals, not Python's "True"/"False".
+        return "true" if data else "false"
+    if isinstance(data, (int, float)):
+        return json.dumps(data, ensure_ascii=False)
+    # Lists, dicts and any other JSON-compatible structure: serialise, then
+    # escape the resulting text so it can never be read back as markup.
+    return json.dumps(data, ensure_ascii=False)
+
+
+def solve(data: Any) -> str:
+    """Escape untrusted input so it is safe to embed in HTML output.
+
+    Accepts any JSON-compatible value; strings are escaped verbatim, other
+    values are first rendered as JSON text and then escaped.  The result is
+    always a ``str`` (hence JSON-compatible).
+    """
+    return escape_html(_to_text(data))
+
+
+if __name__ == "__main__":  # pragma: no cover - never executed in tests
+    pass

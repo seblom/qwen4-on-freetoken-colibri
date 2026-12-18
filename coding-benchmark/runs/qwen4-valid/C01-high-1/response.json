@@ -1,0 +1,172 @@
+{
+  "content": "```json\n{\n  \"services\": {\n    \"web\": {\n      \"image\": \"nginx:alpine\",\n      \"ports\": [\n        \"127.0.0.1:8080:80\"\n      ],\n      \"restart\": \"unless-stopped\"\n    }\n  }\n}\n```",
+  "reasoning_content": "The user wants a Docker Compose JSON document with service web, image nginx:alpine, port mapping host 127.0.0.1:8080 to 80, restart unless-stopped, using short-form port strings.\n\nShort form: \"127.0.0.1:8080:80\"\n\nReturn single JSON object in a JSON code fence.\n\nCompose spec requires \"version\" optional in newer spec. I'll include services and maybe no version. Let's keep it minimal but valid.\n\nI'll output:\n\n```json\n{\n  \"services\": {\n    \"web\": {\n      \"image\": \"nginx:alpine\",\n      \"ports\": [\"127.0.0.1:8080:80\"],\n      \"restart\": \"unless-stopped\"\n    }\n  }\n}\n```\n\nThat's it.",
+  "usage": {
+    "prompt_tokens": 156,
+    "completion_tokens": 277,
+    "total_tokens": 433
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 156,
+    "prompt_ms": 1350.0776050004788,
+    "prompt_per_token_ms": 8.65434362179794,
+    "prompt_per_second": 115.54891320484104,
+    "predicted_n": 277,
+    "predicted_ms": 4808.923758999299,
+    "predicted_per_token_ms": 17.423636807968474,
+    "predicted_per_second": 57.393299172917956,
+    "queue_ms": 17.66969600066659
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 9.334855712000717,
+  "ttft": 2.4808819020017836,
+  "prompt_tokens": 156,
+  "completion_tokens": 277,
+  "reasoning_tokens": null,
+  "prefill_tps": 115.54891320484104,
+  "generation_tps": 57.393299172917956,
+  "estimated_generation_tps": 57.61354070908503,
+  "hardware": [
+    {
+      "time": 1797603199.931905,
+      "ram_available_mib": 2431,
+      "ram_used_mib": 28649,
+      "swap_used_mib": 1517,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 46.34,
+      "gpu_watts": 9.96,
+      "gpu_sm_mhz": 180.0,
+      "gpu_mem_mhz": 405.0,
+      "cpu_ticks": [
+        2464443,
+        474,
+        220057,
+        23141230,
+        112346,
+        83754,
+        41820,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 225736,
+        "pswpout": 811391,
+        "oom_kill": 0
+      },
+      "container_memory": "21.46GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603203.0283651,
+      "ram_available_mib": 2439,
+      "ram_used_mib": 28641,
+      "swap_used_mib": 1517,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 54.06,
+      "gpu_watts": 59.56,
+      "gpu_sm_mhz": 2625.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2465241,
+        474,
+        220132,
+        23146303,
+        112406,
+        83794,
+        41826,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 225805,
+        "pswpout": 811444,
+        "oom_kill": 0
+      },
+      "container_memory": "21.46GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603206.1331224,
+      "ram_available_mib": 2427,
+      "ram_used_mib": 28653,
+      "swap_used_mib": 1517,
+      "gpu_util": 90.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 55.19,
+      "gpu_watts": 78.22,
+      "gpu_sm_mhz": 2572.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2468320,
+        474,
+        220191,
+        23149144,
+        112428,
+        83824,
+        41837,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 226013,
+        "pswpout": 811444,
+        "oom_kill": 0
+      },
+      "container_memory": "21.46GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603207.2443335,
+      "ram_available_mib": 2425,
+      "ram_used_mib": 28655,
+      "swap_used_mib": 1516,
+      "gpu_util": 93.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 55.5,
+      "gpu_watts": 78.79,
+      "gpu_sm_mhz": 2565.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2469572,
+        474,
+        220225,
+        23149998,
+        112437,
+        83836,
+        41842,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 226096,
+        "pswpout": 811444,
+        "oom_kill": 0
+      },
+      "container_memory": "21.45GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6703.0,
+  "peak_ram_mib": 28655,
+  "peak_gpu_temp": 55.5,
+  "peak_gpu_watts": 78.79,
+  "peak_gpu_util": 96.0
+}

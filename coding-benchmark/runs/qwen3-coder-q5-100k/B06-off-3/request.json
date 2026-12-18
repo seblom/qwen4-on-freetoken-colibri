@@ -1,0 +1,37 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nInput righe log ISO UTC in forma timestamp<TAB>service<TAB>status; stampa conteggi ERROR per service ordinati lessicograficamente, formato service<TAB>count; solo tre campi, timestamp trattato come testo opaco, status esattamente ERROR."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\nawk -F'\\t' '$3 == \"ERROR\" {count[$2]++} END {for (service in count) printf \"%s\\t%d\\n\", service, count[service]}' | sort -k1,1\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\nawk -F'\\t' '$3 == \"ERROR\" {count[$2]++} END {for (service in count) printf \"%s\\t%d\\n\", service, count[service]}' | sort -k1,1\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

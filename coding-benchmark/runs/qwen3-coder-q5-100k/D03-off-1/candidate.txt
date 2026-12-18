@@ -1,0 +1,11 @@
+def solve(data):
+    result = []
+    for x in data:
+        try:
+            # Try to convert to int directly
+            num = int(x)
+            result.append(num)
+        except (ValueError, TypeError):
+            # Skip invalid conversions
+            continue
+    return result

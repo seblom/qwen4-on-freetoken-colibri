@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput lista job {id,deps}; restituisci ordinamento topologico deterministico scegliendo sempre id lessicograficamente minore fra disponibili. Dipendenze sconosciute o cicli restituiscono null."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    from collections import defaultdict, deque\n\n    nodes = {}\n    for item in data:\n        nodes[item[\"id\"]] = set(item.get(\"deps\", []))\n\n    all_ids = set(nodes.keys())\n    for nid in nodes:\n        for dep in nodes[nid]:\n            all_ids.add(dep)\n            if dep not in nodes:\n                nodes[dep] = set()\n\n    in_degree = {n: 0 for n in all_ids}\n    adj = defaultdict(set)\n    for n in all_ids:\n        for dep in nodes[n]:\n            adj[dep].add(n)\n            in_degree[n] += 1\n\n    available = sorted([n for n in all_ids if in_degree[n] == 0])\n    heap = list(available)\n    import heapq\n    heapq.heapify(heap)\n\n    result = []\n    while heap:\n        node = heapq.heappop(heap)\n        result.append(node)\n        for neighbor in sorted(adj[node]):\n            in_degree[neighbor] -= 1\n            if in_degree[neighbor] == 0:\n                heapq.heappush(heap, neighbor)\n\n    if len(result) != len(all_ids):\n        return None\n\n    return result\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 3: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 9, in solve\n    for nid in nodes:\nRuntimeError: dictionary changed size during iteration\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

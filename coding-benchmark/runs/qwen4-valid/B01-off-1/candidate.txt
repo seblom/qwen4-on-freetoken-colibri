@@ -1,0 +1,5 @@
+while IFS= read -r line; do
+  case "$line" in
+    "ERROR "*) printf '%s\n' "$line" ;;
+  esac
+done

@@ -1,0 +1,77 @@
+"""Validazione di un nome file portabile semplice.
+
+Regole:
+  * deve essere una stringa (ASCII) di lunghezza 1..64
+  * caratteri ammessi: lettere ASCII, cifre, punto '.', trattino '-', underscore '_'
+  * rifiutati '.' e '..'
+  * rifiutato qualunque nome che inizi con '.'
+
+Ritorna sempre un booleano (JSON-compatible).
+"""
+
+import string
+
+_ALLOWED = frozenset(
+    string.ascii_letters + string.digits + "._-"
+)
+
+_MAX_LEN = 64
+_MIN_LEN = 1
+
+_KEYS = (
+    "name",
+    "filename",
+    "file_name",
+    "file",
+    "nome",
+    "nomefile",
+    "nome_file",
+    "path",
+    "value",
+    "input",
+    "data",
+)
+
+
+def _extract(data):
+    """Estrae il candidato nome dal payload JSON-compatibile."""
+    if isinstance(data, str):
+        return data
+    if isinstance(data, dict):
+        for key in _KEYS:
+            if key in data:
+                return data[key]
+        values = list(data.values())
+        if len(values) == 1:
+            return values[0]
+        return None
+    if isinstance(data, (list, tuple)) and len(data) == 1:
+        return data[0]
+    return None
+
+
+def is_valid_portable_name(name):
+    """True se `name` e' un nome file portabile semplice valido."""
+    if not isinstance(name, str):
+        return False
+
+    length = len(name)
+    if length < _MIN_LEN or length > _MAX_LEN:
+        return False
+
+    # Nomi risolti / nascosti non ammessi
+    if name == "." or name == "..":
+        return False
+    if name.startswith("."):
+        return False
+
+    for ch in name:
+        if ch not in _ALLOWED:
+            return False
+
+    return True
+
+
+def solve(data):
+    """Ritorna True/False secondo le regole di validazione."""
+    return is_valid_portable_name(_extract(data))

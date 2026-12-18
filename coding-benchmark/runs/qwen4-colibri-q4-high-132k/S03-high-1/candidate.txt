@@ -1,0 +1,10 @@
+SELECT host, ts, status
+FROM (
+    SELECT host,
+           ts,
+           status,
+           ROW_NUMBER() OVER (PARTITION BY host ORDER BY ts DESC, id DESC) AS rn
+    FROM events
+)
+WHERE rn = 1
+ORDER BY host;

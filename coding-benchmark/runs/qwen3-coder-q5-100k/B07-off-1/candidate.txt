@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# Legge le righe da stdin e filtra i nomi snapshot nel formato corretto
+# Estrae i nomi validi, li ordina decrescentemente e stampa i primi 2 distinti
+
+grep -E '^[0-9]{8}-[0-9]{4}$' | \
+sort -r | \
+uniq | \
+head -2

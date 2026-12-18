@@ -1,0 +1,155 @@
+{
+  "planned": 1,
+  "completed": 1,
+  "attempts": 1,
+  "first": {
+    "n": 1,
+    "pass_count": 1,
+    "pass_percent": 100.0,
+    "score": 100.0,
+    "syntax_percent": 100.0,
+    "tests_percent": 100.0,
+    "latency_mean": 179.11,
+    "latency_median": 179.11,
+    "generation_mean": 24.66,
+    "generation_median": 24.66,
+    "prefill_mean": 18.56,
+    "prefill_median": 18.56,
+    "prompt_tokens": 178,
+    "completion_tokens": 4178,
+    "reasoning_tokens": null
+  },
+  "best": {
+    "n": 1,
+    "pass_count": 1,
+    "pass_percent": 100.0,
+    "score": 100.0,
+    "syntax_percent": 100.0,
+    "tests_percent": 100.0,
+    "latency_mean": 179.11,
+    "latency_median": 179.11,
+    "generation_mean": 24.66,
+    "generation_median": 24.66,
+    "prefill_mean": 18.56,
+    "prefill_median": 18.56,
+    "prompt_tokens": 178,
+    "completion_tokens": 4178,
+    "reasoning_tokens": null
+  },
+  "recovered": 0,
+  "initial_failures": 0,
+  "by_mode": {
+    "high": {
+      "first": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 179.11,
+        "latency_median": 179.11,
+        "generation_mean": 24.66,
+        "generation_median": 24.66,
+        "prefill_mean": 18.56,
+        "prefill_median": 18.56,
+        "prompt_tokens": 178,
+        "completion_tokens": 4178,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 179.11,
+        "latency_median": 179.11,
+        "generation_mean": 24.66,
+        "generation_median": 24.66,
+        "prefill_mean": 18.56,
+        "prefill_median": 18.56,
+        "prompt_tokens": 178,
+        "completion_tokens": 4178,
+        "reasoning_tokens": null
+      }
+    }
+  },
+  "by_category": {
+    "Bash e Linux": {
+      "first": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 179.11,
+        "latency_median": 179.11,
+        "generation_mean": 24.66,
+        "generation_median": 24.66,
+        "prefill_mean": 18.56,
+        "prefill_median": 18.56,
+        "prompt_tokens": 178,
+        "completion_tokens": 4178,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 179.11,
+        "latency_median": 179.11,
+        "generation_mean": 24.66,
+        "generation_median": 24.66,
+        "prefill_mean": 18.56,
+        "prefill_median": 18.56,
+        "prompt_tokens": 178,
+        "completion_tokens": 4178,
+        "reasoning_tokens": null
+      }
+    }
+  },
+  "by_difficulty": {
+    "avanzato": {
+      "first": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 179.11,
+        "latency_median": 179.11,
+        "generation_mean": 24.66,
+        "generation_median": 24.66,
+        "prefill_mean": 18.56,
+        "prefill_median": 18.56,
+        "prompt_tokens": 178,
+        "completion_tokens": 4178,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 179.11,
+        "latency_median": 179.11,
+        "generation_mean": 24.66,
+        "generation_median": 24.66,
+        "prefill_mean": 18.56,
+        "prefill_median": 18.56,
+        "prompt_tokens": 178,
+        "completion_tokens": 4178,
+        "reasoning_tokens": null
+      }
+    }
+  }
+}

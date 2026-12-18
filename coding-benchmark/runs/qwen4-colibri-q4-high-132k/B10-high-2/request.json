@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B-Colibri-UD-Q4_K_XL",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula inventario e rotazione backup: input TSV hostname<TAB>timestamp (testo ordinabile lessicograficamente, normalmente ISO UTC)<TAB>status. Per ogni host mantieni i 2 timestamp SUCCESS distinti più recenti; stampa ogni SUCCESS più vecchio in formato hostname<TAB>timestamp, ordinato hostname e timestamp crescenti. Eventi FAILED sempre conservati. Ignora righe malformate."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/usr/bin/env bash\n#\n# Rotazione inventario backup.\n#\n# Input  (stdin, TSV): hostname <TAB> timestamp <TAB> status\n# Output (stdout)    : ogni SUCCESS \"più vecchio\", cioè eccedente i 2 timestamp\n#                      SUCCESS distinti più recenti per host, nel formato\n#                      hostname <TAB> timestamp, ordinato per hostname e\n#                      timestamp crescenti.\n#\n# Regole:\n#   * per host si conservano i 2 timestamp SUCCESS distinti più recenti;\n#   * gli eventi FAILED sono sempre conservati (non consumano gli slot di\n#     rotazione e non vengono stampati);\n#   * le righe malformate (numero di campi diverso da 3, campi vuoti,\n#     status non riconosciuto) vengono ignorate.\n\nset -uo pipefail\nexport LC_ALL=C\n\nTAB=$'\\t'\n\ndeclare -A seen=()    # \"host<TAB>timestamp\" -> già contato\ndeclare -A store=()   # host -> timestamp SUCCESS distinti (separati da NL)\n\nwhile IFS= read -r line || [[ -n ${line-} ]]; do\n    line=${line%$'\\r'}\n\n    # devono esserci esattamente 2 TAB (3 campi)\n    tabs=${line//\"$TAB\"/}\n    (( ${#tabs} == 2 )) || continue\n\n    IFS=$TAB read -r host ts status _rest <<<\"$line\"\n    [[ -n $host && -n $ts && -n $status ]] || continue\n\n    status=${status^^}\n    [[ $status == SUCCESS ]] || continue   # FAILED / sconosciuto: non ruotato\n\n    key=$host$TAB$ts\n    [[ -n ${seen[$key]:-} ]] && continue   # timestamp duplicato: conta una volta\n    seen[$key]=1\n\n    if [[ -n ${store[$host]:-} ]]; then\n        store[$host]+=$'\\n'$ts\n    else\n        store[$host]=$ts\n    fi\ndone\n\nout=()\nfor host in \"${!store[@]}\"; do\n    mapfile -t ts_list < <(printf '%s\\n' \"${store[$host]}\" | sort -u)\n    n=${#ts_list[@]}\n    (( n > 2 )) || continue\n    for (( i = 0; i < n - 2; i++ )); do\n        out+=( \"$host$TAB${ts_list[i]}\" )\n    done\ndone\n\nif (( ${#out[@]} > 0 )); then\n    printf '%s\\n' \"${out[@]}\" | sort -t\"$TAB\" -k1,1 -k2,2\nfi\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

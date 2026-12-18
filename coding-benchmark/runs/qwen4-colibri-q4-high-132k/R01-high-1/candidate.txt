@@ -1,0 +1,27 @@
+"""Classify each integer of a JSON-compatible sequence as "NEG", "ZERO" or "POS".
+
+Refactor: the label rules live in a single place (_classify) and the
+iteration/accumulation is expressed with a comprehension, removing the
+duplicated append calls of the original implementation while keeping the
+exact same behaviour and output order.
+"""
+
+from typing import Any, List
+
+NEG = "NEG"
+ZERO = "ZERO"
+POS = "POS"
+
+
+def _classify(n: int) -> str:
+    """Return the label for a single integer: negative, zero or positive."""
+    if n < 0:
+        return NEG
+    if n > 0:
+        return POS
+    return ZERO
+
+
+def solve(data: Any) -> List[str]:
+    """Map every element of ``data`` to its sign label, preserving order."""
+    return [_classify(x) for x in data]

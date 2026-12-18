@@ -1,0 +1,7 @@
+#!/bin/bash
+
+while IFS=$'\t' read -r user shell || [ -n "$user" ]; do
+    if [ -n "$user" ] && [ "$shell" = "/bin/bash" ]; then
+        echo "$user"
+    fi
+done

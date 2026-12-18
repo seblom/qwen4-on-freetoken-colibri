@@ -1,0 +1,37 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput [archivi,keep] con archivi di nome formato YYYY-MM-DD.tar.gz; mantieni i keep più recenti validi (date reali), restituisci lista da rimuovere in ordine lessicografico, ignora altri file e duplicati."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nfrom datetime import datetime\nfrom typing import List, Any\n\ndef solve(data: List[Any]) -> List[str]:\n    # Parse the input data\n    archivi = data[0] if isinstance(data, list) and len(data) > 0 else []\n    keep = data[1] if isinstance(data, list) and len(data) > 1 else 0\n    \n    # Extract valid archive names and their dates\n    valid_archives = []\n    \n    for item in archivi:\n        if isinstance(item, str) and item.endswith('.tar.gz'):\n            # Try to parse the date from the filename\n            try:\n                # Extract date part (YYYY-MM-DD)\n                date_part = item[:10]\n                date_obj = datetime.strptime(date_part, '%Y-%m-%d')\n                valid_archives.append((item, date_obj))\n            except (ValueError, IndexError):\n                # Invalid date format, skip this file\n                continue\n    \n    # Sort by date (newest first)\n    valid_archives.sort(key=lambda x: x[1], reverse=True)\n    \n    # Keep the specified number of most recent archives\n    to_keep = valid_archives[:keep]\n    \n    # Get all archive names\n    keep_names = set(item[0] for item in to_keep)\n    \n    # Find archives to remove\n    to_remove = []\n    for item in valid_archives:\n        if item[0] not in keep_names:\n            to_remove.append(item[0])\n    \n    # Sort removal list lexicographically\n    to_remove.sort()\n    \n    return to_remove\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nfrom datetime import datetime\nfrom typing import List, Any\n\ndef solve(data: List[Any]) -> List[str]:\n    # Parse the input data\n    archivi = data[0] if isinstance(data, list) and len(data) > 0 else []\n    keep = data[1] if isinstance(data, list) and len(data) > 1 else 0\n    \n    # Extract valid archive names and their dates\n    valid_archives = []\n    \n    for item in archivi:\n        if isinstance(item, str) and item.endswith('.tar.gz'):\n            # Try to parse the date from the filename\n            try:\n                # Extract date part (YYYY-MM-DD)\n                date_part = item[:10]\n                date_obj = datetime.strptime(date_part, '%Y-%m-%d')\n                valid_archives.append((item, date_obj))\n            except (ValueError, IndexError):\n                # Invalid date format, skip this file\n                continue\n    \n    # Sort by date (newest first)\n    valid_archives.sort(key=lambda x: x[1], reverse=True)\n    \n    # Keep the specified number of most recent archives\n    to_keep = valid_archives[:keep]\n    \n    # Get all archive names\n    keep_names = set(item[0] for item in to_keep)\n    \n    # Find archives to remove\n    to_remove = []\n    for item in valid_archives:\n        if item[0] not in keep_names:\n            to_remove.append(item[0])\n    \n    # Sort removal list lexicographically\n    to_remove.sort()\n    \n    return to_remove\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

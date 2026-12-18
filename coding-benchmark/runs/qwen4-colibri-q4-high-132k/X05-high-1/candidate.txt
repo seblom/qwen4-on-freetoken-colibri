@@ -1,0 +1,92 @@
+def solve(data):
+    """
+    ACL authentication simulation (pure, no side effects).
+
+    data: {"users": {name: [role, ...]},
+           "roles": {role: {"allow": [action], "deny": [action], "inherits": [role]}},
+           "request": {"user": name, "action": action}}
+
+    Returns True only if the user (via its valid roles, transitively expanded,
+    cycles tolerated) explicitly allows the action and no reachable role denies it.
+    """
+    if not isinstance(data, dict):
+        return False
+
+    users = data.get("users")
+    roles = data.get("roles")
+    request = data.get("request")
+
+    if not isinstance(users, dict) or not isinstance(roles, dict) or not isinstance(request, dict):
+        return False
+
+    user = request.get("user")
+    if user is None:
+        for alt in ("username", "name", "subject"):
+            if alt in request:
+                user = request[alt]
+                break
+    action = request.get("action")
+    if action is None:
+        for alt in ("permission", "op", "operation"):
+            if alt in request:
+                action = request[alt]
+                break
+
+    if not isinstance(user, str) or not isinstance(action, str):
+        return False
+
+    # Unknown user -> False
+    if user not in users:
+        return False
+
+    user_roles = users[user]
+    if isinstance(user_roles, str):
+        user_roles = [user_roles]
+    if not isinstance(user_roles, (list, tuple, set, frozenset)):
+        return False
+
+    # Ignore unknown roles, keep only the valid ones
+    valid_roles = [r for r in user_roles if isinstance(r, str) and r in roles]
+    if not valid_roles:
+        return False
+
+    allow = set()
+    deny = set()
+    seen = set()
+    stack = list(valid_roles)
+
+    while stack:
+        role = stack.pop()
+        if role in seen:
+            continue
+        seen.add(role)
+
+        spec = roles.get(role)
+        if not isinstance(spec, dict):
+            continue
+
+        a = spec.get("allow")
+        if isinstance(a, str):
+            a = [a]
+        if isinstance(a, (list, tuple, set, frozenset)):
+            allow.update(x for x in a if isinstance(x, str))
+
+        d = spec.get("deny")
+        if isinstance(d, str):
+            d = [d]
+        if isinstance(d, (list, tuple, set, frozenset)):
+            deny.update(x for x in d if isinstance(x, str))
+
+        inh = spec.get("inherits")
+        if isinstance(inh, str):
+            inh = [inh]
+        if isinstance(inh, (list, tuple, set, frozenset)):
+            for parent in inh:
+                if isinstance(parent, str) and parent in roles and parent not in seen:
+                    stack.append(parent)
+
+    # deny prevails over allow
+    if action in deny:
+        return False
+
+    return action in allow

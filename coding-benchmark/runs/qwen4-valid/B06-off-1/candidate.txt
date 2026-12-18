@@ -1,0 +1,10 @@
+#!/bin/bash
+declare -A counts
+while IFS=$'\t' read -r _ts service status; do
+    if [[ "$status" == "ERROR" ]]; then
+        (( counts["$service"]++ )) || true
+    fi
+done
+for svc in "${!counts[@]}"; do
+    printf '%s\t%d\n' "$svc" "${counts[$svc]}"
+done | sort -t$'\t' -k1,1

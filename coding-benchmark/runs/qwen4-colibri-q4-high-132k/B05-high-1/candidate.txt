@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Raggruppa righe TSV  path<TAB>bytes  (bytes = intero non negativo),
+# somma i byte per path esatto e stampa  path<TAB>sum  ordinato lessicograficamente.
+# Le righe/campi non validi vengono ignorati.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+declare -A total=()
+
+# Un record valido: un solo campo "path" (non vuoto, senza tab) seguito da un tab
+# e da un campo "bytes" composto solo da cifre.
+re=$'^([^\t]+)\t([0-9]+)$'
+
+while IFS= read -r line || [[ -n ${line-} ]]; do
+    line=${line%$'\r'}                 # tollera fine riga CRLF
+    [[ $line =~ $re ]] || continue     # riga non valida -> ignorata
+
+    path=${BASH_REMATCH[1]}
+    bytes=${BASH_REMATCH[2]}
+
+    total["$path"]=$(( ${total["$path"]:-0} + 10#$bytes ))
+done
+
+if (( ${#total[@]} > 0 )); then
+    for path in "${!total[@]}"; do
+        printf '%s\t%d\n' "$path" "${total[$path]}"
+    done | sort -t$'\t' -k1,1
+fi

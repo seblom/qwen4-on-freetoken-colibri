@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Read file names from stdin, print only their basenames (text after the last '/').
+# Spaces are preserved, empty lines are ignored.
+
+while IFS= read -r line || [[ -n $line ]]; do
+    [[ -z $line ]] && continue
+    printf '%s\n' "${line##*/}"
+done

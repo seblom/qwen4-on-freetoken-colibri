@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+awk -F'\t' '
+NF == 3 && $1 ~ /^[0-9]+$/ && $1+0 >= 1000 {
+    n = split($3, g, ",")
+    for (i = 1; i <= n; i++) {
+        if (g[i] == "sudo") {
+            print $1+0 "\t" $2
+            break
+        }
+    }
+}
+' | sort -t$'\t' -k1,1n -k2,2 | cut -f2

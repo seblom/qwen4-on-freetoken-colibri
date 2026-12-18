@@ -1,0 +1,16 @@
+import json
+
+def solve(data):
+    if isinstance(data, dict):
+        result = {}
+        for key, value in data.items():
+            # Check if key (case-insensitive) matches any of the redaction patterns
+            if isinstance(key, str) and key.lower() in ['password', 'token', 'secret', 'api_key']:
+                result[key] = "[REDACTED]"
+            else:
+                result[key] = solve(value)
+        return result
+    elif isinstance(data, list):
+        return [solve(item) for item in data]
+    else:
+        return data

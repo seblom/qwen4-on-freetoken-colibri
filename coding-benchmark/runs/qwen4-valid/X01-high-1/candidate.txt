@@ -1,0 +1,36 @@
+import re
+
+_REDACTED = "[REDACTED]"
+_SENSITIVE = frozenset({"password", "token", "secret", "apikey"})
+_NON_ALNUM = re.compile(r"[^0-9a-z]+")
+
+
+def _normalize(key):
+    """Lowercase a string key and strip separators (e.g. 'API-KEY' -> 'apikey')."""
+    if not isinstance(key, str):
+        return None
+    return _NON_ALNUM.sub("", key.lower())
+
+
+def _is_sensitive(key):
+    normalized = _normalize(key)
+    return normalized is not None and normalized in _SENSITIVE
+
+
+def _redact(obj):
+    if isinstance(obj, dict):
+        return {
+            key: (_REDACTED if _is_sensitive(key) else _redact(value))
+            for key, value in obj.items()
+        }
+    if isinstance(obj, list):
+        return [_redact(item) for item in obj]
+    if isinstance(obj, tuple):
+        return [_redact(item) for item in obj]
+    return obj
+
+
+def solve(data):
+    """Recursively redact values of password/token/secret/api_key keys."""
+    return _redact(data)
+

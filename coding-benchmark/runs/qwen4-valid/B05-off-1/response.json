@@ -1,0 +1,142 @@
+{
+  "content": "```bash\n#!/usr/bin/env bash\ndeclare -A m\nwhile IFS=$'\\t' read -r p b; do\n    [[ -z \"$p\" || -z \"$b\" ]] && continue\n    [[ \"$b\" =~ ^[0-9]+$ ]] || continue\n    m[\"$p\"]=$(( ${m[\"$p\"]:-0} + b ))\ndone\nfor p in \"${!m[@]}\"; do\n    printf '%s\\t%s\\n' \"$p\" \"${m[$p]}\"\ndone | sort -t$'\\t' -k1,1\n```",
+  "reasoning_content": "",
+  "usage": {
+    "prompt_tokens": 150,
+    "completion_tokens": 127,
+    "total_tokens": 277,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 86,
+    "prompt_ms": 1322.2372449999966,
+    "prompt_per_token_ms": 15.374851686046473,
+    "prompt_per_second": 65.04127782302805,
+    "predicted_n": 127,
+    "predicted_ms": 1981.0246060005738,
+    "predicted_per_token_ms": 15.722417507941062,
+    "predicted_per_second": 63.60345026424346,
+    "queue_ms": 0.6052410008123843
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 6.184935321000012,
+  "ttft": 2.413687835000019,
+  "prompt_tokens": 150,
+  "completion_tokens": 127,
+  "reasoning_tokens": null,
+  "prefill_tps": 65.04127782302805,
+  "generation_tps": 63.60345026424346,
+  "estimated_generation_tps": 64.56607742243234,
+  "hardware": [
+    {
+      "time": 1797601266.780361,
+      "ram_available_mib": 3845,
+      "ram_used_mib": 27235,
+      "swap_used_mib": 1205,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 51.22,
+      "gpu_watts": 22.15,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        1076773,
+        357,
+        182606,
+        20825468,
+        85954,
+        65491,
+        36535,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 158238,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.54GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601269.8707268,
+      "ram_available_mib": 3847,
+      "ram_used_mib": 27233,
+      "swap_used_mib": 1205,
+      "gpu_util": 91.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 58.06,
+      "gpu_watts": 62.65,
+      "gpu_sm_mhz": 2505.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1077626,
+        357,
+        182644,
+        20830609,
+        85995,
+        65503,
+        36541,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 158304,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.54GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601271.1767304,
+      "ram_available_mib": 3841,
+      "ram_used_mib": 27239,
+      "swap_used_mib": 1205,
+      "gpu_util": 95.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 58.06,
+      "gpu_watts": 77.81,
+      "gpu_sm_mhz": 2460.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1078911,
+        357,
+        182663,
+        20831852,
+        86007,
+        65511,
+        36544,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 158331,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6887.0,
+  "peak_ram_mib": 27239,
+  "peak_gpu_temp": 58.06,
+  "peak_gpu_watts": 77.81,
+  "peak_gpu_util": 95.0
+}

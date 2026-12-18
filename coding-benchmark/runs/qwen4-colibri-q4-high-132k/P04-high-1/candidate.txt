@@ -1,0 +1,135 @@
+import json
+import re
+from datetime import datetime
+
+_NAME_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})\.tar\.gz$")
+
+_ARCH_KEYS = ("archivi", "archives", "files", "file", "lista", "items", "names")
+_KEEP_KEYS = ("keep", "mantenere", "retain", "n", "count", "quantita", "quantità")
+
+
+def _coerce_keep(value):
+    """Return a non-negative integer count, or 0 when not usable."""
+    if value is None:
+        return 0
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value if value > 0 else 0
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            return 0
+        return int(value) if value > 0 else 0
+    if isinstance(value, str):
+        text = value.strip()
+        try:
+            num = int(text)
+        except ValueError:
+            try:
+                num = int(float(text))
+            except ValueError:
+                return 0
+        return num if num > 0 else 0
+    return 0
+
+
+def _is_valid_date(stem):
+    """True only for a real calendar date in YYYY-MM-DD form."""
+    try:
+        datetime.strptime(stem, "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
+def _extract(data):
+    """Pull (archives_container, keep_value) out of JSON-compatible input."""
+    if isinstance(data, (bytes, bytearray)):
+        try:
+            data = data.decode("utf-8")
+        except Exception:
+            data = ""
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except Exception:
+            return [], None
+
+    if isinstance(data, dict):
+        archives = None
+        for key in _ARCH_KEYS:
+            if key in data:
+                archives = data[key]
+                break
+        if archives is None:
+            for key, val in data.items():
+                if isinstance(val, (list, tuple, dict, str)):
+                    archives = val
+                    break
+        keep = None
+        for key in _KEEP_KEYS:
+            if key in data:
+                keep = data[key]
+                break
+        if archives is None:
+            archives = []
+        return archives, keep
+
+    if isinstance(data, (list, tuple)):
+        if len(data) >= 2:
+            return data[0], data[1]
+        if len(data) == 1:
+            return data[0], None
+        return [], None
+
+    return [], None
+
+
+def _iter_names(container):
+    """Yield candidate entries from a list/tuple/dict/str container."""
+    if container is None:
+        return
+    if isinstance(container, str):
+        yield container
+        return
+    if isinstance(container, dict):
+        for key in container:
+            yield key
+        return
+    if isinstance(container, (list, tuple, set, frozenset)):
+        for item in container:
+            yield item
+        return
+    yield container
+
+
+def solve(data):
+    """
+    Given a list of archive names and how many to keep, return (sorted
+    lexicographically) the names that must be deleted: every valid,
+    de-duplicated YYYY-MM-DD.tar.gz archive that is not among the `keep`
+    most recent ones. Anything that is not a string, does not match the
+    exact naming pattern, or is not a real calendar date is ignored.
+    """
+    container, keep_value = _extract(data)
+    keep = _coerce_keep(keep_value)
+
+    valid_names = set()
+    for entry in _iter_names(container):
+        if not isinstance(entry, str):
+            continue
+        match = _NAME_RE.match(entry)
+        if not match:
+            continue
+        if not _is_valid_date(entry[:10]):
+            continue
+        valid_names.add(entry)
+
+    # Fixed-width YYYY-MM-DD prefix => lexicographic order == chronological order.
+    ordered_newest_first = sorted(valid_names, reverse=True)
+    to_remove = ordered_newest_first[keep:]
+    return sorted(to_remove)
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    pass

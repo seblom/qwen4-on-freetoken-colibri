@@ -1,0 +1,22 @@
+```python
+import csv
+import io
+from collections import defaultdict
+
+def solve(data):
+    if isinstance(data, str):
+        reader = csv.DictReader(io.StringIO(data))
+    else:
+        reader = csv.DictReader(data)
+    
+    sums = defaultdict(int)
+    
+    for row in reader:
+        name = row.get('name', '').strip()
+        amount_str = row.get('amount', '').strip()
+        
+        if not name:
+            continue
+            
+        try:
+            amount = int(amount_str

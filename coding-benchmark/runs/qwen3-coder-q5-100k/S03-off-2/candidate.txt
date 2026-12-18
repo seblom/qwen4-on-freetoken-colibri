@@ -1,0 +1,4 @@
+SELECT host, MAX(ts) as timestamp, status, MAX(id) as spareggio_id_maggiore
+FROM events
+GROUP BY host, status
+ORDER BY host;

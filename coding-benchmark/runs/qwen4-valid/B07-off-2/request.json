@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nInput righe con nomi snapshot YYYYMMDD-HHMM; stampa al massimo i più recenti 2 distinti, ordinati decrescenti, accetta solo formato 8 cifre-trattino-4 cifre (non validare calendario)."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\ndeclare -A seen\nwhile IFS= read -r line; do\n    line=\"${line%%$'\\r'}\"\n    [[ \"$line\" =~ ^[0-9]{8}-[0-9]{4}$ ]] && seen[\"$line\"]=1\ndone\nprintf '%s\\n' \"${!seen[@]}\" | sort -r | head -2\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 3: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

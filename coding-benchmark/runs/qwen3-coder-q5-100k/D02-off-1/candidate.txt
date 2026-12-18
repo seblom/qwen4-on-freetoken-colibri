@@ -1,0 +1,5 @@
+def solve(d):
+    for i, x in enumerate(d["items"]):
+        if x == d["needle"]:
+            return i
+    return -1

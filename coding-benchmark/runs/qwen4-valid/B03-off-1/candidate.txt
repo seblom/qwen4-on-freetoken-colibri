@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+while IFS=$'\t' read -r user shell; do
+    [[ -n "$user" && "$shell" == "/bin/bash" ]] && printf '%s\n' "$user"
+done

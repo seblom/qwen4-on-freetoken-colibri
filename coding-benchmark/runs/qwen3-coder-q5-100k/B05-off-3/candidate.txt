@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Read from stdin and process TSV data
+# Group by path, sum bytes, and output sorted by path
+
+awk -F'\t' '
+{
+    # Check if we have exactly 2 fields and both are valid non-negative integers
+    if (NF == 2 && $1 != "" && $2 ~ /^[0-9]+$/) {
+        # Sum bytes for each path
+        total[$1] += $2
+    }
+}
+END {
+    # Sort paths and print results
+    n = asorti(total, sorted_paths)
+    for (i = 1; i <= n; i++) {
+        print sorted_paths[i] "\t" total[sorted_paths[i]]
+    }
+}' | sort -k1,1

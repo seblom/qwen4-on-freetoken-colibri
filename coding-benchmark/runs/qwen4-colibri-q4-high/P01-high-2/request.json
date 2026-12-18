@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B-Colibri-UD-Q4_K_XL",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nDa una lista di righe log \"LEVEL messaggio\", restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio; ometti livelli con conteggio zero."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    \"\"\"\n    Parse log lines of the form \"LEVEL message\" and return counts per level.\n\n    Only the levels INFO, WARN and ERROR are considered. Lines that are empty,\n    that have no message part, or that carry any other level are ignored.\n    Levels whose count ends up being zero are omitted from the result.\n    \"\"\"\n    VALID = (\"INFO\", \"WARN\", \"ERROR\")\n    counts = {level: 0 for level in VALID}\n\n    if isinstance(data, str):\n        lines = data.splitlines()\n    elif isinstance(data, (list, tuple)):\n        lines = list(data)\n    else:\n        return {}\n\n    for line in lines:\n        if not isinstance(line, str):\n            continue\n        stripped = line.strip()\n        if not stripped:\n            continue\n        parts = stripped.split(None, 1)\n        if len(parts) < 2:\n            continue\n        level, message = parts[0], parts[1]\n        if not message.strip():\n            continue\n        if level not in counts:\n            continue\n        counts[level] += 1\n\n    return {level: counts[level] for level in VALID if counts[level]}\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

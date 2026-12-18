@@ -1,0 +1,4 @@
+def solve(data):
+    if not data:
+        return 0
+    return sum(data) / len(data)

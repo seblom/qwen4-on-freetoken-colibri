@@ -1,0 +1,18 @@
+import json
+import unicodedata
+
+def solve(data):
+    seen = set()
+    result = []
+    
+    for item in data:
+        # Normalize to NFC form
+        normalized = unicodedata.normalize('NFC', item)
+        # Casefold for case-insensitive comparison
+        casefolded = normalized.casefold()
+        
+        if casefolded not in seen:
+            seen.add(casefolded)
+            result.append(item)
+    
+    return result

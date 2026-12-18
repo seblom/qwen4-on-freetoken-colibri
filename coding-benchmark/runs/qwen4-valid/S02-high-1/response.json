@@ -1,0 +1,142 @@
+{
+  "content": "```sql\nSELECT\n    c.name AS name,\n    COALESCE(SUM(o.amount), 0) AS totale\nFROM clients AS c\nLEFT JOIN orders AS o\n       ON o.client_id = c.id\nGROUP BY c.id, c.name\nORDER BY c.id ASC;\n```",
+  "reasoning_content": "We need a query returning name, total amount per client, including clients without orders with total 0, ordered by client id ascending. Output columns in specified order: name, totale amount. But order by client id — we can order by clients.id even if not selected.\n\nUse LEFT JOIN with COALESCE(SUM(amount),0).\n\nQuery:\n\nSELECT c.name, COALESCE(SUM(o.amount), 0) AS totale\nFROM clients c\nLEFT JOIN orders o ON o.client_id = c.id\nGROUP BY c.id, c.name\nORDER BY c.id;\n\nThat's fine.",
+  "usage": {
+    "prompt_tokens": 140,
+    "completion_tokens": 190,
+    "total_tokens": 330,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 76,
+    "prompt_ms": 1327.4743060010223,
+    "prompt_per_token_ms": 17.46676718422398,
+    "prompt_per_second": 57.251578924301576,
+    "predicted_n": 190,
+    "predicted_ms": 3392.4752659986552,
+    "predicted_per_token_ms": 17.949604582003467,
+    "predicted_per_second": 55.7115336681352,
+    "queue_ms": 0.5767469992861152
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 6.877865380000003,
+  "ttft": 2.4021789170001284,
+  "prompt_tokens": 140,
+  "completion_tokens": 190,
+  "reasoning_tokens": null,
+  "prefill_tps": 57.251578924301576,
+  "generation_tps": 55.7115336681352,
+  "estimated_generation_tps": 56.037639992962525,
+  "hardware": [
+    {
+      "time": 1797602770.643385,
+      "ram_available_mib": 3307,
+      "ram_used_mib": 27773,
+      "swap_used_mib": 1132,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 61.81,
+      "gpu_watts": 23.02,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2219161,
+        391,
+        209483,
+        22574450,
+        98063,
+        79182,
+        40644,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 178911,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602773.7220669,
+      "ram_available_mib": 3332,
+      "ram_used_mib": 27748,
+      "swap_used_mib": 1132,
+      "gpu_util": 94.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 68.34,
+      "gpu_watts": 66.25,
+      "gpu_sm_mhz": 2572.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2220062,
+        391,
+        209531,
+        22579422,
+        98120,
+        79223,
+        40650,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 178911,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797602776.4453306,
+      "ram_available_mib": 3301,
+      "ram_used_mib": 27779,
+      "swap_used_mib": 1132,
+      "gpu_util": 95.0,
+      "vram_used_mib": 6889.0,
+      "vram_free_mib": 880.0,
+      "gpu_temp": 67.97,
+      "gpu_watts": 79.02,
+      "gpu_sm_mhz": 2422.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2222755,
+        418,
+        209600,
+        22581874,
+        98139,
+        79266,
+        40659,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 178911,
+        "pswpout": 650931,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6889.0,
+  "peak_ram_mib": 27779,
+  "peak_gpu_temp": 68.34,
+  "peak_gpu_watts": 79.02,
+  "peak_gpu_util": 95.0
+}

@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B-Colibri-UD-Q4_K_XL",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula autenticazione ACL senza side effects: input {users,roles,request}, users mappa nome a lista ruoli, roles mappa ruolo a {allow:[azioni],deny:[azioni],inherits:[nomi]}; espandi transitivamente ruoli con cicli; deny prevale su allow, assente utente o ruolo sconosciuto o azione mancante produce false (ignora ruoli sconosciuti se esistono altri validi). Azioni confronto esatto, nessun wildcard. Ritorna booleano."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    \"\"\"\n    ACL authentication simulation (pure, no side effects).\n\n    data: {\"users\": {name: [role, ...]},\n           \"roles\": {role: {\"allow\": [action], \"deny\": [action], \"inherits\": [role]}},\n           \"request\": {\"user\": name, \"action\": action}}\n\n    Returns True only if the user (via its valid roles, transitively expanded,\n    cycles tolerated) explicitly allows the action and no reachable role denies it.\n    \"\"\"\n    if not isinstance(data, dict):\n        return False\n\n    users = data.get(\"users\")\n    roles = data.get(\"roles\")\n    request = data.get(\"request\")\n\n    if not isinstance(users, dict) or not isinstance(roles, dict) or not isinstance(request, dict):\n        return False\n\n    user = request.get(\"user\")\n    if user is None:\n        for alt in (\"username\", \"name\", \"subject\"):\n            if alt in request:\n                user = request[alt]\n                break\n    action = request.get(\"action\")\n    if action is None:\n        for alt in (\"permission\", \"op\", \"operation\"):\n            if alt in request:\n                action = request[alt]\n                break\n\n    if not isinstance(user, str) or not isinstance(action, str):\n        return False\n\n    # Unknown user -> False\n    if user not in users:\n        return False\n\n    user_roles = users[user]\n    if isinstance(user_roles, str):\n        user_roles = [user_roles]\n    if not isinstance(user_roles, (list, tuple, set, frozenset)):\n        return False\n\n    # Ignore unknown roles, keep only the valid ones\n    valid_roles = [r for r in user_roles if isinstance(r, str) and r in roles]\n    if not valid_roles:\n        return False\n\n    allow = set()\n    deny = set()\n    seen = set()\n    stack = list(valid_roles)\n\n    while stack:\n        role = stack.pop()\n        if role in seen:\n            continue\n        seen.add(role)\n\n        spec = roles.get(role)\n        if not isinstance(spec, dict):\n            continue\n\n        a = spec.get(\"allow\")\n        if isinstance(a, str):\n            a = [a]\n        if isinstance(a, (list, tuple, set, frozenset)):\n            allow.update(x for x in a if isinstance(x, str))\n\n        d = spec.get(\"deny\")\n        if isinstance(d, str):\n            d = [d]\n        if isinstance(d, (list, tuple, set, frozenset)):\n            deny.update(x for x in d if isinstance(x, str))\n\n        inh = spec.get(\"inherits\")\n        if isinstance(inh, str):\n            inh = [inh]\n        if isinstance(inh, (list, tuple, set, frozenset)):\n            for parent in inh:\n                if isinstance(parent, str) and parent in roles and parent not in seen:\n                    stack.append(parent)\n\n    # deny prevails over allow\n    if action in deny:\n        return False\n\n    return action in allow\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

@@ -1,0 +1,70 @@
+"""Parse integers from a JSON-compatible list, skipping invalid entries.
+
+Rules
+-----
+* Strings are parsed with ``int(s, 10)`` after trimming surrounding whitespace;
+  values such as ``"0"``, ``"-7"``, ``"+3"`` are kept (0 and negatives included).
+  Anything that is not a valid base-10 integer (``""``, ``"12a"``, ``"3.5"``,
+  ``"0x10"``, ``"1,000"``, ...) is ignored.
+* Integers already present in the input are kept as-is (including 0 and
+  negatives).
+* Booleans, floats, ``None`` and any other type are ignored.
+* The original order is preserved and no input element is mutated.
+"""
+
+from typing import Any, Iterable, List
+
+_MISSING = object()
+
+
+def _parse_int(value: Any) -> Any:
+    """Return the int represented by *value*, or ``_MISSING`` if not valid."""
+    # bool is a subclass of int: it is never a valid "number" here.
+    if isinstance(value, bool):
+        return _MISSING
+
+    if isinstance(value, int):
+        return value
+
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return _MISSING
+        try:
+            return int(text, 10)
+        except (ValueError, TypeError):
+            return _MISSING
+
+    return _MISSING
+
+
+def solve(data: Any) -> List[int]:
+    """Convert every valid entry of *data* to ``int``, ignoring invalid ones."""
+    if data is None:
+        return []
+
+    if isinstance(data, (str, bytes, bytearray, dict)):
+        raise TypeError("solve expects a JSON array of values")
+
+    if not isinstance(data, Iterable):
+        raise TypeError("solve expects a JSON array of values")
+
+    result: List[int] = []
+    for item in data:
+        parsed = _parse_int(item)
+        if parsed is not _MISSING:
+            result.append(parsed)
+    return result
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    assert solve(["1", "0", "-3", "abc", "", " 42 ", "+5", 7, None, True, 2.5]) == [
+        1,
+        0,
+        -3,
+        42,
+        5,
+        7,
+    ]
+    assert solve([]) == []
+    assert solve(None) == []

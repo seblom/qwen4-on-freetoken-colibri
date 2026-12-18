@@ -1,0 +1,10 @@
+SELECT DISTINCT u.id
+FROM users u
+INNER JOIN logins l ON u.id = l.uid
+WHERE u.id NOT IN (
+    SELECT DISTINCT u2.id
+    FROM users u2
+    INNER JOIN logins l2 ON u2.id = l2.uid
+    WHERE l2.success = 1
+)
+ORDER BY u.id;

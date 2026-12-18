@@ -1,0 +1,79 @@
+"""Synchronous wrapper around an asyncio pipeline with bounded concurrency.
+
+Fixes applied to the original implementation:
+* order preservation  -> results are written into a pre-sized list by index
+                         (``asyncio.as_completed`` yielded results out of order)
+* error handling      -> per-item exceptions are captured and replaced by ``None``
+* bounded concurrency -> a fixed pool of at most 3 workers pulls from a queue,
+                         so never more than 3 coroutines run simultaneously
+* no leaked tasks     -> every worker is awaited (and cancelled on failure)
+                         before ``asyncio.run`` returns
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any, List, Optional, Sequence
+
+MAX_CONCURRENCY = 3
+
+
+def solve(data: Sequence[Any]) -> List[Optional[int]]:
+    """Return ``x * 2`` for every element, ``None`` where the computation fails.
+
+    At most ``MAX_CONCURRENCY`` coroutines are in flight at any moment and the
+    output order matches the input order.
+    """
+    if data is None:
+        return []
+    if isinstance(data, (str, bytes)) or not isinstance(data, (list, tuple)):
+        raise TypeError("data must be a list of integers")
+
+    async def work(x: Any) -> int:
+        # cooperative yield point, keeps the event loop busy/interleaved
+        await asyncio.sleep(0)
+        if x < 0:
+            raise ValueError("negative input")
+        return x * 2
+
+    async def run() -> List[Optional[int]]:
+        items = list(data)
+        results: List[Optional[int]] = [None] * len(items)
+        if not items:
+            return results
+
+        queue: "asyncio.Queue[Any]" = asyncio.Queue()
+        for index, value in enumerate(items):
+            queue.put_nowait((index, value))
+
+        async def worker() -> None:
+            while True:
+                try:
+                    index, value = queue.get_nowait()
+                except asyncio.QueueEmpty:
+                    return
+                try:
+                    results[index] = await work(value)
+                except Exception:
+                    results[index] = None
+                finally:
+                    queue.task_done()
+
+        pool_size = min(MAX_CONCURRENCY, len(items))
+        workers = [asyncio.create_task(worker()) for _ in range(pool_size)]
+        try:
+            await asyncio.gather(*workers)
+        finally:
+            # guarantee: no task is left pending when solve() returns
+            for task in workers:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*workers, return_exceptions=True)
+
+        return results
+
+    return asyncio.run(run())
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    print(solve([1, -2, 3, 4, 5, -6, 7]))

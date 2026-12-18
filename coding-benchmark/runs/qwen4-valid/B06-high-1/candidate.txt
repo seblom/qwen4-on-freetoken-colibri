@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#
+# Read log lines "timestamp<TAB>service<TAB>status" from stdin.
+# Print, for each service, the number of entries whose status is exactly ERROR,
+# sorted lexicographically by service, as "service<TAB>count".
+#
+set -u
+set -o pipefail
+
+LC_ALL=C awk -F'\t' '
+  {
+    sub(/\r$/, "")            # tolerate CRLF input
+    if (NF != 3) next         # only well-formed three-field lines
+    if ($3 != "ERROR") next   # status must be exactly ERROR
+    count[$2]++
+  }
+  END {
+    for (svc in count) printf "%s\t%d\n", svc, count[svc]
+  }
+' | LC_ALL=C sort -t"$(printf '\t')" -k1,1

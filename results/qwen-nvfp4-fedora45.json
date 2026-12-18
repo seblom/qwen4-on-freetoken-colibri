@@ -1,0 +1,52 @@
+{
+  "version": 4,
+  "timestamp": "2026-12-18T11:02:43+00:00",
+  "epoch": 1797591763,
+  "host": "benchmark-host",
+  "gpu": {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "uuid": "GPU-REDACTED"
+  },
+  "cpu": {
+    "physical_cores": 10,
+    "threads_used": 10
+  },
+  "threshold": 2.0,
+  "ceilings": {
+    "cpu_stream_read_gbs": 75.22,
+    "pcie_linear_h2d_gbs": 14.22,
+    "pcie_linear_d2h_gbs": 14.1
+  },
+  "dtypes": {},
+  "dtype_kernels": {},
+  "workloads": {
+    "qwen3.6-moe": {
+      "model": {
+        "name": "qwen3.6-moe",
+        "hidden": 2048,
+        "inter": 512,
+        "experts": 256,
+        "top_k": 8
+      },
+      "kernels": {
+        "nvfp4": {
+          "expert_bytes": 1775616,
+          "synth_experts": 256,
+          "cpu_moe_gbs": 48.04,
+          "cpu_moe_isa": "avx512bf16+avx512vnni(nvfp4-w4a8)",
+          "isa_sweep": null,
+          "pcie_gather_gbs": 13.21,
+          "cpu_moe_overlap_gbs": 30.5,
+          "pcie_gather_overlap_gbs": 13.38,
+          "ratio": 3.637,
+          "recommended": "hybrid",
+          "note": null
+        }
+      },
+      "recommended_moe_backend": {
+        "nvfp4": "hybrid"
+      }
+    }
+  }
+}

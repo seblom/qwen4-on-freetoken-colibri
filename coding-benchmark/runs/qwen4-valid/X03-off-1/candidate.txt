@@ -1,0 +1,15 @@
+def solve(data):
+    if not isinstance(data, str):
+        return False
+    if not data.startswith('/'):
+        return False
+    if data.startswith('//'):
+        return False
+    if '\\' in data:
+        return False
+    if '%' in data:
+        return False
+    for ch in data:
+        if ord(ch) < 32 or ord(ch) == 127:
+            return False
+    return True

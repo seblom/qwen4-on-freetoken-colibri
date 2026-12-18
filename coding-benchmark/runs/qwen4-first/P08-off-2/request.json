@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nInput lista job {id,deps}; restituisci ordinamento topologico deterministico scegliendo sempre id lessicograficamente minore fra disponibili. Dipendenze sconosciute o cicli restituiscono null."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    from collections import defaultdict, deque\n\n    if not isinstance(data, list):\n        return None\n\n    nodes = set()\n    adj = defaultdict(set)\n    in_degree = {}\n\n    for item in data:\n        if not isinstance(item, dict):\n            return None\n        if 'id' not in item or 'deps' not in item:\n            return None\n        nid = item['id']\n        deps = item['deps']\n        if not isinstance(deps, list):\n            return None\n        nodes.add(nid)\n        in_degree.setdefault(nid, 0)\n        for dep in deps:\n            nodes.add(dep)\n            in_degree.setdefault(dep, 0)\n            adj[dep].add(nid)\n\n    for nid in nodes:\n        in_degree[nid] = len(adj[nid])\n\n    # Kahn's algorithm with lexicographic min selection\n    available = sorted([n for n in nodes if in_degree[n] == 0])\n    result = []\n\n    while available:\n        node = available.pop(0)\n        result.append(node)\n        for neighbor in sorted(adj[node]):\n            in_degree[neighbor] -= 1\n            if in_degree[neighbor] == 0:\n                available.append(neighbor)\n        available.sort()\n\n    if len(result) != len(nodes):\n        return None\n\n    return result\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n; case 2: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n; case 3: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n; case 4: Runtime error: dule>\n    spec=importlib.util.spec_from_file_location('candidate',filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap>\", line 570, in module_from_spec\nAttributeError: 'NoneType' object has no attribute 'loader'\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

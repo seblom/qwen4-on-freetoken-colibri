@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nInput TSV file virtuale /etc/passwd: uid<TAB>name<TAB>groups(comma-separated). Stampa name ordinato per UID numerico crescente, poi name, per UID >=1000 e presenza esatta del gruppo sudo. Ignora UID non numerici e righe malformate."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\nawk -F'\\t' '\nBEGIN { \n    while ((getline line < \"/etc/group\") > 0) {\n        split(line, parts, \":\")\n        if (parts[1] == \"sudo\") {\n            sudo_gid = parts[2]\n            break\n        }\n    }\n    close(\"/etc/group\")\n}\n\n{\n    if ($1 ~ /^[0-9]+$/ && $1 >= 1000) {\n        uid = $1\n        name = $2\n        groups = $3\n        \n        split(groups, group_array, \",\")\n        for (i in group_array) {\n            if (group_array[i] == \"sudo\") {\n                users[uid] = name\n                break\n            }\n        }\n    }\n}\n\nEND {\n    n = asorti(users, sorted_uids)\n    for (i = 1; i <= n; i++) {\n        print users[sorted_uids[i]]\n    }\n}' /etc/passwd\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: awk: line 35: function asorti never defined\n; case 2: Runtime error: awk: line 35: function asorti never defined\n; case 3: Runtime error: awk: line 35: function asorti never defined\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

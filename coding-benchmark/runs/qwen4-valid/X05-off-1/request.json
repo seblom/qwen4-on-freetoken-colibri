@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula autenticazione ACL senza side effects: input {users,roles,request}, users mappa nome a lista ruoli, roles mappa ruolo a {allow:[azioni],deny:[azioni],inherits:[nomi]}; espandi transitivamente ruoli con cicli; deny prevale su allow, assente utente o ruolo sconosciuto o azione mancante produce false (ignora ruoli sconosciuti se esistono altri validi). Azioni confronto esatto, nessun wildcard. Ritorna booleano."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

@@ -1,0 +1,53 @@
+"""RFC 7396 JSON Merge Patch — Python 3.11 standard library only.
+
+solve(data) accepts a JSON-compatible input and returns a JSON-compatible result.
+
+Accepted input shapes:
+  * {"data": <target>, "patch": <patch>}  -> merge patch applied to target
+  * <target>                              -> target returned unchanged (no patch)
+solve(data, patch) is also supported for a two-argument call.
+
+Rules (RFC 7396):
+  * patch value is null  -> the key is removed from the result
+  * patch value is an object -> merged recursively into the target value
+  * patch value is an array or scalar -> it replaces the target value
+  * a non-object patch replaces the whole target
+"""
+
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+_MISSING = object()
+
+
+def merge_patch(target: Any, patch: Any) -> Any:
+    """Return a new value obtained by applying *patch* to *target* (RFC 7396)."""
+    if not isinstance(patch, dict):
+        # null, array or scalar: replaces the target entirely.
+        return copy.deepcopy(patch)
+
+    base = target if isinstance(target, dict) else {}
+    result: dict[str, Any] = {}
+
+    for key, value in patch.items():
+        if value is None:
+            # null deletes the key (nothing to add -> key absent from result)
+            continue
+        result[key] = merge_patch(base.get(key), value)
+
+    return result
+
+
+def solve(data: Any, patch: Any = _MISSING) -> Any:
+    """Apply a JSON Merge Patch and return the JSON-compatible result."""
+    if patch is _MISSING:
+        if isinstance(data, dict) and "data" in data and "patch" in data:
+            return merge_patch(data["data"], data["patch"])
+        return merge_patch(data, {})
+    return merge_patch(data, patch)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    pass

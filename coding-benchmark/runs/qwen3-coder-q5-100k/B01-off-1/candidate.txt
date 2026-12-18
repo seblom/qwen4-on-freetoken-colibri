@@ -1,0 +1,7 @@
+#!/bin/bash
+
+while IFS= read -r line; do
+    if [[ "$line" == ERROR\ * ]]; then
+        echo "$line"
+    fi
+done

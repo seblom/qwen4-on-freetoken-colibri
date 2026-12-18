@@ -1,0 +1,43 @@
+import json
+from datetime import datetime
+from typing import List, Any
+
+def solve(data: List[Any]) -> List[str]:
+    # Parse the input data
+    archivi = data[0] if isinstance(data, list) and len(data) > 0 else []
+    keep = data[1] if isinstance(data, list) and len(data) > 1 else 0
+    
+    # Extract valid archive names and their dates
+    valid_archives = []
+    
+    for item in archivi:
+        if isinstance(item, str) and item.endswith('.tar.gz'):
+            # Try to parse the date from the filename
+            try:
+                # Extract date part (YYYY-MM-DD)
+                date_part = item[:10]
+                date_obj = datetime.strptime(date_part, '%Y-%m-%d')
+                valid_archives.append((item, date_obj))
+            except (ValueError, IndexError):
+                # Invalid date format, skip this file
+                continue
+    
+    # Sort by date (newest first)
+    valid_archives.sort(key=lambda x: x[1], reverse=True)
+    
+    # Keep the specified number of most recent archives
+    to_keep = valid_archives[:keep]
+    
+    # Get all archive names to keep
+    keep_names = set(item[0] for item in to_keep)
+    
+    # Find archives to remove (those not in keep set)
+    to_remove = []
+    for item in valid_archives:
+        if item[0] not in keep_names:
+            to_remove.append(item[0])
+    
+    # Sort removal list lexicographically
+    to_remove.sort()
+    
+    return to_remove

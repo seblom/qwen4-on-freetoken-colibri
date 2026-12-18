@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Read TSV (uid <TAB> name <TAB> groups) from stdin.
+# Print names of users with numeric UID >= 1000 that have exactly the group "sudo",
+# ordered by numeric UID ascending, then by name.
+set -u
+export LC_ALL=C
+
+awk -F'\t' '
+{
+  if (NF > 0) sub(/\r$/, "", $NF)
+  if (NF != 3) next
+  uid = $1; name = $2; groups = $3
+  if (uid !~ /^[0-9]+$/) next
+  if (name == "") next
+  if (uid + 0 < 1000) next
+  n = split(groups, g, ",")
+  found = 0
+  for (i = 1; i <= n; i++) {
+    if (g[i] == "sudo") { found = 1; break }
+  }
+  if (!found) next
+  printf "%s\t%s\n", uid + 0, name
+}
+' | sort -t"$(printf '\t')" -k1,1n -k2,2 | cut -f2-

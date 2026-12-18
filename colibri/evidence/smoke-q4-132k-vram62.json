@@ -1,0 +1,19 @@
+{
+  "timings": {},
+  "prefill_server_tps": null,
+  "generation_server_tps": null,
+  "content": "OK",
+  "reasoning_content": "The user asks me to respond only \"OK\". I should respond with just \"OK\".",
+  "usage": {
+    "prompt_tokens": 27,
+    "completion_tokens": 20,
+    "total_tokens": 47
+  },
+  "finish_reason": "stop",
+  "seconds": 1.6061940069994307,
+  "ttft": 0.6922104709992709,
+  "input_tokens": 27,
+  "output_tokens": 20,
+  "generation_tps": 22.237086999576402,
+  "prefill_estimate_tps": 39.00547756959377
+}

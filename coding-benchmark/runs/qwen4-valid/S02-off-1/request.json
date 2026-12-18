@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return one read-only SQLite SELECT query (SQLite 3.34+). All tables already exist. Output columns in specified order.\n\nRestituisci name, totale amount per cliente, inclusi clienti senza ordini con totale 0; ordina id cliente crescente. Schema SQLite: CREATE TABLE clients(id INTEGER,name TEXT); CREATE TABLE orders(client_id INTEGER,amount INTEGER);"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

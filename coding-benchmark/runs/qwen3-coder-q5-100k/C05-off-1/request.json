@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return a single JSON object representing the Compose configuration. JSON is a valid YAML subset. Use exactly the explicitly requested field shapes. No code or Markdown other than the JSON code fence.\n\nCompose JSON job image python:3.11-slim, non-root 1000:1000, read_only, tmpfs [\"/tmp\"], network_mode none, mem_limit 256m, cpus 0.5 numero, pids_limit 32, cap_drop ALL, security_opt no-new-privileges:true, restart \"no\". Nessun volumes o privileged."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

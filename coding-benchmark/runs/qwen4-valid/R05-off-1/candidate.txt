@@ -1,0 +1,16 @@
+def solve(data):
+    events = []
+    for a, b in data:
+        if a < b:
+            events.append((a, 1))
+            events.append((b, -1))
+    events.sort()
+    total = 0
+    count = 0
+    prev = None
+    for coord, delta in events:
+        if prev is not None and count >= 2:
+            total += coord - prev
+        count += delta
+        prev = coord
+    return total

@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B-Colibri-UD-Q4_K_XL",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return a single JSON object representing the Compose configuration. JSON is a valid YAML subset. Use exactly the explicitly requested field shapes. No code or Markdown other than the JSON code fence.\n\nGenera un documento Docker Compose JSON con servizio web image nginx:alpine, mapping porta host 127.0.0.1:8080 verso 80, restart unless-stopped. Usa stringhe porta forma breve."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

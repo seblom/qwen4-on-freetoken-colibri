@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#
+# Simula inventario e rotazione backup.
+# Input: TSV da stdin  hostname<TAB>timestamp<TAB>status
+# Output: SUCCESS più vecchi (non nei top-2 per host), formato hostname<TAB>timestamp
+#         ordinati per hostname e timestamp crescenti.
+#
+
+declare -A entries
+
+while IFS=$'\t' read -r host ts status || [[ -n "${host:-}" ]]; do
+    # Ignora righe malformate: esattamente 3 campi, host e ts non vuoti, status SUCCESS o FAILED
+    [[ -z "$host" || -z "$ts" || -z "$status" ]] && continue
+    [[ "$status" != "SUCCESS" && "$status" != "FAILED" ]] && continue
+    entries["$host"]+="$ts"$'\t'"$status"$'\n'
+done
+
+declare -A output
+
+for host in "${!entries[@]}"; do
+    # Raccogli timestamp SUCCESS distinti e ordinati
+    declare -A seen=()
+    mapfile -t sorted < <(
+        while IFS=$'\t' read -r t s; do
+            [[ "$s" == "SUCCESS" && -n "$t" && -z "${seen[$t]+x}" ]] && {
+                seen["$t"]=1
+                printf '%s\n' "$t"
+            }
+        done <<< "${entries[$host]}" | sort
+    )
+
+    n=${#sorted[@]}
+
+    if (( n <= 2 )); then
+        # Tutti i SUCCESS restano (non ce ne sono di "più vecchi")
+        :
+    else
+        # I più 2 recenti (ultimi 2 nell'ordinamento crescente) restano
+        # Tutti gli altri (indici 0..n-3) sono da stampare
+        for (( i = 0; i < n - 2; i++ )); do
+            output["$host"]+="$host"$'\t'"${sorted[$i]}"$'\n'
+        done
+    fi
+
+    unset seen
+done
+
+# Stampa tutto ordinato per hostname e timestamp crescenti
+if (( ${#output[@]} > 0 )); then
+    for line in "${output[@]}"; do
+        printf '%s' "$line"
+    done | sort -t$'\t' -k1,1 -k2,2
+fi

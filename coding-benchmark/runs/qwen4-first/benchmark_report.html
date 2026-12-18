@@ -1,0 +1,1065 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Coding benchmark</title><style>body{font-family:system-ui;margin:2rem auto;max-width:1250px;padding:0 1rem;background:#101820;color:#e3eaf0}h1,h2{color:#fff}a{color:#8fdef0}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid #35454f;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182630;padding:1rem}details{border-bottom:1px solid #35454f;padding:.5rem}meter{width:10rem}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{background:#20323f;padding:1rem;border-radius:.5rem;min-width:10rem}.pass{color:#76dc9a}.fail{color:#ff9797}</style><h1>Coding benchmark · Qwen4-35B-A3B</h1><p>qwen4-first · excluded_framework_pilot</p><div class="cards"><div class="card">Progress<h2>2/10</h2></div><div class="card">Pass@1<h2>0.0%</h2></div><div class="card">Score<h2>20.0</h2></div><div class="card">After self-correction<h2>0.0%</h2></div></div><h2>Skills</h2><svg viewBox="0 0 320 320" width="360" role="img" aria-label="Category score radar"><circle cx="160" cy="160" r="28" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="56" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="84" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="112" fill="none" stroke="#435563"/><polygon points="160.0,137.6" fill="#367c9f88" stroke="#8fdef0"/><text x="160.0" y="25.0" text-anchor="middle" fill="#d5e0e5" font-size="9">Python</text></svg><h2>mode</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>off</td><td>2</td><td>0.0</td><td>20.0</td><td>0.0</td><td>106.39</td><td>61.41</td></tr></table><h2>category</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>Python</td><td>2</td><td>0.0</td><td>20.0</td><td>0.0</td><td>106.39</td><td>61.41</td></tr></table><h2>difficulty</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>advanced</td><td>1</td><td>0.0</td><td>20.0</td><td>0.0</td><td>107.06</td><td>61.65</td></tr><tr><td>easy</td><td>1</td><td>0.0</td><td>20.0</td><td>0.0</td><td>105.71</td><td>61.18</td></tr></table><h2>Exercise details and telemetry</h2><details><summary class="fail">P01 off #1 · 0/3 · 20.0/100 · prefill 105.71353446116241 · generation 61.17936708127306</summary><h3>Exercise description (English)</h3><pre>Count recognized log levels, ignoring malformed lines</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Da una lista di righe log &quot;LEVEL messaggio&quot;, restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio.</pre><h3>Original response</h3><pre>```python
+def solve(data):
+    counts = {&quot;INFO&quot;: 0, &quot;WARN&quot;: 0, &quot;ERROR&quot;: 0}
+    for line in data:
+        if not isinstance(line, str):
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) &lt; 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+    return counts
+```</pre><h3>Reasoning</h3><pre></pre><h3>Code</h3><pre>def solve(data):
+    counts = {&quot;INFO&quot;: 0, &quot;WARN&quot;: 0, &quot;ERROR&quot;: 0}
+    for line in data:
+        if not isinstance(line, str):
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) &lt; 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+    return counts
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: false,
+    &quot;passed_tests&quot;: 0,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.3454230090010242,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.31269486999917717,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.3497138709990395,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      }
+    ],
+    &quot;score&quot;: 20.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 0.0,
+      &quot;edge&quot;: 0.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 0
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 142,
+      &quot;completion_tokens&quot;: 139,
+      &quot;total_tokens&quot;: 281
+    },
+    &quot;timings&quot;: {
+      &quot;cache_n&quot;: 0,
+      &quot;prompt_n&quot;: 142,
+      &quot;prompt_ms&quot;: 1343.252788999962,
+      &quot;prompt_per_token_ms&quot;: 9.459526683098323,
+      &quot;prompt_per_second&quot;: 105.71353446116241,
+      &quot;predicted_n&quot;: 139,
+      &quot;predicted_ms&quot;: 2255.662433000907,
+      &quot;predicted_per_token_ms&quot;: 16.345379949281938,
+      &quot;predicted_per_second&quot;: 61.17936708127306,
+      &quot;queue_ms&quot;: 13.603538998722797
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 6.213043405001372,
+    &quot;ttft&quot;: 2.4722592570014967,
+    &quot;prompt_tokens&quot;: 142,
+    &quot;completion_tokens&quot;: 139,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 105.71353446116241,
+    &quot;generation_tps&quot;: 61.17936708127306,
+    &quot;estimated_generation_tps&quot;: 61.79557137550829,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 6885.0,
+    &quot;peak_ram_mib&quot;: 27283,
+    &quot;peak_gpu_temp&quot;: 41.81,
+    &quot;peak_gpu_watts&quot;: 78.71,
+    &quot;peak_gpu_util&quot;: 95.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797600881.1101189,
+    &quot;ram_available_mib&quot;: 3901,
+    &quot;ram_used_mib&quot;: 27179,
+    &quot;swap_used_mib&quot;: 1247,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 33.38,
+    &quot;gpu_watts&quot;: 9.53,
+    &quot;gpu_sm_mhz&quot;: 180.0,
+    &quot;gpu_mem_mhz&quot;: 405.0,
+    &quot;cpu_ticks&quot;: [
+      922250,
+      333,
+      175692,
+      20235813,
+      82198,
+      62756,
+      35638,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 147707,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600884.210185,
+    &quot;ram_available_mib&quot;: 3817,
+    &quot;ram_used_mib&quot;: 27263,
+    &quot;swap_used_mib&quot;: 1246,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 41.53,
+    &quot;gpu_watts&quot;: 55.17,
+    &quot;gpu_sm_mhz&quot;: 2647.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      923073,
+      333,
+      175723,
+      20240992,
+      82252,
+      62770,
+      35644,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 147768,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600885.826598,
+    &quot;ram_available_mib&quot;: 3797,
+    &quot;ram_used_mib&quot;: 27283,
+    &quot;swap_used_mib&quot;: 1246,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 41.81,
+    &quot;gpu_watts&quot;: 78.71,
+    &quot;gpu_sm_mhz&quot;: 2362.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      924672,
+      333,
+      175749,
+      20242518,
+      82261,
+      62780,
+      35649,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 147801,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><details><summary class="fail">P01 off #2 · 0/3 · 20.0/100 · prefill 338.8768329882536 · generation 56.02594828962132</summary><h3>Exercise description (English)</h3><pre>Count recognized log levels, ignoring malformed lines</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Da una lista di righe log &quot;LEVEL messaggio&quot;, restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio.</pre><h3>Original response</h3><pre>```python
+def solve(data):
+    counts = {&quot;INFO&quot;: 0, &quot;WARN&quot;: 0, &quot;ERROR&quot;: 0}
+    for line in data:
+        if not isinstance(line, str):
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) &lt; 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+    return counts
+```</pre><h3>Reasoning</h3><pre></pre><h3>Code</h3><pre>def solve(data):
+    counts = {&quot;INFO&quot;: 0, &quot;WARN&quot;: 0, &quot;ERROR&quot;: 0}
+    for line in data:
+        if not isinstance(line, str):
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) &lt; 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+    return counts
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: false,
+    &quot;passed_tests&quot;: 0,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.31525266700009524,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.313035883998964,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.3258739169996261,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      }
+    ],
+    &quot;score&quot;: 20.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 0.0,
+      &quot;edge&quot;: 0.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 0
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 586,
+      &quot;completion_tokens&quot;: 139,
+      &quot;total_tokens&quot;: 725,
+      &quot;prompt_tokens_details&quot;: {
+        &quot;cached_tokens&quot;: 128
+      }
+    },
+    &quot;timings&quot;: {
+      &quot;cache_n&quot;: 128,
+      &quot;prompt_n&quot;: 458,
+      &quot;prompt_ms&quot;: 1351.5234899987263,
+      &quot;prompt_per_token_ms&quot;: 2.9509246506522406,
+      &quot;prompt_per_second&quot;: 338.8768329882536,
+      &quot;predicted_n&quot;: 139,
+      &quot;predicted_ms&quot;: 2463.144386001659,
+      &quot;predicted_per_token_ms&quot;: 17.848872362330862,
+      &quot;predicted_per_second&quot;: 56.02594828962132,
+      &quot;queue_ms&quot;: 0.582278000365477
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 6.18907192199913,
+    &quot;ttft&quot;: 2.43278121000003,
+    &quot;prompt_tokens&quot;: 586,
+    &quot;completion_tokens&quot;: 139,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 338.8768329882536,
+    &quot;generation_tps&quot;: 56.02594828962132,
+    &quot;estimated_generation_tps&quot;: 56.45744755214858,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 6885.0,
+    &quot;peak_ram_mib&quot;: 27309,
+    &quot;peak_gpu_temp&quot;: 43.59,
+    &quot;peak_gpu_watts&quot;: 78.79,
+    &quot;peak_gpu_util&quot;: 97.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797600888.6487513,
+    &quot;ram_available_mib&quot;: 3771,
+    &quot;ram_used_mib&quot;: 27309,
+    &quot;swap_used_mib&quot;: 1246,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 35.5,
+    &quot;gpu_watts&quot;: 21.19,
+    &quot;gpu_sm_mhz&quot;: 2025.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      924854,
+      334,
+      175804,
+      20247776,
+      82296,
+      62798,
+      35655,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 147892,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600891.7327156,
+    &quot;ram_available_mib&quot;: 3923,
+    &quot;ram_used_mib&quot;: 27157,
+    &quot;swap_used_mib&quot;: 1246,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 43.22,
+    &quot;gpu_watts&quot;: 66.06,
+    &quot;gpu_sm_mhz&quot;: 2640.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      925633,
+      334,
+      175941,
+      20252816,
+      82351,
+      62860,
+      35660,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 147951,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600893.5508783,
+    &quot;ram_available_mib&quot;: 3906,
+    &quot;ram_used_mib&quot;: 27174,
+    &quot;swap_used_mib&quot;: 1246,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 43.59,
+    &quot;gpu_watts&quot;: 78.79,
+    &quot;gpu_sm_mhz&quot;: 2557.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      927322,
+      334,
+      176104,
+      20254423,
+      82357,
+      62960,
+      35666,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 147987,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><details><summary class="fail">P01 off #3 · 0/3 · 20.0/100 · prefill 338.6654942295589 · generation 56.238797078779726</summary><h3>Exercise description (English)</h3><pre>Count recognized log levels, ignoring malformed lines</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Da una lista di righe log &quot;LEVEL messaggio&quot;, restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio.</pre><h3>Original response</h3><pre>```python
+def solve(data):
+    counts = {&quot;INFO&quot;: 0, &quot;WARN&quot;: 0, &quot;ERROR&quot;: 0}
+    for line in data:
+        if not isinstance(line, str):
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) &lt; 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+    return counts
+```</pre><h3>Reasoning</h3><pre></pre><h3>Code</h3><pre>def solve(data):
+    counts = {&quot;INFO&quot;: 0, &quot;WARN&quot;: 0, &quot;ERROR&quot;: 0}
+    for line in data:
+        if not isinstance(line, str):
+            continue
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) &lt; 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+    return counts
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: false,
+    &quot;passed_tests&quot;: 0,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.33563825599958363,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.3260152509992622,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.31299539700012247,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      }
+    ],
+    &quot;score&quot;: 20.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 0.0,
+      &quot;edge&quot;: 0.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 0
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 1030,
+      &quot;completion_tokens&quot;: 139,
+      &quot;total_tokens&quot;: 1169,
+      &quot;prompt_tokens_details&quot;: {
+        &quot;cached_tokens&quot;: 576
+      }
+    },
+    &quot;timings&quot;: {
+      &quot;cache_n&quot;: 576,
+      &quot;prompt_n&quot;: 454,
+      &quot;prompt_ms&quot;: 1340.5558220001694,
+      &quot;prompt_per_token_ms&quot;: 2.952766127753677,
+      &quot;prompt_per_second&quot;: 338.6654942295589,
+      &quot;predicted_n&quot;: 139,
+      &quot;predicted_ms&quot;: 2453.8220440008445,
+      &quot;predicted_per_token_ms&quot;: 17.78131915942641,
+      &quot;predicted_per_second&quot;: 56.238797078779726,
+      &quot;queue_ms&quot;: 0.6034769994585076
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 6.1775263939998695,
+    &quot;ttft&quot;: 2.4263416539997706,
+    &quot;prompt_tokens&quot;: 1030,
+    &quot;completion_tokens&quot;: 139,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 338.6654942295589,
+    &quot;generation_tps&quot;: 56.238797078779726,
+    &quot;estimated_generation_tps&quot;: 56.734927376760076,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 6885.0,
+    &quot;peak_ram_mib&quot;: 27309,
+    &quot;peak_gpu_temp&quot;: 44.78,
+    &quot;peak_gpu_watts&quot;: 78.75,
+    &quot;peak_gpu_util&quot;: 97.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797600896.1428096,
+    &quot;ram_available_mib&quot;: 3842,
+    &quot;ram_used_mib&quot;: 27238,
+    &quot;swap_used_mib&quot;: 1245,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 36.81,
+    &quot;gpu_watts&quot;: 21.31,
+    &quot;gpu_sm_mhz&quot;: 2017.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      927499,
+      334,
+      176156,
+      20259253,
+      82384,
+      62974,
+      35673,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148080,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600899.2251375,
+    &quot;ram_available_mib&quot;: 3828,
+    &quot;ram_used_mib&quot;: 27252,
+    &quot;swap_used_mib&quot;: 1245,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 43.78,
+    &quot;gpu_watts&quot;: 57.9,
+    &quot;gpu_sm_mhz&quot;: 2647.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      928324,
+      334,
+      176190,
+      20264402,
+      82437,
+      62986,
+      35678,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148139,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600901.0248778,
+    &quot;ram_available_mib&quot;: 3771,
+    &quot;ram_used_mib&quot;: 27309,
+    &quot;swap_used_mib&quot;: 1245,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 44.78,
+    &quot;gpu_watts&quot;: 78.75,
+    &quot;gpu_sm_mhz&quot;: 2535.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      930136,
+      334,
+      176234,
+      20266034,
+      82451,
+      63003,
+      35686,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148189,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><details><summary class="fail">P08 off #1 · 0/4 · 20.0/100 · prefill 107.06435597408345 · generation 61.64963486370084</summary><h3>Exercise description (English)</h3><pre>Deterministic topological sort with cycle and unknown dependency detection</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Input lista job {id,deps}; restituisci ordinamento topologico deterministico scegliendo sempre id lessicograficamente minore fra disponibili. Dipendenze sconosciute o cicli restituiscono null.</pre><h3>Original response</h3><pre>```python
+def solve(data):
+    from collections import defaultdict, deque
+
+    if not isinstance(data, list):
+        return None
+
+    nodes = set()
+    adj = defaultdict(set)
+    in_degree = {}
+
+    for item in data:
+        if not isinstance(item, dict):
+            return None
+        if &#x27;id&#x27; not in item or &#x27;deps&#x27; not in item:
+            return None
+        nid = item[&#x27;id&#x27;]
+        deps = item[&#x27;deps&#x27;]
+        if not isinstance(deps, list):
+            return None
+        nodes.add(nid)
+        in_degree.setdefault(nid, 0)
+        for dep in deps:
+            nodes.add(dep)
+            in_degree.setdefault(dep, 0)
+            adj[dep].add(nid)
+
+    for nid in nodes:
+        in_degree[nid] = len(adj[nid])
+
+    # Kahn&#x27;s algorithm with lexicographic min selection
+    available = sorted([n for n in nodes if in_degree[n] == 0])
+    result = []
+
+    while available:
+        node = available.pop(0)
+        result.append(node)
+        for neighbor in sorted(adj[node]):
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                available.append(neighbor)
+        available.sort()
+
+    if len(result) != len(nodes):
+        return None
+
+    return result
+```</pre><h3>Reasoning</h3><pre></pre><h3>Code</h3><pre>def solve(data):
+    from collections import defaultdict, deque
+
+    if not isinstance(data, list):
+        return None
+
+    nodes = set()
+    adj = defaultdict(set)
+    in_degree = {}
+
+    for item in data:
+        if not isinstance(item, dict):
+            return None
+        if &#x27;id&#x27; not in item or &#x27;deps&#x27; not in item:
+            return None
+        nid = item[&#x27;id&#x27;]
+        deps = item[&#x27;deps&#x27;]
+        if not isinstance(deps, list):
+            return None
+        nodes.add(nid)
+        in_degree.setdefault(nid, 0)
+        for dep in deps:
+            nodes.add(dep)
+            in_degree.setdefault(dep, 0)
+            adj[dep].add(nid)
+
+    for nid in nodes:
+        in_degree[nid] = len(adj[nid])
+
+    # Kahn&#x27;s algorithm with lexicographic min selection
+    available = sorted([n for n in nodes if in_degree[n] == 0])
+    result = []
+
+    while available:
+        node = available.pop(0)
+        result.append(node)
+        for neighbor in sorted(adj[node]):
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                available.append(neighbor)
+        available.sort()
+
+    if len(result) != len(nodes):
+        return None
+
+    return result
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: false,
+    &quot;passed_tests&quot;: 0,
+    &quot;total_tests&quot;: 4,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.309167454000999,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.31740720300149405,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.32309534399973927,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      },
+      {
+        &quot;ok&quot;: false,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: &quot;Runtime error: dule&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;,
+        &quot;seconds&quot;: 0.3172621230005461,
+        &quot;actual&quot;: &quot;Traceback (most recent call last):\n  File \&quot;/runner.py\&quot;, line 8, in &lt;module&gt;\n    spec=importlib.util.spec_from_file_location(&#x27;candidate&#x27;,filename); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)\n                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \&quot;&lt;frozen importlib._bootstrap&gt;\&quot;, line 570, in module_from_spec\nAttributeError: &#x27;NoneType&#x27; object has no attribute &#x27;loader&#x27;\n&quot;
+      }
+    ],
+    &quot;score&quot;: 20.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 0.0,
+      &quot;edge&quot;: 0.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 0
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 143,
+      &quot;completion_tokens&quot;: 310,
+      &quot;total_tokens&quot;: 453
+    },
+    &quot;timings&quot;: {
+      &quot;cache_n&quot;: 0,
+      &quot;prompt_n&quot;: 143,
+      &quot;prompt_ms&quot;: 1335.6452640000498,
+      &quot;prompt_per_token_ms&quot;: 9.34017667132902,
+      &quot;prompt_per_second&quot;: 107.06435597408345,
+      &quot;predicted_n&quot;: 310,
+      &quot;predicted_ms&quot;: 5012.195135999718,
+      &quot;predicted_per_token_ms&quot;: 16.2206962330088,
+      &quot;predicted_per_second&quot;: 61.64963486370084,
+      &quot;queue_ms&quot;: 0.4702890000771731
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 9.277808950999315,
+    &quot;ttft&quot;: 2.423660614000255,
+    &quot;prompt_tokens&quot;: 143,
+    &quot;completion_tokens&quot;: 310,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 107.06435597408345,
+    &quot;generation_tps&quot;: 61.64963486370084,
+    &quot;estimated_generation_tps&quot;: 61.89476065574939,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 6885.0,
+    &quot;peak_ram_mib&quot;: 27354,
+    &quot;peak_gpu_temp&quot;: 46.44,
+    &quot;peak_gpu_watts&quot;: 79.06,
+    &quot;peak_gpu_util&quot;: 95.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797600903.6282709,
+    &quot;ram_available_mib&quot;: 3772,
+    &quot;ram_used_mib&quot;: 27308,
+    &quot;swap_used_mib&quot;: 1245,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 37.94,
+    &quot;gpu_watts&quot;: 21.4,
+    &quot;gpu_sm_mhz&quot;: 2017.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      930312,
+      335,
+      176289,
+      20270878,
+      82478,
+      63019,
+      35693,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148269,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600906.7156603,
+    &quot;ram_available_mib&quot;: 3726,
+    &quot;ram_used_mib&quot;: 27354,
+    &quot;swap_used_mib&quot;: 1244,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 45.0,
+    &quot;gpu_watts&quot;: 56.54,
+    &quot;gpu_sm_mhz&quot;: 2587.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      931174,
+      335,
+      176320,
+      20275995,
+      82524,
+      63033,
+      35697,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148328,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600909.813593,
+    &quot;ram_available_mib&quot;: 3755,
+    &quot;ram_used_mib&quot;: 27325,
+    &quot;swap_used_mib&quot;: 1244,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 46.44,
+    &quot;gpu_watts&quot;: 79.06,
+    &quot;gpu_sm_mhz&quot;: 2535.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      934224,
+      335,
+      176361,
+      20278941,
+      82536,
+      63053,
+      35706,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148386,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797600911.0699022,
+    &quot;ram_available_mib&quot;: 3762,
+    &quot;ram_used_mib&quot;: 27318,
+    &quot;swap_used_mib&quot;: 1244,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6885.0,
+    &quot;vram_free_mib&quot;: 884.0,
+    &quot;gpu_temp&quot;: 46.22,
+    &quot;gpu_watts&quot;: 78.36,
+    &quot;gpu_sm_mhz&quot;: 2467.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      935466,
+      335,
+      176388,
+      20280122,
+      82539,
+      63062,
+      35711,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 148410,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><h2>Configuration, methodology and summary</h2><pre># Coding benchmark
+
+Run qwen4-first · excluded_framework_pilot · model Qwen4-35B-A3B
+
+Progress: 2/10 exercise/mode combinations; 4 requests.
+Pass@1: 0.0% (0/2); initial score 20.0/100.
+Best pass rate: 0.0%; recovered 0/2 initial failures.
+
+## Methodology
+
+Exercises and reference oracles were prepared before inference. Python, Bash and SQL run in network-isolated containers with a non-root user, read-only filesystem, cap-drop ALL, no-new-privileges and CPU/RAM/process limits. Compose is checked as declarative configuration without deploying services. Correctness and edge cases are tested directly; readability, security and efficiency use explicit automated proxies. Backend errors and truncated responses are recorded separately from functional failures.
+
+## Results by mode, category and difficulty
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|off|2|0.0|20.0|0.0|106.39|61.41|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|Python|2|0.0|20.0|0.0|106.39|61.41|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|advanced|1|0.0|20.0|0.0|107.06|61.65|
+|easy|1|0.0|20.0|0.0|105.71|61.18|
+
+## Results per attempt
+
+| ID | Mode | Attempt | Status | Test | Score | Prefill t/s | Generation t/s |
+|---|---|---:|---|---:|---:|---:|---:|
+|P01|off|1|evaluated|0/3|20.0|105.71353446116241|61.17936708127306|
+|P01|off|2|evaluated|0/3|20.0|338.8768329882536|56.02594828962132|
+|P01|off|3|evaluated|0/3|20.0|338.6654942295589|56.238797078779726|
+|P08|off|1|evaluated|0/4|20.0|107.06435597408345|61.64963486370084|
+
+## Limitations
+
+Synthetic independent tests in a restricted environment. Scores do not certify professional suitability. Windows and PowerShell are outside scope. Compose exercises do not deploy real Docker stacks. Automated proxies cannot establish the absence of vulnerabilities.
+
+{
+  &quot;run_id&quot;: &quot;qwen4-first&quot;,
+  &quot;model&quot;: {
+    &quot;id&quot;: &quot;Qwen4-35B-A3B&quot;,
+    &quot;object&quot;: &quot;model&quot;,
+    &quot;created&quot;: 1797600880,
+    &quot;owned_by&quot;: &quot;FreeToken&quot;,
+    &quot;root&quot;: &quot;/model&quot;,
+    &quot;max_model_len&quot;: 135168,
+    &quot;context_length&quot;: 135168,
+    &quot;supported_reasoning_efforts&quot;: [
+      &quot;xhigh&quot;,
+      &quot;high&quot;,
+      &quot;low&quot;
+    ],
+    &quot;default_reasoning_effort&quot;: &quot;high&quot;
+  },
+  &quot;health&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B&quot;,
+    &quot;instance_id&quot;: &quot;redacted&quot;,
+    &quot;uptime_s&quot;: 3947,
+    &quot;maintenance&quot;: &quot;serving&quot;,
+    &quot;version&quot;: &quot;0.2.5&quot;
+  },
+  &quot;base&quot;: &quot;http://127.0.0.1:28080&quot;,
+  &quot;configuration&quot;: &quot;CONTAINER_NAME=qwen4-freetoken\nIMAGE=freetoken:qwen4-cuda13\nHOST_BIND=127.0.0.1\nPORT=28080\nMODEL_DIR=$HOME/AI/freetoken/qwen4/FlashML-Qwen4-35B-A3B-NVFP4\nCONTEXT_SIZE=135168\nMAX_RUNNING_REQUESTS=1\nMOE_STRATEGY=hybrid\nMOE_HYBRID_MAX_FETCH=-1\nMOE_CPU_THREADS=8\nMOE_CACHE_SIZE=512\nMEMORY_RATIO=0.85\nMAX_PREFILL_LENGTH=512\nMAX_OUTPUT_TOKENS=2048\nNUM_TOKENS=\nNUM_PAGES=\nPAGE_SIZE=64\nKV_CACHE_DTYPE=nvfp4\nINDEXER_KV_DTYPE=fp8\nNVFP4_BACKEND=auto\nQUANT_BACKEND=auto\nCUDA_GRAPH_MAX_BS=1\nMM_ENCODER_WEIGHTS=host\nMM_EMBED_CACHE_DEVICE=cpu\nIMAGE_MIN_TOKENS=64\nIMAGE_MAX_TOKENS=512\nPLE_BACKEND=disk\nCACHE_TYPE=radix\nEXPERT_LOAD=serial\nKV_RESERVE_TOKENS=\nMOE_CACHE_AUTO=0\nMOE_CACHE_RATE=\nMOE_PREFILL_HIT_D2D=0\nDISABLE_MOE_PREFILL_OVERLAP=0\nMIN_RAM_MIB=2048\nMAX_SWAP_GROWTH_MIB=512\nMAX_GPU_TEMP=85\nCONTAINER_MEMORY=24g\nSTART_TIMEOUT=1800\n&quot;,
+  &quot;quantization&quot;: &quot;FlashML Qwen4 NVFP4 experts / INT8 dense / FP8 PLE / BF16 vision&quot;,
+  &quot;hardware&quot;: {
+    &quot;cpu&quot;: &quot;Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  20\nOn-line CPU(s) list:                     0-19\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen AI 9 365 w/ Radeon 880M\nCPU family:                              26\nModel:                                   36\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               1\nStepping:                                0\nMicrocode version:                       0xb204037\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      38%\nCPU max MHz:                             5090.9102\nCPU min MHz:                             623.3770\nBogoMIPS:                                3992.59\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d amd_lbr_pmc_freeze\nVirtualization:                          AMD-V\nL1d cache:                               480 KiB (10 instances)\nL1i cache:                               320 KiB (10 instances)\nL2 cache:                                10 MiB (10 instances)\nL3 cache:                                24 MiB (2 instances)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-19\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; IBPB on VMEXIT only\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB on VMEXIT\n&quot;,
+    &quot;gpu&quot;: &quot;name, memory.total [MiB], driver_version\nNVIDIA GeForce RTX 5070 Laptop GPU, 8151 MiB, 620.85.02\n&quot;,
+    &quot;ram&quot;: &quot;               total        used        free      shared  buff/cache   available\nMem:            30Gi        26Gi       1.2Gi        18Gi        20Gi       3.8Gi\nSwap:           31Gi       1.2Gi        30Gi\n&quot;
+  },
+  &quot;dataset_sha256&quot;: &quot;8d24a5d17cca68e6dc3a8af3dedf826480acd2818933116d299dcf8adc5ebafe&quot;,
+  &quot;parameters&quot;: {
+    &quot;temperature&quot;: 0,
+    &quot;top_p&quot;: 1,
+    &quot;seed&quot;: null,
+    &quot;max_tokens&quot;: 4096,
+    &quot;thinking_tokens&quot;: 8192,
+    &quot;adapter&quot;: &quot;freetoken&quot;
+  },
+  &quot;isolation&quot;: {
+    &quot;uid&quot;: 65534,
+    &quot;net&quot;: [
+      &quot;lo&quot;
+    ],
+    &quot;socket&quot;: false,
+    &quot;security&quot;: [
+      &quot;CapEff:\t0000000000000000\n&quot;,
+      &quot;NoNewPrivs:\t1\n&quot;
+    ]
+  },
+  &quot;status&quot;: &quot;excluded_framework_pilot&quot;,
+  &quot;planned&quot;: [
+    &quot;B01:off&quot;,
+    &quot;B10:off&quot;,
+    &quot;C03:off&quot;,
+    &quot;D08:off&quot;,
+    &quot;P01:off&quot;,
+    &quot;P08:off&quot;,
+    &quot;R04:off&quot;,
+    &quot;S03:off&quot;,
+    &quot;X03:off&quot;,
+    &quot;X05:off&quot;
+  ]
+}</pre></html>

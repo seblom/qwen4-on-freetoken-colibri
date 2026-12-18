@@ -1,0 +1,175 @@
+{
+  "content": "```bash\n#!/bin/bash\n\nwhile IFS=$'\\t' read -r path target; do\n    # Skip malformed lines (missing tab or empty path)\n    if [[ -z \"$path\" ]]; then\n        continue\n    fi\n    \n    # Resolve target relative to the directory of path\n    if [[ -n \"$target\" ]]; then\n        # Handle relative paths\n        if [[ \"$target\" != /* ]]; then\n            # Get directory of path\n            dir=$(dirname \"$path\")\n            # Combine directory with target and normalize\n            target=\"$dir/$target\"\n        fi\n        # Normalize the target path\n        normalized=$(realpath -m \"$target\")\n    else\n        # If target is empty, use path itself\n        normalized=$(realpath -m \"$path\")\n    fi\n    \n    # Check if normalized path starts with /backup or /backup2\n    if [[ \"$normalized\" != /backup* ]] && [[ \"$normalized\" != /backup2* ]]; then\n        echo \"$path\"\n    fi\ndone\n```",
+  "reasoning_content": "",
+  "usage": {
+    "prompt_tokens": 172,
+    "completion_tokens": 218,
+    "total_tokens": 390,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 108,
+    "prompt_ms": 1637.5595329991484,
+    "prompt_per_token_ms": 15.162588268510634,
+    "prompt_per_second": 65.9518007276357,
+    "predicted_n": 218,
+    "predicted_ms": 4575.235674001306,
+    "predicted_per_token_ms": 21.084035364061315,
+    "predicted_per_second": 47.4292507450706,
+    "queue_ms": 0.576335998630384
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 9.29854775199783,
+  "ttft": 2.7279122979998647,
+  "prompt_tokens": 172,
+  "completion_tokens": 218,
+  "reasoning_tokens": null,
+  "prefill_tps": 65.9518007276357,
+  "generation_tps": 47.4292507450706,
+  "estimated_generation_tps": 47.69793153004152,
+  "hardware": [
+    {
+      "time": 1797615092.7557902,
+      "ram_available_mib": 3696,
+      "ram_used_mib": 27384,
+      "swap_used_mib": 1206,
+      "gpu_util": 0.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 56.75,
+      "gpu_watts": 22.5,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        3272659,
+        886,
+        393467,
+        45426909,
+        143273,
+        161677,
+        72397,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749621,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615095.845228,
+      "ram_available_mib": 3725,
+      "ram_used_mib": 27355,
+      "swap_used_mib": 1206,
+      "gpu_util": 84.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 60.41,
+      "gpu_watts": 49.85,
+      "gpu_sm_mhz": 2700.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3273204,
+        886,
+        393495,
+        45432441,
+        143273,
+        161687,
+        72401,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749621,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615098.955679,
+      "ram_available_mib": 3717,
+      "ram_used_mib": 27363,
+      "swap_used_mib": 1206,
+      "gpu_util": 84.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 61.44,
+      "gpu_watts": 58.69,
+      "gpu_sm_mhz": 2677.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3276067,
+        886,
+        393536,
+        45435617,
+        143277,
+        161706,
+        72416,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749621,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615100.0647125,
+      "ram_available_mib": 3745,
+      "ram_used_mib": 27335,
+      "swap_used_mib": 1206,
+      "gpu_util": 83.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 61.44,
+      "gpu_watts": 58.27,
+      "gpu_sm_mhz": 2677.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3277094,
+        886,
+        393548,
+        45436744,
+        143277,
+        161714,
+        72422,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749621,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 7185.0,
+  "peak_ram_mib": 27384,
+  "peak_gpu_temp": 61.44,
+  "peak_gpu_watts": 58.69,
+  "peak_gpu_util": 84.0
+}

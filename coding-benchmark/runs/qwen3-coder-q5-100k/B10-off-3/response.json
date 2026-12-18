@@ -1,0 +1,208 @@
+{
+  "content": "```bash\n#!/bin/bash\n\n# Array per memorizzare i timestamp SUCCESS per ogni host\ndeclare -A success_timestamps\n\n# Leggiamo l'input e processiamo gli eventi\nwhile IFS=$'\\t' read -r host timestamp status; do\n    # Verifica se la riga è ben formata\n    if [[ -z \"$host\" || -z \"$timestamp\" || -z \"$status\" ]]; then\n        continue\n    fi\n    \n    # Se è un FAILED, lo conserva sempre\n    if [[ \"$status\" == \"FAILED\" ]]; then\n        echo -e \"$host\\t$timestamp\\tFAILED\"\n        continue\n    fi\n    \n    # Se è un SUCCESS, lo memorizza per l'host corrente\n    if [[ \"$status\" == \"SUCCESS\" ]]; then\n        if [[ -z \"${success_timestamps[$host]}\" ]]; then\n            success_timestamps[$host]=\"$timestamp\"\n        else\n            success_timestamps[$host]=\"${success_timestamps[$host]} $timestamp\"\n        fi\n    fi\ndone\n\n# Processa i SUCCESS per ogni host\nfor host in \"${!success_timestamps[@]}\"; do\n    # Ordina i timestamp SUCCESS in ordine decrescente\n    sorted_timestamps=$(echo \"${success_timestamps[$host]}\" | tr ' ' '\\n' | sort -r)\n    \n    # Prendi i primi 2 (più recenti)\n    recent_2=$(echo \"$sorted_timestamps\" | head -2)\n    \n    # Prendi tutti tranne i 2 più recenti\n    old_timestamps=$(echo \"$sorted_timestamps\" | tail -n +3)\n    \n    # Stampa i SUCCESS più vecchi\n    while IFS= read -r timestamp; do\n        if [[ -n \"$timestamp\" ]]; then\n            echo -e \"$host\\t$timestamp\"\n        fi\n    done <<< \"$old_timestamps\"\ndone | sort -k1,1 -k2,2\n```",
+  "reasoning_content": "",
+  "usage": {
+    "prompt_tokens": 1940,
+    "completion_tokens": 423,
+    "total_tokens": 2363,
+    "prompt_tokens_details": {
+      "cached_tokens": 1856
+    }
+  },
+  "timings": {
+    "cache_n": 1856,
+    "prompt_n": 84,
+    "prompt_ms": 1642.371624999214,
+    "prompt_per_token_ms": 19.552043154752546,
+    "prompt_per_second": 51.14554996043614,
+    "predicted_n": 423,
+    "predicted_ms": 9033.970160002355,
+    "predicted_per_token_ms": 21.407512227493733,
+    "predicted_per_second": 46.71257404284918,
+    "queue_ms": 0.6278619985096157
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 12.847546522996709,
+  "ttft": 2.731666054998641,
+  "prompt_tokens": 1940,
+  "completion_tokens": 423,
+  "reasoning_tokens": null,
+  "prefill_tps": 51.14554996043614,
+  "generation_tps": 46.71257404284918,
+  "estimated_generation_tps": 46.8482952574789,
+  "hardware": [
+    {
+      "time": 1797615172.3702781,
+      "ram_available_mib": 3687,
+      "ram_used_mib": 27393,
+      "swap_used_mib": 1205,
+      "gpu_util": 0.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 59.22,
+      "gpu_watts": 22.8,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        3320854,
+        889,
+        395583,
+        45532166,
+        143485,
+        162695,
+        72671,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749833,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615175.457152,
+      "ram_available_mib": 3696,
+      "ram_used_mib": 27384,
+      "swap_used_mib": 1205,
+      "gpu_util": 86.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 63.0,
+      "gpu_watts": 52.25,
+      "gpu_sm_mhz": 2670.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3321399,
+        889,
+        395611,
+        45537687,
+        143485,
+        162708,
+        72675,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749835,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615178.5708513,
+      "ram_available_mib": 3714,
+      "ram_used_mib": 27366,
+      "swap_used_mib": 1205,
+      "gpu_util": 90.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 63.81,
+      "gpu_watts": 60.18,
+      "gpu_sm_mhz": 2670.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3324267,
+        889,
+        395651,
+        45540867,
+        143488,
+        162728,
+        72688,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749838,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615181.6872432,
+      "ram_available_mib": 3722,
+      "ram_used_mib": 27358,
+      "swap_used_mib": 1205,
+      "gpu_util": 90.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 64.03,
+      "gpu_watts": 59.83,
+      "gpu_sm_mhz": 2677.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3327142,
+        889,
+        395688,
+        45544066,
+        143488,
+        162746,
+        72707,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749838,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797615184.1409616,
+      "ram_available_mib": 3736,
+      "ram_used_mib": 27344,
+      "swap_used_mib": 1205,
+      "gpu_util": 86.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 64.09,
+      "gpu_watts": 58.74,
+      "gpu_sm_mhz": 2677.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3329400,
+        889,
+        395716,
+        45546585,
+        143491,
+        162761,
+        72720,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1749840,
+        "pswpout": 3041613,
+        "oom_kill": 3
+      },
+      "container_memory": "23.24GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 7185.0,
+  "peak_ram_mib": 27393,
+  "peak_gpu_temp": 64.09,
+  "peak_gpu_watts": 60.18,
+  "peak_gpu_util": 90.0
+}

@@ -1,0 +1,172 @@
+{
+  "content": "```python\ndef solve(data):\n    \"\"\"Return the intersection of two lists of strings, without duplicates,\n    preserving the order of the first list. O(len(a) + len(b)).\"\"\"\n    a, b = data\n    in_b = set(b)\n    out = []\n    added = set()\n    for x in a:\n        if x in in_b and x not in added:\n            added.add(x)\n            out.append(x)\n    return out\n```",
+  "reasoning_content": "We need to return intersection of two lists of strings, no duplicates, in order of first list. Use a set for b.\n\nHandle JSON-compatible input: data is a list of two lists.\n\nEdge cases: maybe data could be dict? Keep simple but robust.\n\nImplementation:\n\n```python\ndef solve(data):\n    a, b = data\n    seen = set(b)\n    out = []\n    added = set()\n    for x in a:\n        if x in seen and x not in added:\n            added.add(x)\n            out.append(x)\n    return out\n```\n\nThat's O(n+m). Return only code.",
+  "usage": {
+    "prompt_tokens": 185,
+    "completion_tokens": 246,
+    "total_tokens": 431
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 185,
+    "prompt_ms": 1360.6656859992654,
+    "prompt_per_token_ms": 7.354949654050083,
+    "prompt_per_second": 135.96286134322335,
+    "predicted_n": 246,
+    "predicted_ms": 4098.174132999702,
+    "predicted_per_token_ms": 16.727241359182457,
+    "predicted_per_second": 59.782720804171795,
+    "queue_ms": 0.4669130012189271
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 9.292271778000213,
+  "ttft": 2.445728976999817,
+  "prompt_tokens": 185,
+  "completion_tokens": 246,
+  "reasoning_tokens": null,
+  "prefill_tps": 135.96286134322335,
+  "generation_tps": 59.782720804171795,
+  "estimated_generation_tps": 60.086497426640335,
+  "hardware": [
+    {
+      "time": 1797603042.061892,
+      "ram_available_mib": 3008,
+      "ram_used_mib": 28072,
+      "swap_used_mib": 945,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 61.31,
+      "gpu_watts": 23.04,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2416115,
+        431,
+        215887,
+        22889139,
+        108145,
+        82586,
+        41453,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 209854,
+        "pswpout": 651726,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603045.1483672,
+      "ram_available_mib": 3051,
+      "ram_used_mib": 28029,
+      "swap_used_mib": 945,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 67.38,
+      "gpu_watts": 60.09,
+      "gpu_sm_mhz": 2542.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2417055,
+        433,
+        215952,
+        22893789,
+        108507,
+        82608,
+        41460,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 209855,
+        "pswpout": 651726,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603048.253824,
+      "ram_available_mib": 2950,
+      "ram_used_mib": 28130,
+      "swap_used_mib": 945,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 67.78,
+      "gpu_watts": 78.68,
+      "gpu_sm_mhz": 2400.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2420526,
+        433,
+        216030,
+        22896035,
+        108746,
+        82640,
+        41470,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 209855,
+        "pswpout": 651726,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603049.3480191,
+      "ram_available_mib": 2955,
+      "ram_used_mib": 28125,
+      "swap_used_mib": 945,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 61.56,
+      "gpu_watts": 44.13,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2421029,
+        433,
+        216046,
+        22897547,
+        108846,
+        82649,
+        41473,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 209855,
+        "pswpout": 651726,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6703.0,
+  "peak_ram_mib": 28130,
+  "peak_gpu_temp": 67.78,
+  "peak_gpu_watts": 78.68,
+  "peak_gpu_util": 96.0
+}

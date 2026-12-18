@@ -1,0 +1,64 @@
+def solve(data):
+    """
+    Incremental backup diff.
+
+    Input : {"previous": {path: {"sha": s, "size": n}},
+             "current":  {path: {"sha": s, "size": n}}}
+    Output: {"copy":   [paths of new or modified files],
+             "delete": [paths removed],
+             "rename": [[old, new], ...]}
+
+    Rules:
+      * copy  -> paths only in current + paths present in both whose sha/size differ
+      * delete-> paths only in previous
+      * rename-> one-to-one pairing of removed/added paths having equal sha and size,
+                 matched in lexicographic order (old first, then new)
+      * paths already present but modified never take part in a rename
+      * copy and delete are sorted, rename is a sorted list of [old, new] pairs
+    """
+    if not isinstance(data, dict):
+        data = {}
+
+    previous = data.get("previous")
+    current = data.get("current")
+    if not isinstance(previous, dict):
+        previous = {}
+    if not isinstance(current, dict):
+        current = {}
+
+    def info(table, path):
+        value = table.get(path)
+        if not isinstance(value, dict):
+            return (None, None)
+        return (value.get("sha"), value.get("size"))
+
+    prev_paths = set(previous)
+    cur_paths = set(current)
+
+    deleted = sorted(p for p in prev_paths if p not in cur_paths)
+    added = sorted(p for p in cur_paths if p not in prev_paths)
+    modified = sorted(
+        p for p in prev_paths
+        if p in cur_paths and info(previous, p) != info(current, p)
+    )
+
+    # one-to-one rename matching, lexicographic on old then new
+    used_old = set()
+    used_new = set()
+    renames = []
+    for old in deleted:
+        old_key = info(previous, old)
+        for new in added:
+            if new in used_new:
+                continue
+            if info(current, new) == old_key:
+                used_old.add(old)
+                used_new.add(new)
+                renames.append([old, new])
+                break
+
+    copy = sorted(set(modified) | (set(added) - used_new))
+    delete = sorted(set(deleted) - used_old)
+    renames.sort()
+
+    return {"copy": copy, "delete": delete, "rename": renames}

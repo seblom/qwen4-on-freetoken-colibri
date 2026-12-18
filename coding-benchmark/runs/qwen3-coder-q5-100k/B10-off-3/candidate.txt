@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# Array per memorizzare i timestamp SUCCESS per ogni host
+declare -A success_timestamps
+
+# Leggiamo l'input e processiamo gli eventi
+while IFS=$'\t' read -r host timestamp status; do
+    # Verifica se la riga è ben formata
+    if [[ -z "$host" || -z "$timestamp" || -z "$status" ]]; then
+        continue
+    fi
+    
+    # Se è un FAILED, lo conserva sempre
+    if [[ "$status" == "FAILED" ]]; then
+        echo -e "$host\t$timestamp\tFAILED"
+        continue
+    fi
+    
+    # Se è un SUCCESS, lo memorizza per l'host corrente
+    if [[ "$status" == "SUCCESS" ]]; then
+        if [[ -z "${success_timestamps[$host]}" ]]; then
+            success_timestamps[$host]="$timestamp"
+        else
+            success_timestamps[$host]="${success_timestamps[$host]} $timestamp"
+        fi
+    fi
+done
+
+# Processa i SUCCESS per ogni host
+for host in "${!success_timestamps[@]}"; do
+    # Ordina i timestamp SUCCESS in ordine decrescente
+    sorted_timestamps=$(echo "${success_timestamps[$host]}" | tr ' ' '\n' | sort -r)
+    
+    # Prendi i primi 2 (più recenti)
+    recent_2=$(echo "$sorted_timestamps" | head -2)
+    
+    # Prendi tutti tranne i 2 più recenti
+    old_timestamps=$(echo "$sorted_timestamps" | tail -n +3)
+    
+    # Stampa i SUCCESS più vecchi
+    while IFS= read -r timestamp; do
+        if [[ -n "$timestamp" ]]; then
+            echo -e "$host\t$timestamp"
+        fi
+    done <<< "$old_timestamps"
+done | sort -k1,1 -k2,2

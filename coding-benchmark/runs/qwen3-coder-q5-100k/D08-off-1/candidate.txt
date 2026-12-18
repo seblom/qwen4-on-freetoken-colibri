@@ -1,0 +1,17 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+def solve(data):
+    total = 0
+    lock = threading.Lock()
+    
+    def add(x):
+        nonlocal total
+        square = x * x
+        with lock:
+            total += square
+    
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(add, data))
+    
+    return total

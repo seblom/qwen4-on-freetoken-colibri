@@ -1,0 +1,1 @@
+/home/benchmark/colibri/c/coli serve --model /home/benchmark/qwen-local-coding-benchmark/colibri/models/qwen4-35b --ctx 132000 --gpu 0 --ram 25 --vram 6.2 --policy quality --auto-tier --no-tune-profile --host 127.0.0.1 --port 28082 --model-id Qwen4-35B-A3B-Colibri-UD-Q4_K_XL --effort high --think --temp 0 --topp 1 --ngen 8192 --kv-slots 1 --max-queue 1 

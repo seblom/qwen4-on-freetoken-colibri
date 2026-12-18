@@ -1,0 +1,19 @@
+def solve(data):
+    if not data:
+        return {}
+    
+    result = {}
+    for service, ms in data:
+        if service not in result:
+            result[service] = {"count": 0, "total": 0, "max": float('-inf')}
+        
+        result[service]["count"] += 1
+        result[service]["total"] += ms
+        result[service]["max"] = max(result[service]["max"], ms)
+    
+    # Handle case where service has no data (shouldn't happen with given input structure)
+    for service in result:
+        if result[service]["count"] == 0:
+            result[service]["max"] = 0
+    
+    return result

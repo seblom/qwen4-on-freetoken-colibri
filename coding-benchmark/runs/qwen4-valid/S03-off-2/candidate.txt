@@ -1,0 +1,13 @@
+SELECT host, ts, status, id
+FROM events
+WHERE (host, ts, id) IN (
+    SELECT host, ts, MAX(id)
+    FROM events
+    GROUP BY host, ts
+)
+AND ts = (
+    SELECT MAX(ts)
+    FROM events e2
+    WHERE e2.host = events.host
+)
+ORDER BY host;

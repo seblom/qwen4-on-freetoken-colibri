@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nCorreggi race condition e leak di task asincroni: solve riceve lista interi; crea coroutine che ritornano x*2 per x>=0 e sollevano ValueError per x<0; massimo 3 coroutine simultanee, raccogli risultati mantenendo ordine, sostituisci errori con null; nessun task lasciato pendente. solve deve essere funzione sincrona che usa asyncio.run.\n\nExisting implementation to fix/refactor:\n```python\nimport asyncio\ndef solve(data):\n    async def work(x):\n        await asyncio.sleep(0)\n        if x<0: raise ValueError(\"bad\")\n        return x*2\n    async def run():\n        tasks=[asyncio.create_task(work(x)) for x in data]\n        return [await t for t in asyncio.as_completed(tasks)]\n    return asyncio.run(run())\n```"
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

@@ -1,0 +1,10 @@
+def solve(data):
+    a, b = data
+    b_set = set(b)
+    seen = set()
+    out = []
+    for x in a:
+        if x in b_set and x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out

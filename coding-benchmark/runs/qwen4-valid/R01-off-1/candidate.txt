@@ -1,0 +1,2 @@
+def solve(data):
+    return ["NEG" if x < 0 else "ZERO" if x == 0 else "POS" for x in data]

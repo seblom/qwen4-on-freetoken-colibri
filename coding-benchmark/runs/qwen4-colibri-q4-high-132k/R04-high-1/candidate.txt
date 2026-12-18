@@ -1,0 +1,70 @@
+"""Find the first duplicated timestamp in a list.
+
+The duplicate is the one detected at the *second* occurrence while scanning
+the list from left to right, i.e. the value whose second appearance comes
+first.  Returns ``None`` (JSON ``null``) when every element is unique.
+
+Complexity: O(n) time, O(n) extra space (single pass, hash-set lookups).
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Iterable, Optional
+
+__all__ = ["solve"]
+
+
+def _key(value: Any) -> Any:
+    """Return a hashable key that preserves JSON equality semantics.
+
+    Scalars (int/float/str/bool/None) are already hashable and are returned
+    unchanged.  Containers (dict/list) are normalised through a canonical
+    JSON encoding so that equal values map to equal keys (dict key order is
+    irrelevant).
+    """
+    if isinstance(value, (dict, list)):
+        return (
+            "\x00json",
+            json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False),
+        )
+    return value
+
+
+def solve(data: Optional[Iterable[Any]]) -> Optional[Any]:
+    """Return the first timestamp that occurs more than once, else ``None``.
+
+    >>> solve([1700000001, 1700000002, 1700000001, 1700000003])
+    1700000001
+    >>> solve([5, 5, 5])
+    5
+    >>> solve([1, 2, 3]) is None
+    True
+    >>> solve([]) is None
+    True
+    >>> solve(None) is None
+    True
+    """
+    if data is None:
+        return None
+    if isinstance(data, (str, bytes, bytearray, dict)):
+        raise TypeError("solve() expects a JSON array of timestamps, got "
+                        f"{type(data).__name__}")
+
+    seen: set = set()
+    add = seen.add
+    for item in data:
+        k = _key(item)
+        if k in seen:
+            return item
+        add(k)
+    return None
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    assert solve([1700000001, 1700000002, 1700000001, 1700000003]) == 1700000001
+    assert solve([1, 2, 3, 4]) is None
+    assert solve([]) is None
+    assert solve(["a", "b", "a"]) == "a"
+    assert solve([{"t": 1}, {"t": 2}, {"t": 1}]) == {"t": 1}
+    assert solve([1, 1.0, 2]) == 1

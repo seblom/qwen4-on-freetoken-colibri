@@ -1,0 +1,7 @@
+def solve(data):
+    seen = set()
+    for x in data:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None

@@ -1,0 +1,88 @@
+import heapq
+
+
+def solve(data):
+    """
+    Topological sort of a list of jobs {id, deps}.
+
+    Deterministic: at every step the lexicographically smallest available
+    (all dependencies already emitted) id is chosen.
+
+    Returns None if a dependency is unknown or the graph contains a cycle.
+    """
+    if not isinstance(data, list):
+        return None
+
+    order = []      # insertion order of unique ids
+    deps_of = {}    # id -> list of dependencies (deduplicated)
+
+    for item in data:
+        if not isinstance(item, dict) or "id" not in item:
+            return None
+
+        jid = item["id"]
+        try:
+            hash(jid)
+        except TypeError:
+            return None
+
+        raw = item.get("deps", [])
+        if raw is None:
+            raw = []
+        if not isinstance(raw, (list, tuple)):
+            return None
+
+        deps = []
+        for d in raw:
+            try:
+                hash(d)
+            except TypeError:
+                return None
+            if d not in deps:
+                deps.append(d)
+
+        if jid in deps_of:
+            for d in deps:
+                if d not in deps_of[jid]:
+                    deps_of[jid].append(d)
+        else:
+            deps_of[jid] = deps
+            order.append(jid)
+
+    known = set(deps_of)
+    for jid, deps in deps_of.items():
+        for d in deps:
+            if d not in known:
+                return None
+
+    all_str = all(isinstance(k, str) for k in deps_of)
+    pos = {jid: i for i, jid in enumerate(order)}
+
+    def key(jid):
+        return (jid if all_str else str(jid), pos[jid])
+
+    indeg = {jid: 0 for jid in deps_of}
+    succ = {jid: [] for jid in deps_of}
+    for jid in order:
+        for d in deps_of[jid]:
+            succ[d].append(jid)
+            indeg[jid] += 1
+
+    heap = []
+    for jid in order:
+        if indeg[jid] == 0:
+            heapq.heappush(heap, (key(jid), jid))
+
+    result = []
+    while heap:
+        _, jid = heapq.heappop(heap)
+        result.append(jid)
+        for nxt in succ[jid]:
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                heapq.heappush(heap, (key(nxt), nxt))
+
+    if len(result) != len(deps_of):
+        return None
+
+    return result

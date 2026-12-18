@@ -1,0 +1,117 @@
+import json
+from collections import defaultdict
+
+def solve(data):
+    previous = data['previous']
+    current = data['current']
+    
+    # Find files that are in current but not in previous (new files)
+    new_files = set(current.keys()) - set(previous.keys())
+    
+    # Find files that are in previous but not in current (deleted files)
+    deleted_files = set(previous.keys()) - set(current.keys())
+    
+    # Find files that are in both (existing files)
+    existing_files = set(previous.keys()) & set(current.keys())
+    
+    # Group files by SHA and size for potential renames
+    previous_by_sha = defaultdict(list)
+    current_by_sha = defaultdict(list)
+    
+    for path, info in previous.items():
+        previous_by_sha[(info['sha'], info['size'])].append(path)
+    
+    for path, info in current.items():
+        current_by_sha[(info['sha'], info['size'])].append(path)
+    
+    # Sort all paths lexicographically
+    for sha_size in previous_by_sha:
+        previous_by_sha[sha_size].sort()
+    for sha_size in current_by_sha:
+        current_by_sha[sha_size].sort()
+    
+    # Prepare lists for copy, delete, and rename operations
+    copy_list = []
+    delete_list = []
+    rename_list = []
+    
+    # Process deleted files
+    delete_list = sorted(list(deleted_files))
+    
+    # Process new files
+    copy_list = sorted(list(new_files))
+    
+    # Process existing files
+    existing_copy = []
+    existing_rename = []
+    
+    # For each SHA and size combination, match files
+    all_sha_sizes = set(previous_by_sha.keys()) | set(current_by_sha.keys())
+    
+    for sha_size in sorted(all_sha_sizes):
+        prev_paths = previous_by_sha.get(sha_size, [])
+        curr_paths = current_by_sha.get(sha_size, [])
+        
+        # Match files in order
+        i, j = 0, 0
+        while i < len(prev_paths) and j < len(curr_paths):
+            old_path = prev_paths[i]
+            new_path = curr_paths[j]
+            
+            # Check if this is a rename (same SHA and size, different path)
+            if old_path in previous and new_path in current:
+                if (previous[old_path]['sha'] == current[new_path]['sha'] and 
+                    previous[old_path]['size'] == current[new_path]['size']):
+                    # Check if this file was modified (not just renamed)
+                    if old_path not in deleted_files and new_path not in new_files:
+                        # This is a rename operation
+                        rename_list.append([old_path, new_path])
+                        i += 1
+                        j += 1
+                    else:
+                        # This file was either deleted or created, so it's not a rename
+                        # Add to copy list if it's a new file or modified file
+                        if new_path in new_files:
+                            copy_list.append(new_path)
+                        i += 1
+                        j += 1
+                else:
+                    # Different content, so it's a copy
+                    if new_path in new_files:
+                        copy_list.append(new_path)
+                    i += 1
+                    j += 1
+            else:
+                i += 1
+                j += 1
+    
+    # Handle remaining new files that are not part of renames
+    for path in new_files:
+        if path not in [r[1] for r in rename_list]:
+            copy_list.append(path)
+    
+    # Handle remaining deleted files that are not part of renames
+    for path in deleted_files:
+        if path not in [r[0] for r in rename_list]:
+            delete_list.append(path)
+    
+    # Remove duplicates and sort
+    copy_list = sorted(list(set(copy_list)))
+    delete_list = sorted(list(set(delete_list)))
+    
+    # Remove duplicates from rename list
+    seen_pairs = set()
+    unique_rename = []
+    for old_path, new_path in rename_list:
+        if (old_path, new_path) not in seen_pairs:
+            seen_pairs.add((old_path, new_path))
+            unique_rename.append([old_path, new_path])
+    
+    # Sort rename list by old path
+    unique_rename.sort(key=lambda x: x[0])
+    
+    return {
+        "copy": copy_list,
+        "delete": delete_list,
+        "rename": unique_rename
+    }

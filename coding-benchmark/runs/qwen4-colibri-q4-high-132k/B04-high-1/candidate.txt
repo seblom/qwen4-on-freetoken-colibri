@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Read TSV: hostname<TAB>usage_percent (integer 0..100)
+# Emit "hostname<TAB>percent" for usage >= 85,
+# sorted by percent descending, then hostname lexicographically.
+# Invalid lines are ignored.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+TAB=$'\t'
+out=()
+
+while IFS= read -r line || [[ -n ${line-} ]]; do
+    line=${line%$'\r'}
+    [[ -z $line ]] && continue
+
+    # must contain exactly one TAB (two fields)
+    [[ $line == *"$TAB"* ]] || continue
+    host=${line%%"$TAB"*}
+    rest=${line#*"$TAB"}
+    [[ $rest != *"$TAB"* ]] && [[ -n $rest ]] || continue
+
+    pct=$rest
+
+    # hostname must be non-empty and free of whitespace/control chars
+    [[ -n $host ]] || continue
+    [[ $host =~ [[:space:]] ]] && continue
+    [[ $host =~ [[:cntrl:]] ]] && continue
+
+    # percent must be a plain integer 0..100
+    [[ $pct =~ ^[0-9]{1,3}$ ]] || continue
+    val=$((10#$pct))
+    (( val <= 100 )) || continue
+
+    (( val >= 85 )) || continue
+
+    out+=( "$host$TAB$val" )
+done
+
+if (( ${#out[@]} > 0 )); then
+    printf '%s\n' "${out[@]}" | sort -t"$TAB" -k2,2nr -k1,1
+fi

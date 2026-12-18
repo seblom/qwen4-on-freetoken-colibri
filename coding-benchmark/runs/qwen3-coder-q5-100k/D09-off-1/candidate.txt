@@ -1,0 +1,14 @@
+def solve(data):
+    cache = {}
+    result = []
+    
+    for ns, key, value in data:
+        if ns not in cache:
+            cache[ns] = {}
+        
+        if key not in cache[ns]:
+            cache[ns][key] = value
+        
+        result.append(cache[ns][key])
+    
+    return result

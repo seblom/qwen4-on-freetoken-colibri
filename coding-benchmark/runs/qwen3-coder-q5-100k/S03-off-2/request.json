@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return one read-only SQLite SELECT query (SQLite 3.34+). All tables already exist. Output columns in specified order.\n\nPer host restituisci host, timestamp, status dell’ultima riga, spareggio id maggiore; ordina host. Schema SQLite: CREATE TABLE events(id INTEGER,host TEXT,ts INTEGER,status TEXT);"
+    },
+    {
+      "role": "assistant",
+      "content": "```sql\nSELECT host, MAX(ts) as timestamp, status, MAX(id) as spareggio_id_maggiore\nFROM events\nGROUP BY host\nORDER BY host;\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

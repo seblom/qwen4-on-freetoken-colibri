@@ -1,0 +1,11 @@
+SELECT 
+    client,
+    ts,
+    id,
+    SUM(amount) OVER (
+        PARTITION BY client 
+        ORDER BY ts, id 
+        ROWS UNBOUNDED PRECEDING
+    ) AS running_total
+FROM entries
+ORDER BY client, ts, id;

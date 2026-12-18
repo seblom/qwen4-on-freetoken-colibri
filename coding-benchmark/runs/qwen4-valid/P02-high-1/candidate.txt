@@ -1,0 +1,100 @@
+"""solve(data): somma gli importi per nome da un CSV con intestazione name,amount.
+
+- Accetta in input una stringa CSV (o bytes, o una lista di righe, o un dict
+  che contiene il CSV sotto una chiave nota).
+- Restituisce un dizionario {nome: somma_intera}.
+- Vengono ignorate le righe con amount non intero e i nomi vuoti.
+- Gestisce campi tra virgolette, virgole/newline interni e Unicode.
+"""
+
+import csv
+import io
+import re
+
+_INT_RE = re.compile(r"[+-]?[0-9]+")
+_BOM = "\ufeff"
+
+
+def _to_text(data):
+    """Riduce l'input JSON-compatible a una stringa di testo CSV."""
+    if data is None:
+        return ""
+    if isinstance(data, str):
+        return data
+    if isinstance(data, (bytes, bytearray, memoryview)):
+        return bytes(data).decode("utf-8-sig", errors="replace")
+    if isinstance(data, dict):
+        for key in ("csv", "data", "text", "content", "input", "body", "source"):
+            if key in data:
+                return _to_text(data[key])
+        return ""
+    if isinstance(data, (list, tuple)):
+        parts = []
+        for item in data:
+            if isinstance(item, (bytes, bytearray, memoryview)):
+                item = bytes(item).decode("utf-8-sig", errors="replace")
+            elif isinstance(item, str):
+                pass
+            else:
+                item = str(item)
+            parts.append(item)
+        return "\n".join(parts)
+    return str(data)
+
+
+def _norm(cell):
+    return cell.replace(_BOM, "").strip().lower()
+
+
+def _parse_int(raw):
+    """Ritorna un int se il campo è un intero ASCII, altrimenti None."""
+    if raw is None:
+        return None
+    token = raw.replace(_BOM, "").strip()
+    if not token:
+        return None
+    if _INT_RE.fullmatch(token) is None:
+        return None
+    try:
+        return int(token)
+    except ValueError:  # pragma: no cover - difensivo
+        return None
+
+
+def solve(data):
+    text = _to_text(data)
+    if not text.strip():
+        return {}
+
+    reader = csv.reader(io.StringIO(text))
+    rows = [row for row in reader]
+    if not rows:
+        return {}
+
+    name_idx, amount_idx, start = 0, 1, 0
+
+    header = [_norm(c) for c in rows[0]]
+    if "name" in header and "amount" in header:
+        name_idx = header.index("name")
+        amount_idx = header.index("amount")
+        start = 1
+    elif "amount" in header:
+        amount_idx = header.index("amount")
+        name_idx = 0
+        start = 1
+
+    totals = {}
+    for row in rows[start:]:
+        if not row:
+            continue
+        if len(row) <= max(name_idx, amount_idx):
+            continue
+        name = row[name_idx].replace(_BOM, "").strip()
+        if not name:
+            continue
+        amount = _parse_int(row[amount_idx])
+        if amount is None:
+            continue
+        totals[name] = totals.get(name, 0) + amount
+
+    return totals

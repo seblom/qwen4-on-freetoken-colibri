@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula backup incrementali: input {previous,current}, ciascun valore dizionario path=>{sha,size}; output {copy,delete,rename} con copy nuovi/modificati, delete rimossi, rename abbinamenti rimossi/nuovi di uguale sha e size. Abbina in ordine lessicografico per vecchio e nuovo, uno a uno. rename lista [old,new] ordinata, copy/delete ordinate. Path già presenti modificati non partecipano a rename."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nfrom collections import defaultdict\n\n\ndef _meta_key(meta):\n    if not isinstance(meta, dict):\n        return (None, None)\n    return (meta.get(\"sha\"), meta.get(\"size\"))\n\n\ndef solve(data):\n    if not isinstance(data, dict):\n        data = {}\n\n    previous = data.get(\"previous\")\n    current = data.get(\"current\")\n    if not isinstance(previous, dict):\n        previous = {}\n    if not isinstance(current, dict):\n        current = {}\n\n    copy_list = []\n    delete_list = []\n    added = []\n    removed = []\n\n    for path, meta in previous.items():\n        if path in current:\n            if _meta_key(meta) != _meta_key(current[path]):\n                copy_list.append(path)\n        else:\n            removed.append(path)\n\n    for path in current:\n        if path not in previous:\n            added.append(path)\n\n    copy_list.sort()\n    delete_list = sorted(removed)\n    added.sort()\n    removed.sort()\n\n    buckets = defaultdict(list)\n    for path in added:\n        buckets[_meta_key(current[path])].append(path)\n\n    rename = []\n    for old in removed:\n        key = _meta_key(previous[old])\n        bucket = buckets.get(key)\n        if bucket:\n            new = bucket.pop(0)\n            rename.append([old, new])\n\n    rename.sort()\n\n    return {\"copy\": copy_list, \"delete\": delete_list, \"rename\": rename}\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

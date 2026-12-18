@@ -1,0 +1,30 @@
+import json
+
+def solve(data):
+    # Check if the input is a string
+    if not isinstance(data, str):
+        return False
+    
+    # Check if string starts with exactly one forward slash
+    if not data.startswith('/'):
+        return False
+    
+    # Check for backslashes
+    if '\\' in data:
+        return False
+    
+    # Check for control characters (ASCII 0-31 and 127)
+    for char in data:
+        if ord(char) < 32 or ord(char) == 127:
+            return False
+    
+    # Check for percent encoding
+    if '%' in data:
+        return False
+    
+    # Check if there's more than one forward slash at the beginning
+    if data.startswith('//'):
+        return False
+    
+    # If all checks pass, return True
+    return True

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Stampa (in ordine) gli utenti con shell esattamente /bin/bash
+# da input TSV: user<TAB>shell ; le righe malformate vengono ignorate.
+
+set -u
+IFS=$'\t'
+
+TAB=$'\t'
+TARGET='/bin/bash'
+
+while IFS= read -r line || [[ -n $line ]]; do
+    # deve contenere esattamente un campo tab
+    [[ $line == *"$TAB"* ]] || continue
+    user=${line%%"$TAB"*}
+    shell=${line#*"$TAB"}
+    # nessun secondo tab (troppi campi)
+    [[ $shell == *"$TAB"* ]] && continue
+    # campi non vuoti
+    [[ -n $user ]] || continue
+    [[ -n $shell ]] || continue
+    # shell esattamente /bin/bash
+    [[ $shell == "$TARGET" ]] || continue
+    printf '%s\n' "$user"
+done
+
+exit 0

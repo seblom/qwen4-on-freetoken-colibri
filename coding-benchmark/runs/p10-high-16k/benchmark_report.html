@@ -1,0 +1,918 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Coding benchmark</title><style>body{font-family:system-ui;margin:2rem auto;max-width:1250px;padding:0 1rem;background:#101820;color:#e3eaf0}h1,h2{color:#fff}a{color:#8fdef0}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid #35454f;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182630;padding:1rem}details{border-bottom:1px solid #35454f;padding:.5rem}meter{width:10rem}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{background:#20323f;padding:1rem;border-radius:.5rem;min-width:10rem}.pass{color:#76dc9a}.fail{color:#ff9797}</style><h1>Coding benchmark · Qwen4-35B-A3B</h1><p>p10-high-16k · completed</p><div class="cards"><div class="card">Progress<h2>1/1</h2></div><div class="card">Pass@1<h2>100.0%</h2></div><div class="card">Score<h2>100.0</h2></div><div class="card">After self-correction<h2>100.0%</h2></div></div><h2>Skills</h2><svg viewBox="0 0 320 320" width="360" role="img" aria-label="Category score radar"><circle cx="160" cy="160" r="28" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="56" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="84" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="112" fill="none" stroke="#435563"/><polygon points="160.0,48.0" fill="#367c9f88" stroke="#8fdef0"/><text x="160.0" y="25.0" text-anchor="middle" fill="#d5e0e5" font-size="9">Python</text></svg><h2>mode</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>high</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>1.56</td><td>57.41</td></tr></table><h2>category</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>Python</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>1.56</td><td>57.41</td></tr></table><h2>difficulty</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>very complex</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>1.56</td><td>57.41</td></tr></table><h2>Exercise details and telemetry</h2><details><summary class="pass">P10 high #1 · 3/3 · 100.0/100 · prefill 1.5595548452497912 · generation 57.40742755437675</summary><h3>Exercise description (English)</h3><pre>Plan incremental backup copies, deletions and renames</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Simula backup incrementali: input {previous,current}, ciascun valore dizionario path=&gt;{sha,size}; output {copy,delete,rename} con copy nuovi/modificati, delete rimossi, rename abbinamenti rimossi/nuovi di uguale sha e size. Abbina in ordine lessicografico per vecchio e nuovo, uno a uno. rename lista [old,new] ordinata, copy/delete ordinate. Path già presenti modificati non partecipano a rename.</pre><h3>Original response</h3><pre>```python
+def solve(data):
+    &quot;&quot;&quot;
+    Incremental backup diff.
+
+    Input : {&quot;previous&quot;: {path: {&quot;sha&quot;: s, &quot;size&quot;: n}},
+             &quot;current&quot;:  {path: {&quot;sha&quot;: s, &quot;size&quot;: n}}}
+    Output: {&quot;copy&quot;:   [paths of new or modified files],
+             &quot;delete&quot;: [paths removed],
+             &quot;rename&quot;: [[old, new], ...]}
+
+    Rules:
+      * copy  -&gt; paths only in current + paths present in both whose sha/size differ
+      * delete-&gt; paths only in previous
+      * rename-&gt; one-to-one pairing of removed/added paths having equal sha and size,
+                 matched in lexicographic order (old first, then new)
+      * paths already present but modified never take part in a rename
+      * copy and delete are sorted, rename is a sorted list of [old, new] pairs
+    &quot;&quot;&quot;
+    if not isinstance(data, dict):
+        data = {}
+
+    previous = data.get(&quot;previous&quot;)
+    current = data.get(&quot;current&quot;)
+    if not isinstance(previous, dict):
+        previous = {}
+    if not isinstance(current, dict):
+        current = {}
+
+    def info(table, path):
+        value = table.get(path)
+        if not isinstance(value, dict):
+            return (None, None)
+        return (value.get(&quot;sha&quot;), value.get(&quot;size&quot;))
+
+    prev_paths = set(previous)
+    cur_paths = set(current)
+
+    deleted = sorted(p for p in prev_paths if p not in cur_paths)
+    added = sorted(p for p in cur_paths if p not in prev_paths)
+    modified = sorted(
+        p for p in prev_paths
+        if p in cur_paths and info(previous, p) != info(current, p)
+    )
+
+    # one-to-one rename matching, lexicographic on old then new
+    used_old = set()
+    used_new = set()
+    renames = []
+    for old in deleted:
+        old_key = info(previous, old)
+        for new in added:
+            if new in used_new:
+                continue
+            if info(current, new) == old_key:
+                used_old.add(old)
+                used_new.add(new)
+                renames.append([old, new])
+                break
+
+    copy = sorted(set(modified) | (set(added) - used_new))
+    delete = sorted(set(deleted) - used_old)
+    renames.sort()
+
+    return {&quot;copy&quot;: copy, &quot;delete&quot;: delete, &quot;rename&quot;: renames}
+```</pre><h3>Reasoning</h3><pre>We need to implement a backup incremental diff.
+
+Input: {&quot;previous&quot;: {path: {&quot;sha&quot;: ..., &quot;size&quot;: ...}}, &quot;current&quot;: {...}}
+Output: {&quot;copy&quot;: [...], &quot;delete&quot;: [...], &quot;rename&quot;: [[old, new], ...]}
+
+Rules:
+- copy: new files (paths in current not in previous) and modified files (same path in both but different sha or size).
+- delete: paths in previous not in current.
+- rename: pairings of removed/added entries with equal sha and size. Rename list [old, new] sorted (lexicographically? &quot;rename lista [old,new] ordinata&quot; — the list [old, new] ordered, presumably sorted lexicographically so that old &lt; new? Hmm. &quot;rename lista [old,new] ordinata&quot; — the pair [old,new] ordered. Probably sorted so that the pair is ordered lexicographically? Let&#x27;s think: &quot;Abbina in ordine lessicografico per vecchio e nuovo, uno a uno&quot; — pair in lexicographic order by old and new, one to one. So we sort deleted paths lexicographically and added paths lexicographically, then pair them up in order while sha and size match.
+
+&quot;rename lista [old,new] ordinata&quot; — the rename list is ordered, i.e., sorted. Probably sorted by old then new. And each entry is [old, new].
+
+&quot;Path già presenti modificati non partecipano a rename.&quot; — Paths already present but modified do not participate in rename. So modified files (present in both, different content) are excluded from the rename candidate pool — they go to copy.
+
+So algorithm:
+1. prev = data[&quot;previous&quot;], cur = data[&quot;current&quot;].
+2. common paths: for each path in both: if sha or size differ → modified → copy list. Else unchanged → nothing.
+3. deleted = paths in prev not in cur.
+4. added = paths in cur not in prev.
+5. copy = added + modified, sorted.
+6. delete = deleted sorted.
+7. rename: sort deleted lexicographically, sort added lexicographically; iterate: for each old in sorted deleted, find first new in sorted added (not yet used) with same sha and size → pair. One-to-one.
+
+Then rename list sorted (by old, then new presumably).
+
+Let me write:
+
+```python
+def solve(data):
+    prev = data.get(&quot;previous&quot;) or {}
+    cur = data.get(&quot;current&quot;) or {}
+    copy_list = []
+    delete_list = []
+    deleted = []
+    added = []
+    for path in sorted(prev):
+        if path not in cur:
+            delete_list.append(path)
+            deleted.append(path)
+    for path in sorted(cur):
+        if path not in prev:
+            added.append(path)
+        else:
+            p, c = prev[path], cur[path]
+            if p.get(&quot;sha&quot;) != c.get(&quot;sha&quot;) or p.get(&quot;size&quot;) != c.get(&quot;size&quot;):
+                copy_list.append(path)
+    copy_list.extend(added)
+    copy_list.sort()
+    delete_list.sort()
+    # rename pairing
+    used = set()
+    renames = []
+    for old in sorted(deleted):
+        info = prev[old]
+        key = (info.get(&quot;sha&quot;), info.get(&quot;size&quot;))
+        for new in sorted(added):
+            if new in used:
+                continue
+            ninfo = cur[new]
+            if (ninfo.get(&quot;sha&quot;), ninfo.get(&quot;size&quot;)) == key:
+                used.add(new)
+                renames.append([old, new])
+                break
+    renames.sort()
+    return {&quot;copy&quot;: copy_list, &quot;delete&quot;: delete_list, &quot;rename&quot;: renames}
+```
+
+Wait — should renamed files be excluded from copy? Yes: if a file is renamed, it&#x27;s not &quot;new&quot; — it&#x27;s a rename. So added paths that participate in a rename should not be in copy. Similarly deleted paths that participate in rename should not be in delete.
+
+Hmm, the spec: &quot;output {copy,delete,rename} con copy nuovi/modificati, delete rimossi, rename abbinamenti rimossi/nuovi di uguale sha e size&quot;. So copy = new/modified, delete = removed, rename = pairings of removed/new with equal sha and size. So the removed/new that are paired go to rename, not to copy/delete. That&#x27;s the natural interpretation.
+
+So: after pairing, remove paired olds from delete and paired news from copy.
+
+Let me restructure:
+
+```python
+def solve(data):
+    prev = data.get(&quot;previous&quot;) or {}
+    cur = data.get(&quot;current&quot;) or {}
+    deleted = sorted(p for p in prev if p not in cur)
+    added = sorted(p for p in cur if p not in prev)
+    modified = sorted(p for p in prev if p in cur and (prev[p].get(&quot;sha&quot;) != cur[p].get(&quot;sha&quot;) or prev[p].get(&quot;size&quot;) != cur[p].get(&quot;size&quot;)))
+    used_new = set()
+    used_old = set()
+    renames = []
+    for old in deleted:
+        o = prev[old]
+        key = (o.get(&quot;sha&quot;), o.get(&quot;size&quot;))
+        for new in added:
+            if new in used_new:
+                continue
+            n = cur[new]
+            if (n.get(&quot;sha&quot;), n.get(&quot;size&quot;)) == key:
+                used_new.add(new)
+                used_old.add(old)
+                renames.append([old, new])
+                break
+    copy = sorted(set(modified) | (set(added) - used_new))
+    delete = sorted(set(deleted) - used_old)
+    renames.sort()
+    return {&quot;copy&quot;: copy, &quot;delete&quot;: delete, &quot;rename&quot;: renames}
+```
+
+Hmm, but should the pairing be greedy in order? &quot;Abbina in ordine lessicografico per vecchio e nuovo, uno a uno.&quot; — pair in lexicographic order by old and new, one-to-one. Greedy: iterate over sorted old, and for each, take the first available sorted new with matching sha/size. That&#x27;s what I did.
+
+Edge: sha/size might be missing? Use .get. Also entries might not be dicts — assume dicts.
+
+Also handle data possibly being the dict directly with keys &quot;previous&quot;/&quot;current&quot;. Maybe also accept missing keys.
+
+Also should the output be sorted lists — yes &quot;copy/delete ordinate&quot;.
+
+&quot;rename lista [old,new] ordinata&quot; — each pair [old, new] ordered... maybe means the pair is sorted lexicographically? Hmm, ambiguous. &quot;rename lista [old,new] ordinata&quot; could mean &quot;rename: list of [old,new], ordered&quot;. I think it means the rename list is ordered (sorted). I&#x27;ll sort the list of pairs. Each pair keeps [old, new] order as old is the previous path and new is the current path. That seems most sensible.
+
+Hmm, but &quot;ordinata&quot; applied to &quot;[old,new]&quot; might mean the pair itself is sorted. But then old/new distinction would be lost... Actually no, you&#x27;d still know which is old and which is new by position after sorting? No, you&#x27;d lose it. Actually if you sort the pair, you can&#x27;t tell which is old. So it must mean the list is sorted. I&#x27;ll sort the list of pairs by (old, new).
+
+Let me also consider: maybe the pairing should be done such that we match by key groups. Greedy in lexicographic order is fine.
+
+Let me write final code with a helper. Also handle non-dict values gracefully.
+
+I&#x27;ll produce the final answer.</pre><h3>Code</h3><pre>def solve(data):
+    &quot;&quot;&quot;
+    Incremental backup diff.
+
+    Input : {&quot;previous&quot;: {path: {&quot;sha&quot;: s, &quot;size&quot;: n}},
+             &quot;current&quot;:  {path: {&quot;sha&quot;: s, &quot;size&quot;: n}}}
+    Output: {&quot;copy&quot;:   [paths of new or modified files],
+             &quot;delete&quot;: [paths removed],
+             &quot;rename&quot;: [[old, new], ...]}
+
+    Rules:
+      * copy  -&gt; paths only in current + paths present in both whose sha/size differ
+      * delete-&gt; paths only in previous
+      * rename-&gt; one-to-one pairing of removed/added paths having equal sha and size,
+                 matched in lexicographic order (old first, then new)
+      * paths already present but modified never take part in a rename
+      * copy and delete are sorted, rename is a sorted list of [old, new] pairs
+    &quot;&quot;&quot;
+    if not isinstance(data, dict):
+        data = {}
+
+    previous = data.get(&quot;previous&quot;)
+    current = data.get(&quot;current&quot;)
+    if not isinstance(previous, dict):
+        previous = {}
+    if not isinstance(current, dict):
+        current = {}
+
+    def info(table, path):
+        value = table.get(path)
+        if not isinstance(value, dict):
+            return (None, None)
+        return (value.get(&quot;sha&quot;), value.get(&quot;size&quot;))
+
+    prev_paths = set(previous)
+    cur_paths = set(current)
+
+    deleted = sorted(p for p in prev_paths if p not in cur_paths)
+    added = sorted(p for p in cur_paths if p not in prev_paths)
+    modified = sorted(
+        p for p in prev_paths
+        if p in cur_paths and info(previous, p) != info(current, p)
+    )
+
+    # one-to-one rename matching, lexicographic on old then new
+    used_old = set()
+    used_new = set()
+    renames = []
+    for old in deleted:
+        old_key = info(previous, old)
+        for new in added:
+            if new in used_new:
+                continue
+            if info(current, new) == old_key:
+                used_old.add(old)
+                used_new.add(new)
+                renames.append([old, new])
+                break
+
+    copy = sorted(set(modified) | (set(added) - used_new))
+    delete = sorted(set(deleted) - used_old)
+    renames.sort()
+
+    return {&quot;copy&quot;: copy, &quot;delete&quot;: delete, &quot;rename&quot;: renames}
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: true,
+    &quot;passed_tests&quot;: 3,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.33920703799958574,
+        &quot;actual&quot;: &quot;{\&quot;copy\&quot;: [\&quot;b\&quot;], \&quot;delete\&quot;: [], \&quot;rename\&quot;: [[\&quot;a\&quot;, \&quot;c\&quot;]]}\n&quot;
+      },
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.3205201960008708,
+        &quot;actual&quot;: &quot;{\&quot;copy\&quot;: [\&quot;n\&quot;], \&quot;delete\&quot;: [], \&quot;rename\&quot;: [[\&quot;a\&quot;, \&quot;y\&quot;], [\&quot;b\&quot;, \&quot;z\&quot;]]}\n&quot;
+      },
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.32374089100085257,
+        &quot;actual&quot;: &quot;{\&quot;copy\&quot;: [], \&quot;delete\&quot;: [\&quot;a\&quot;], \&quot;rename\&quot;: []}\n&quot;
+      }
+    ],
+    &quot;score&quot;: 100.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 60.0,
+      &quot;edge&quot;: 15.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 5
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 196,
+      &quot;completion_tokens&quot;: 2230,
+      &quot;total_tokens&quot;: 2426,
+      &quot;prompt_tokens_details&quot;: {
+        &quot;cached_tokens&quot;: 192
+      }
+    },
+    &quot;timings&quot;: {
+      &quot;cache_n&quot;: 192,
+      &quot;prompt_n&quot;: 4,
+      &quot;prompt_ms&quot;: 2564.8344540004473,
+      &quot;prompt_per_token_ms&quot;: 641.2086135001118,
+      &quot;prompt_per_second&quot;: 1.5595548452497912,
+      &quot;predicted_n&quot;: 2230,
+      &quot;predicted_ms&quot;: 38827.72830900103,
+      &quot;predicted_per_token_ms&quot;: 17.419348725437878,
+      &quot;predicted_per_second&quot;: 57.40742755437675,
+      &quot;queue_ms&quot;: 8.369210998353083
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 43.577394212999934,
+    &quot;ttft&quot;: 3.6642810159992223,
+    &quot;prompt_tokens&quot;: 196,
+    &quot;completion_tokens&quot;: 2230,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 1.5595548452497912,
+    &quot;generation_tps&quot;: 57.40742755437675,
+    &quot;estimated_generation_tps&quot;: 57.43637681508867,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 6889.0,
+    &quot;peak_ram_mib&quot;: 27512,
+    &quot;peak_gpu_temp&quot;: 60.72,
+    &quot;peak_gpu_watts&quot;: 78.91,
+    &quot;peak_gpu_util&quot;: 99.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797602287.2023427,
+    &quot;ram_available_mib&quot;: 3661,
+    &quot;ram_used_mib&quot;: 27419,
+    &quot;swap_used_mib&quot;: 1129,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 48.09,
+    &quot;gpu_watts&quot;: 10.98,
+    &quot;gpu_sm_mhz&quot;: 180.0,
+    &quot;gpu_mem_mhz&quot;: 405.0,
+    &quot;cpu_ticks&quot;: [
+      1787497,
+      386,
+      200720,
+      22078561,
+      93508,
+      73955,
+      39254,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 177685,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602290.2839637,
+    &quot;ram_available_mib&quot;: 3615,
+    &quot;ram_used_mib&quot;: 27465,
+    &quot;swap_used_mib&quot;: 1129,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 48.53,
+    &quot;gpu_watts&quot;: 23.75,
+    &quot;gpu_sm_mhz&quot;: 2010.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      1787762,
+      386,
+      200747,
+      22084275,
+      93516,
+      73969,
+      39258,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 177714,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602293.37715,
+    &quot;ram_available_mib&quot;: 3568,
+    &quot;ram_used_mib&quot;: 27512,
+    &quot;swap_used_mib&quot;: 1129,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 54.94,
+    &quot;gpu_watts&quot;: 78.17,
+    &quot;gpu_sm_mhz&quot;: 2407.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1790450,
+      386,
+      200799,
+      22087508,
+      93562,
+      73995,
+      39267,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 177744,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602296.489367,
+    &quot;ram_available_mib&quot;: 3626,
+    &quot;ram_used_mib&quot;: 27454,
+    &quot;swap_used_mib&quot;: 1127,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 56.09,
+    &quot;gpu_watts&quot;: 78.2,
+    &quot;gpu_sm_mhz&quot;: 2535.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1793600,
+      386,
+      200853,
+      22090282,
+      93618,
+      74025,
+      39277,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178276,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602299.595658,
+    &quot;ram_available_mib&quot;: 3660,
+    &quot;ram_used_mib&quot;: 27420,
+    &quot;swap_used_mib&quot;: 1127,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 56.47,
+    &quot;gpu_watts&quot;: 78.77,
+    &quot;gpu_sm_mhz&quot;: 2445.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1796627,
+      386,
+      200899,
+      22093227,
+      93633,
+      74051,
+      39286,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178308,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602302.7009296,
+    &quot;ram_available_mib&quot;: 3659,
+    &quot;ram_used_mib&quot;: 27421,
+    &quot;swap_used_mib&quot;: 1126,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 57.19,
+    &quot;gpu_watts&quot;: 78.91,
+    &quot;gpu_sm_mhz&quot;: 2452.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1799787,
+      386,
+      200952,
+      22096025,
+      93649,
+      74080,
+      39296,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178374,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602305.8050077,
+    &quot;ram_available_mib&quot;: 3654,
+    &quot;ram_used_mib&quot;: 27426,
+    &quot;swap_used_mib&quot;: 1126,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 57.78,
+    &quot;gpu_watts&quot;: 78.57,
+    &quot;gpu_sm_mhz&quot;: 2437.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1802806,
+      386,
+      201000,
+      22098978,
+      93659,
+      74106,
+      39305,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178403,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602308.91317,
+    &quot;ram_available_mib&quot;: 3658,
+    &quot;ram_used_mib&quot;: 27422,
+    &quot;swap_used_mib&quot;: 1126,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 58.44,
+    &quot;gpu_watts&quot;: 78.86,
+    &quot;gpu_sm_mhz&quot;: 2452.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1805830,
+      386,
+      201044,
+      22101940,
+      93667,
+      74133,
+      39314,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178433,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602312.0200346,
+    &quot;ram_available_mib&quot;: 3649,
+    &quot;ram_used_mib&quot;: 27431,
+    &quot;swap_used_mib&quot;: 1126,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 58.75,
+    &quot;gpu_watts&quot;: 78.68,
+    &quot;gpu_sm_mhz&quot;: 2460.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1808878,
+      386,
+      201094,
+      22104854,
+      93693,
+      74159,
+      39323,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178462,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602315.129152,
+    &quot;ram_available_mib&quot;: 3640,
+    &quot;ram_used_mib&quot;: 27440,
+    &quot;swap_used_mib&quot;: 1126,
+    &quot;gpu_util&quot;: 88.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 59.28,
+    &quot;gpu_watts&quot;: 78.36,
+    &quot;gpu_sm_mhz&quot;: 2482.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1812130,
+      386,
+      201177,
+      22107476,
+      93734,
+      74202,
+      39334,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178502,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602318.2419276,
+    &quot;ram_available_mib&quot;: 3653,
+    &quot;ram_used_mib&quot;: 27427,
+    &quot;swap_used_mib&quot;: 1126,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 59.66,
+    &quot;gpu_watts&quot;: 78.42,
+    &quot;gpu_sm_mhz&quot;: 2520.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1815296,
+      386,
+      201275,
+      22110176,
+      93765,
+      74260,
+      39345,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178574,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602321.3492155,
+    &quot;ram_available_mib&quot;: 3655,
+    &quot;ram_used_mib&quot;: 27425,
+    &quot;swap_used_mib&quot;: 1125,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 59.97,
+    &quot;gpu_watts&quot;: 78.55,
+    &quot;gpu_sm_mhz&quot;: 2557.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1818308,
+      386,
+      201323,
+      22113131,
+      93775,
+      74289,
+      39355,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178621,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602324.4541442,
+    &quot;ram_available_mib&quot;: 3695,
+    &quot;ram_used_mib&quot;: 27385,
+    &quot;swap_used_mib&quot;: 1125,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 59.97,
+    &quot;gpu_watts&quot;: 78.63,
+    &quot;gpu_sm_mhz&quot;: 2430.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1821307,
+      386,
+      201364,
+      22116114,
+      93794,
+      74314,
+      39363,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178623,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602327.5564861,
+    &quot;ram_available_mib&quot;: 3809,
+    &quot;ram_used_mib&quot;: 27271,
+    &quot;swap_used_mib&quot;: 1125,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 60.69,
+    &quot;gpu_watts&quot;: 78.77,
+    &quot;gpu_sm_mhz&quot;: 2580.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1824312,
+      386,
+      201406,
+      22119087,
+      93816,
+      74341,
+      39372,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178639,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797602329.6926782,
+    &quot;ram_available_mib&quot;: 3726,
+    &quot;ram_used_mib&quot;: 27354,
+    &quot;swap_used_mib&quot;: 1125,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 6889.0,
+    &quot;vram_free_mib&quot;: 880.0,
+    &quot;gpu_temp&quot;: 60.72,
+    &quot;gpu_watts&quot;: 78.6,
+    &quot;gpu_sm_mhz&quot;: 2452.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      1826378,
+      386,
+      201441,
+      22121129,
+      93832,
+      74359,
+      39378,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 178639,
+      &quot;pswpout&quot;: 649733,
+      &quot;oom_kill&quot;: 0
+    },
+    &quot;container_memory&quot;: &quot;21.55GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><h2>Configuration, methodology and summary</h2><pre># Coding benchmark
+
+Run p10-high-16k · completed · model Qwen4-35B-A3B
+
+Progress: 1/1 exercise/mode combinations; 1 requests.
+Pass@1: 100.0% (1/1); initial score 100.0/100.
+Best pass rate: 100.0%; recovered 0/0 initial failures.
+
+## Methodology
+
+Exercises and reference oracles were prepared before inference. Python, Bash and SQL run in network-isolated containers with a non-root user, read-only filesystem, cap-drop ALL, no-new-privileges and CPU/RAM/process limits. Compose is checked as declarative configuration without deploying services. Correctness and edge cases are tested directly; readability, security and efficiency use explicit automated proxies. Backend errors and truncated responses are recorded separately from functional failures.
+
+## Results by mode, category and difficulty
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|high|1|100.0|100.0|100.0|1.56|57.41|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|Python|1|100.0|100.0|100.0|1.56|57.41|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|very complex|1|100.0|100.0|100.0|1.56|57.41|
+
+## Results per attempt
+
+| ID | Mode | Attempt | Status | Test | Score | Prefill t/s | Generation t/s |
+|---|---|---:|---|---:|---:|---:|---:|
+|P10|high|1|evaluated|3/3|100.0|1.5595548452497912|57.40742755437675|
+
+## Limitations
+
+Synthetic independent tests in a restricted environment. Scores do not certify professional suitability. Windows and PowerShell are outside scope. Compose exercises do not deploy real Docker stacks. Automated proxies cannot establish the absence of vulnerabilities.
+
+{
+  &quot;run_id&quot;: &quot;p10-high-16k&quot;,
+  &quot;model&quot;: {
+    &quot;id&quot;: &quot;Qwen4-35B-A3B&quot;,
+    &quot;object&quot;: &quot;model&quot;,
+    &quot;created&quot;: 1797602286,
+    &quot;owned_by&quot;: &quot;FreeToken&quot;,
+    &quot;root&quot;: &quot;/model&quot;,
+    &quot;max_model_len&quot;: 135168,
+    &quot;context_length&quot;: 135168,
+    &quot;supported_reasoning_efforts&quot;: [
+      &quot;xhigh&quot;,
+      &quot;high&quot;,
+      &quot;low&quot;
+    ],
+    &quot;default_reasoning_effort&quot;: &quot;high&quot;
+  },
+  &quot;health&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;model&quot;: &quot;Qwen4-35B-A3B&quot;,
+    &quot;instance_id&quot;: &quot;redacted&quot;,
+    &quot;uptime_s&quot;: 5353,
+    &quot;maintenance&quot;: &quot;serving&quot;,
+    &quot;version&quot;: &quot;0.2.5&quot;
+  },
+  &quot;base&quot;: &quot;http://127.0.0.1:28080&quot;,
+  &quot;configuration&quot;: &quot;CONTAINER_NAME=qwen4-freetoken\nIMAGE=freetoken:qwen4-cuda13\nHOST_BIND=127.0.0.1\nPORT=28080\nMODEL_DIR=$HOME/AI/freetoken/qwen4/FlashML-Qwen4-35B-A3B-NVFP4\nCONTEXT_SIZE=135168\nMAX_RUNNING_REQUESTS=1\nMOE_STRATEGY=hybrid\nMOE_HYBRID_MAX_FETCH=-1\nMOE_CPU_THREADS=8\nMOE_CACHE_SIZE=512\nMEMORY_RATIO=0.85\nMAX_PREFILL_LENGTH=512\nMAX_OUTPUT_TOKENS=2048\nNUM_TOKENS=\nNUM_PAGES=\nPAGE_SIZE=64\nKV_CACHE_DTYPE=nvfp4\nINDEXER_KV_DTYPE=fp8\nNVFP4_BACKEND=auto\nQUANT_BACKEND=auto\nCUDA_GRAPH_MAX_BS=1\nMM_ENCODER_WEIGHTS=host\nMM_EMBED_CACHE_DEVICE=cpu\nIMAGE_MIN_TOKENS=64\nIMAGE_MAX_TOKENS=512\nPLE_BACKEND=disk\nCACHE_TYPE=radix\nEXPERT_LOAD=serial\nKV_RESERVE_TOKENS=\nMOE_CACHE_AUTO=0\nMOE_CACHE_RATE=\nMOE_PREFILL_HIT_D2D=0\nDISABLE_MOE_PREFILL_OVERLAP=0\nMIN_RAM_MIB=2048\nMAX_SWAP_GROWTH_MIB=512\nMAX_GPU_TEMP=85\nCONTAINER_MEMORY=24g\nSTART_TIMEOUT=1800\n&quot;,
+  &quot;quantization&quot;: &quot;FlashML Qwen4 NVFP4 experts / INT8 dense / FP8 PLE / BF16 vision&quot;,
+  &quot;hardware&quot;: {
+    &quot;cpu&quot;: &quot;Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  20\nOn-line CPU(s) list:                     0-19\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen AI 9 365 w/ Radeon 880M\nCPU family:                              26\nModel:                                   36\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               1\nStepping:                                0\nMicrocode version:                       0xb204037\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      49%\nCPU max MHz:                             5090.9102\nCPU min MHz:                             623.3770\nBogoMIPS:                                3992.59\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d amd_lbr_pmc_freeze\nVirtualization:                          AMD-V\nL1d cache:                               480 KiB (10 instances)\nL1i cache:                               320 KiB (10 instances)\nL2 cache:                                10 MiB (10 instances)\nL3 cache:                                24 MiB (2 instances)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-19\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; IBPB on VMEXIT only\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB on VMEXIT\n&quot;,
+    &quot;gpu&quot;: &quot;name, memory.total [MiB], driver_version\nNVIDIA GeForce RTX 5070 Laptop GPU, 8151 MiB, 620.85.02\n&quot;,
+    &quot;ram&quot;: &quot;               total        used        free      shared  buff/cache   available\nMem:            30Gi        26Gi       627Mi        18Gi        21Gi       3.6Gi\nSwap:           31Gi       1.1Gi        30Gi\n&quot;
+  },
+  &quot;dataset_sha256&quot;: &quot;1c47c459711058fa6ce4d6e63bf8d99c336d2798d19dd2eabfd2f47ad2cfcef1&quot;,
+  &quot;parameters&quot;: {
+    &quot;temperature&quot;: 0,
+    &quot;top_p&quot;: 1,
+    &quot;seed&quot;: null,
+    &quot;max_tokens&quot;: 4096,
+    &quot;thinking_tokens&quot;: 16384,
+    &quot;adapter&quot;: &quot;freetoken&quot;
+  },
+  &quot;isolation&quot;: {
+    &quot;uid&quot;: 65534,
+    &quot;net&quot;: [
+      &quot;lo&quot;
+    ],
+    &quot;socket&quot;: false,
+    &quot;security&quot;: [
+      &quot;CapEff:\t0000000000000000\n&quot;,
+      &quot;NoNewPrivs:\t1\n&quot;
+    ]
+  },
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;planned&quot;: [
+    &quot;P10:high&quot;
+  ]
+}</pre></html>

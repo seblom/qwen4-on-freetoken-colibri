@@ -1,0 +1,16 @@
+def solve(data):
+    counts = {}
+    for line in data:
+        line = line.strip()
+        if not line:
+            continue
+        parts = line.split(None, 1)
+        if len(parts) < 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in ("INFO", "WARN", "ERROR"):
+            counts[level] = counts.get(level, 0) + 1
+    return {k: v for k, v in counts.items() if v > 0}

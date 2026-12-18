@@ -1,0 +1,105 @@
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601350, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"role": "assistant", "content": ""}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "```"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "sql"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "\n"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "SELECT"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " u"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ".id"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " FROM"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " users"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " u"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " JOIN"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " log"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "ins"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " l"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " ON"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " l"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ".uid"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " ="}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " u"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ".id"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " GROUP"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " BY"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " u"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ".id"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " H"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "AVING"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " COUNT"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "(C"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "ASE"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " WHEN"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " l"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ".success"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " ="}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " "}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "1"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " THEN"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " "}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "1"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601351, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " END"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ")"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " ="}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " "}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "0"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " ORDER"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " BY"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": " u"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ".id"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": ";"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "\n"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {"content": "```"}, "index": 0, "finish_reason": null}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [{"delta": {}, "index": 0, "finish_reason": "stop"}]}
+
+data: {"id": "chatcmpl-58", "object": "chat.completion.chunk", "created": 1797601352, "model": "Qwen4-35B-A3B", "choices": [], "usage": {"prompt_tokens": 141, "completion_tokens": 50, "total_tokens": 191, "prompt_tokens_details": {"cached_tokens": 64}}, "timings": {"cache_n": 64, "prompt_n": 77, "prompt_ms": 1325.8547160003218, "prompt_per_token_ms": 17.218892415588595, "prompt_per_second": 58.07574470322381, "predicted_n": 50, "predicted_ms": 811.7690840008436, "predicted_per_token_ms": 16.566716000017216, "predicted_per_second": 60.361993288166516, "queue_ms": 0.4884929985564668}}
+
+data: [DONE]

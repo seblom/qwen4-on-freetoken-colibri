@@ -1,0 +1,71 @@
+"""Deduplica una lista di stringhe preservando la prima rappresentazione e l'ordine.
+
+L'identità delle stringhe è determinata dopo normalizzazione Unicode NFC
+e applicazione di casefold().
+"""
+
+from __future__ import annotations
+
+import unicodedata
+from typing import Any, Iterable, List
+
+
+def _identity(text: str) -> str:
+    """Chiave di identità: NFC seguita da casefold."""
+    return unicodedata.normalize("NFC", text).casefold()
+
+
+def _as_string(item: Any) -> str:
+    """Converte un elemento in stringa in modo coerente con l'input JSON."""
+    if isinstance(item, str):
+        return item
+    if item is None:
+        return "null"
+    if isinstance(item, bool):
+        return "true" if item else "false"
+    if isinstance(item, (int, float)):
+        return repr(item)
+    if isinstance(item, (list, dict)):
+        import json
+
+        return json.dumps(item, ensure_ascii=False, sort_keys=True)
+    return str(item)
+
+
+def _extract_sequence(data: Any) -> Iterable[Any]:
+    """Estrae la sequenza di elementi dall'input accettato."""
+    if data is None:
+        return []
+    if isinstance(data, (list, tuple)):
+        return data
+    if isinstance(data, str):
+        return [data]
+    if isinstance(data, dict):
+        for key in ("items", "data", "list", "strings", "values"):
+            value = data.get(key)
+            if isinstance(value, (list, tuple)):
+                return value
+        return list(data.values())
+    if isinstance(data, Iterable):
+        return list(data)
+    return [data]
+
+
+def solve(data: Any) -> List[str]:
+    """Ritorna la lista delle stringhe uniche, nella prima apparizione, nell'ordine originale."""
+    seen = set()
+    result: List[str] = []
+
+    for item in _extract_sequence(data):
+        text = _as_string(item)
+        key = _identity(text)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(text)
+
+    return result
+
+
+if __name__ == "__main__":  # pragma: no cover
+    pass

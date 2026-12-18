@@ -1,0 +1,44 @@
+"""Cumulative sums per list, with no shared state between lists."""
+
+from itertools import accumulate
+from typing import Any, Iterable, List, Sequence
+
+
+def cumulative(xs: Iterable[Any], acc: List[Any] | None = None) -> List[Any]:
+    """Return the running totals of ``xs``.
+
+    ``acc`` is never used as a default (mutable) argument: when it is not
+    supplied a brand new list is created on every call, so repeated calls --
+    and different input lists -- can never contaminate each other.
+    """
+    if acc is None:
+        acc = []
+    if not acc:
+        acc.extend(accumulate(xs))
+    else:
+        offset = acc[-1]
+        acc.extend(offset + value for value in accumulate(xs))
+    return acc
+
+
+def solve(data: Sequence[Any] | None) -> List[List[Any]]:
+    """For every list in ``data`` return its independent cumulative sum."""
+    if data is None:
+        return []
+    if isinstance(data, (str, bytes, bytearray)) or not isinstance(data, Iterable):
+        raise TypeError("data must be a JSON-compatible list of lists")
+
+    result: List[List[Any]] = []
+    for xs in data:
+        if xs is None:
+            result.append([])
+        elif isinstance(xs, (str, bytes, bytearray)) or not isinstance(xs, Iterable):
+            raise TypeError("each element of data must be a list of numbers")
+        else:
+            # A fresh accumulator per list: no cross-list contamination.
+            result.append(list(accumulate(xs)))
+    return result
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    print(solve([[1, 2, 3], [10, 20], [], [1.5, 1.5]]))

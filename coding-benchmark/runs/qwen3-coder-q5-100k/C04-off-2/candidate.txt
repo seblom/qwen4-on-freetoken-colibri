@@ -1,0 +1,19 @@
+{
+  "version": "3.8",
+  "services": {
+    "web": {
+      "image": "nginx:alpine",
+      "networks": ["front", "back"]
+    },
+    "db": {
+      "image": "postgres:16",
+      "networks": ["back"]
+    }
+  },
+  "networks": {
+    "front": {},
+    "back": {
+      "internal": true
+    }
+  }
+}

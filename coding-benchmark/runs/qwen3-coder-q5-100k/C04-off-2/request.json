@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return a single JSON object representing the Compose configuration. JSON is a valid YAML subset. Use exactly the explicitly requested field shapes. No code or Markdown other than the JSON code fence.\n\nCompose JSON web e db su rete back interna, web anche su rete front, db senza ports. web image nginx:alpine, db image postgres:16. Usa liste networks e oggetti top-level front {}, back {internal:true}."
+    },
+    {
+      "role": "assistant",
+      "content": "{\n  \"version\": \"3.8\",\n  \"services\": {\n    \"web\": {\n      \"image\": \"nginx:alpine\",\n      \"networks\": [\"front\", \"back\"],\n      \"ports\": []\n    },\n    \"db\": {\n      \"image\": \"postgres:16\",\n      \"networks\": [\"back\"],\n      \"ports\": []\n    }\n  },\n  \"networks\": {\n    \"front\": {},\n    \"back\": {\n      \"internal\": true\n    }\n  }\n}"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 2: Compose semantic contract mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

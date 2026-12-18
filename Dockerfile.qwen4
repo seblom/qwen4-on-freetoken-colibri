@@ -1,0 +1,2 @@
+FROM freetoken:cuda13
+RUN uv pip install --upgrade 'freetoken[accel]==0.2.5'

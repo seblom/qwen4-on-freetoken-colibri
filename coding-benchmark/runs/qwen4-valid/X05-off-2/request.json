@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula autenticazione ACL senza side effects: input {users,roles,request}, users mappa nome a lista ruoli, roles mappa ruolo a {allow:[azioni],deny:[azioni],inherits:[nomi]}; espandi transitivamente ruoli con cicli; deny prevale su allow, assente utente o ruolo sconosciuto o azione mancante produce false (ignora ruoli sconosciuti se esistono altri validi). Azioni confronto esatto, nessun wildcard. Ritorna booleano."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    users = data[\"users\"]\n    roles = data[\"roles\"]\n    request = data[\"request\"]\n\n    user = request[\"user\"]\n    action = request[\"action\"]\n\n    if user not in users:\n        return False\n\n    user_roles = users[user]\n\n    # Expand roles transitively, handling cycles\n    def expand(role_name, visited=None):\n        if visited is None:\n            visited = set()\n        if role_name in visited:\n            return set()\n        visited.add(role_name)\n        if role_name not in roles:\n            return set()\n        result = set()\n        role_def = roles[role_name]\n        for a in role_def.get(\"allow\", []):\n            result.add((\"allow\", a))\n        for a in role_def.get(\"deny\", []):\n            result.add((\"deny\", a))\n        for parent in role_def.get(\"inherits\", []):\n            result |= expand(parent, visited)\n        return result\n\n    all_permissions = set()\n    for r in user_roles:\n        all_permissions |= expand(r)\n\n    # Collect allowed and denied actions\n    allowed = set()\n    denied = set()\n    for kind, a in all_permissions:\n        if kind == \"allow\":\n            allowed.add(a)\n        else:\n            denied.add(a)\n\n    # deny prevale su allow\n    if action in denied:\n        return False\n    if action in allowed:\n        return True\n    return False\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    user = request[\"user\"]\n           ~~~~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 2: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    user = request[\"user\"]\n           ~~~~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n; case 3: Runtime error: Traceback (most recent call last):\n  File \"/runner.py\", line 9, in <module>\n    print(json.dumps(module.solve(case),ensure_ascii=False,allow_nan=False))\n                     ^^^^^^^^^^^^^^^^^^\n  File \"/candidate\", line 6, in solve\n    user = request[\"user\"]\n           ~~~~~~~^^^^^^^^\nTypeError: list indices must be integers or slices, not str\n. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

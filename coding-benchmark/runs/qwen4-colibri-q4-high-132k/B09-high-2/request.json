@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B-Colibri-UD-Q4_K_XL",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula un audit symlink senza accedere a filesystem: input TSV path,target assoluti o relativi; stampa path ordinati se target normalizzato lessicalmente è fuori da /backup (incluso /backup2). Risolvi target relativo alla dirname di path, collassa . e .., non seguire altri link. Ignora righe malformate. Bash e utility standard, realpath -m permesso."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/usr/bin/env bash\n#\n# audit-symlink.sh — audit \"lessicale\" di symlink, nessun accesso al filesystem.\n#\n# Input  : TSV su stdin, un record per riga:  <path><TAB><target>\n#          target assoluto (/...) o relativo; i relativi sono risolti rispetto\n#          alla dirname di <path>.\n# Output : gli <path> il cui target, normalizzato lessicalmente (collasso di\n#          \".\" e \"..\", nessun symlink seguito, nessuna syscall), risiede FUORI\n#          da /backup.  \"/backup\" e \"/backup/...\" sono DENTRO; \"/backup2\" è FUORI.\n#          L'output è ordinato (LC_ALL=C). Le righe malformate sono ignorate.\n\nset -uo pipefail\nexport LC_ALL=C\n\n# ---------------------------------------------------------------------------\n# split_path <stringa>\n# divide una stringa in componenti di path (i separatori sono scartati);\n# il risultato finisce nell'array globale COMPS.\n# ---------------------------------------------------------------------------\nCOMPS=()\nsplit_path() {\n    local s=$1 c\n    COMPS=()\n    while :; do\n        if [[ $s == /* ]]; then\n            s=${s:1}\n            continue\n        fi\n        c=${s%%/*}\n        if [[ $c == \"$s\" ]]; then\n            s=\n        else\n            s=${s:$((${#c}+1))}\n        fi\n        [[ -n $c ]] && COMPS+=(\"$c\")\n        [[ -z $s ]] && break\n    done\n}\n\n# ---------------------------------------------------------------------------\n# normalize_target <path> <target>\n# stampa su stdout il target normalizzato lessicalmente.\n# ---------------------------------------------------------------------------\nnormalize_target() {\n    local path=$1 target=$2 base combined abs=0 c\n    local -a stack=()\n\n    if [[ $target == /* ]]; then\n        abs=1\n        combined=$target\n    else\n        if [[ $path == */* ]]; then\n            base=${path%/*}\n        else\n            base=.\n        fi\n        [[ -z $base ]] && base=/\n        combined=$base/$target\n    fi\n\n    split_path \"$combined\"\n\n    for c in \"${COMPS[@]}\"; do\n        case $c in\n            .)\n                ;;\n            ..)\n                if ((${#stack[@]} > 0)); then\n                    if [[ ${stack[-1]} == .. ]]; then\n                        stack+=(\"..\")\n                    else\n                        stack=(\"${stack[@]:0:${#stack[@]}-1}\")\n                    fi\n                elif ((abs == 0)); then\n                    stack+=(\"..\")\n                fi\n                ;;\n            *)\n                stack+=(\"$c\")\n                ;;\n        esac\n    done\n\n    if ((abs)); then\n        if ((${#stack[@]} == 0)); then\n            printf '/\\n'\n        else\n            local IFS=/\n            printf '/%s\\n' \"${stack[*]}\"\n        fi\n    else\n        if ((${#stack[@]} == 0)); then\n            printf '.\\n'\n        else\n            local IFS=/\n            printf '%s\\n' \"${stack[*]}\"\n        fi\n    fi\n}\n\n# ---------------------------------------------------------------------------\n# main\n# ---------------------------------------------------------------------------\nmain() {\n    local line path target tabs norm\n    local -a hits=()\n\n    while IFS= read -r line || [[ -n $line ]]; do\n        line=${line%$'\\r'}\n        [[ -z $line ]] && continue\n\n        # malformata: deve esserci esattamente un TAB\n        tabs=${line//[!$'\\t']/}\n        (( ${#tabs} == 1 )) || continue\n\n        path=${line%%$'\\t'*}\n        target=${line#*$'\\t'}\n\n        # malformata: campi vuoti\n        [[ -n $path && -n $target ]] || continue\n\n        norm=$(normalize_target \"$path\" \"$target\")\n\n        if [[ $norm != /backup && $norm != /backup/* ]]; then\n            hits+=(\"$path\")\n        fi\n    done\n\n    if ((${#hits[@]} > 0)); then\n        printf '%s\\n' \"${hits[@]}\" | sort\n    fi\n}\n\nmain \"$@\"\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

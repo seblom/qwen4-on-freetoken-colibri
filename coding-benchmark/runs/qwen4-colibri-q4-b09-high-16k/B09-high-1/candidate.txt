@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+#
+# audit-symlink.sh
+#
+# Input : TSV su stdin  ->  <path>\t<target>   (target assoluto o relativo)
+# Output: stdout        ->  gli <path> (ordinati, LC_ALL=C) il cui target,
+#                           normalizzato LESSICALMENTE (nessun accesso al
+#                           filesystem, nessun realpath, nessun symlink
+#                           seguito), cade FUORI da /backup.
+#                           /backup e /backup/... sono "dentro";
+#                           /backup2, /backupx, /etc, ... sono "fuori".
+# Le righe malformate (numero di campi != 2, campi vuoti, righe vuote)
+# vengono ignorate.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+# dirname senza toccare il filesystem
+dir_of() {
+    local p=$1
+    while (( ${#p} > 1 )) && [[ $p == */ ]]; do
+        p=${p%/}
+    done
+    if [[ $p == */* ]]; then
+        p=${p%/*}
+        if [[ -n $p ]]; then
+            printf '%s' "$p"
+        else
+            printf '/'
+        fi
+    else
+        printf '.'
+    fi
+}
+
+# normalizzazione lessicale: collassa '//' '.' e '..' (i '..' fuori dalla
+# radice restano alla radice per i percorsi assoluti, spariscono per i relativi)
+normalize() {
+    local p=$1 abs=0 s joined
+    local -a segs=() out=()
+
+    [[ $p == /* ]] && abs=1
+
+    local IFS=$'/'
+    read -r -a segs <<< "$p"
+
+    for s in ${segs[@]+"${segs[@]}"}; do
+        case $s in
+            ''|'.')
+                ;;
+            '..')
+                if (( ${#out[@]} > 0 )); then
+                    unset 'out[-1]'
+                    out=(${out[@]+"${out[@]}"})
+                fi
+                ;;
+            *)
+                out+=("$s")
+                ;;
+        esac
+    done
+
+    joined=${out[*]-}
+    if (( abs )); then
+        if (( ${#out[@]} > 0 )); then printf '/%s' "$joined"; else printf '/'; fi
+    else
+        if (( ${#out[@]} > 0 )); then printf '%s' "$joined"; else printf '.'; fi
+    fi
+}
+
+hits=()
+line="" path="" target="" norm="" d=""
+
+while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}
+    [[ -z $line ]] && continue
+
+    local_fields=()
+    IFS=$'\t' read -r -a local_fields <<< "$line"
+    (( ${#local_fields[@]} == 2 )) || continue
+
+    path=${local_fields[0]}
+    target=${local_fields[1]}
+    [[ -n $path && -n $target ]] || continue
+
+    if [[ $target == /* ]]; then
+        norm=$(normalize "$target")
+    else
+        d=$(dir_of "$path")
+        norm=$(normalize "$d/$target")
+    fi
+
+    case $norm in
+        /backup|/backup/*)
+            : ;;                      # dentro /backup -> non stampare
+        *)
+            hits+=("$path")           # fuori da /backup -> stampare
+            ;;
+    esac
+done
+
+if (( ${#hits[@]} > 0 )); then
+    printf '%s\n' "${hits[@]}" | sort
+fi
+
+exit 0

@@ -1,0 +1,26 @@
+import asyncio
+
+def solve(data):
+    async def work(x):
+        await asyncio.sleep(0)
+        if x < 0:
+            raise ValueError("bad")
+        return x * 2
+
+    async def run():
+        sem = asyncio.Semaphore(3)
+
+        async def bounded(x):
+            async with sem:
+                return await work(x)
+
+        tasks = [asyncio.create_task(bounded(x)) for x in data]
+        results = []
+        for t in tasks:
+            try:
+                results.append(await t)
+            except ValueError:
+                results.append(None)
+        return results
+
+    return asyncio.run(run())

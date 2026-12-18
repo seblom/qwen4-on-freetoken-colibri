@@ -1,0 +1,94 @@
+"""JSON-compatible data sanitizer: HTML-escape every untrusted string.
+
+The input is treated as pure data: no markup is ever interpreted, only
+escaped.  Every string found anywhere in the structure (values *and*
+dictionary keys) is rewritten so that it is safe to embed in HTML text or
+in a quoted HTML attribute:
+
+    &  ->  &amp;      <  ->  &lt;       >  ->  &gt;
+    "  ->  &quot;     '  ->  &#x27;
+
+The ampersand is escaped first (single pass over a character class), so
+already-escaped input such as ``&lt;`` becomes ``&amp;lt;`` and can never
+be double-decoded into live markup.
+
+Only the Python 3.11 standard library is used; nothing is read from stdin
+and nothing is printed.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+__all__ = ["solve", "html_escape"]
+
+# Order is irrelevant: a single regex pass replaces each unsafe character.
+_HTML_ESCAPES = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#x27;",
+}
+
+_UNSAFE_RE = re.compile(r"[&<>\"']")
+
+
+def html_escape(text: str) -> str:
+    """Return *text* with &, <, >, " and ' replaced by HTML entities.
+
+    >>> html_escape("<b>a & b</b>")
+    '&lt;b&gt;a &amp; b&lt;/b&gt;'
+    >>> html_escape("it's")
+    'it&#x27;s'
+    """
+    if not text:
+        return text
+    return _UNSAFE_RE.sub(lambda m: _HTML_ESCAPES[m.group(0)], text)
+
+
+def _escape_tree(value: Any, active: frozenset) -> Any:
+    """Recursively copy *value*, escaping every string encountered."""
+    if isinstance(value, str):
+        return html_escape(value)
+
+    # JSON scalars are returned unchanged (identity-preserving).
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+
+    if isinstance(value, dict):
+        if id(value) in active:  # defensive: never loop forever
+            return None
+        deeper = active | {id(value)}
+        return {
+            (html_escape(k) if isinstance(k, str) else k): _escape_tree(v, deeper)
+            for k, v in value.items()
+        }
+
+    if isinstance(value, (list, tuple)):
+        if id(value) in active:
+            return None
+        deeper = active | {id(value)}
+        items = [_escape_tree(v, deeper) for v in value]
+        return items if isinstance(value, list) else tuple(items)
+
+    # Anything else is not JSON-compatible: stringify it, then escape it.
+    return html_escape(str(value))
+
+
+def solve(data: Any) -> Any:
+    """Return a JSON-compatible copy of *data* with all strings HTML-escaped.
+
+    Structure (dicts, lists, tuples), numbers, booleans and ``None`` are
+    preserved; every string -- including dictionary keys -- is escaped.
+    The input is never mutated and no markup in the input is interpreted.
+
+    >>> solve({"t": "<script>alert('x')</script>", "n": [1, 2.5, True, None]})
+    {'t': '&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;', 'n': [1, 2.5, True, None]}
+    >>> solve("<a href=\\"x\\">")
+    '&lt;a href=&quot;x&quot;&gt;'
+    >>> solve({"a & b": "<i>"})
+    {'a &amp; b': '&lt;i&gt;'}
+    """
+    return _escape_tree(data, frozenset())

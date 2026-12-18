@@ -1,0 +1,29 @@
+#!/bin/bash
+
+while IFS=$'\t' read -r path target; do
+    # Skip malformed lines (missing tab or empty path)
+    if [[ -z "$path" ]]; then
+        continue
+    fi
+    
+    # Resolve target relative to the directory of path
+    if [[ -n "$target" ]]; then
+        # Handle relative paths
+        if [[ "$target" != /* ]]; then
+            # Get directory of path
+            dir=$(dirname "$path")
+            # Combine directory with target and normalize
+            target="$dir/$target"
+        fi
+        # Normalize the target path
+        normalized=$(realpath -m "$target")
+    else
+        # If target is empty, use path itself
+        normalized=$(realpath -m "$path")
+    fi
+    
+    # Check if normalized path starts with /backup or /backup2
+    if [[ "$normalized" != /backup* ]] && [[ "$normalized" != /backup2* ]]; then
+        echo "$path"
+    fi
+done

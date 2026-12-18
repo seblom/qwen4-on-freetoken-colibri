@@ -1,0 +1,68 @@
+"""Valida un nome di file portabile semplice.
+
+Regole:
+  * deve essere una stringa di lunghezza 1..64
+  * solo caratteri ASCII: lettere, cifre, punto, trattino, underscore
+  * rifiutati "." e ".."
+  * rifiutato qualunque nome che inizi con un punto
+
+solve(data) accetta input JSON-compatibile (stringa, o contenitore con
+una chiave nota / un unico elemento) e restituisce un booleano.
+"""
+
+from __future__ import annotations
+
+_ALLOWED = frozenset(
+    "abcdefghijklmnopqrstuvwxyz"
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    "0123456789"
+    ".-_"
+)
+
+_KEYS = (
+    "name",
+    "filename",
+    "file_name",
+    "file",
+    "path",
+    "basename",
+    "nome",
+    "input",
+    "value",
+    "data",
+)
+
+
+def _extract(data):
+    """Recupera il candidato nome dal payload in ingresso."""
+    if isinstance(data, str):
+        return data
+    if isinstance(data, dict):
+        for key in _KEYS:
+            if key in data:
+                return data[key]
+        if len(data) == 1:
+            return next(iter(data.values()))
+        return None
+    if isinstance(data, (list, tuple)) and len(data) == 1:
+        return data[0]
+    return None
+
+
+def _is_valid_name(name) -> bool:
+    if not isinstance(name, str):
+        return False
+    if not (1 <= len(name) <= 64):
+        return False
+    if name.startswith("."):
+        return False
+    if name in (".", ".."):
+        return False
+    for ch in name:
+        if ch not in _ALLOWED:
+            return False
+    return True
+
+
+def solve(data):
+    return _is_valid_name(_extract(data))

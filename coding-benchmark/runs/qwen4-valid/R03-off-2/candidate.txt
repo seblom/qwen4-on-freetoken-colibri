@@ -1,0 +1,11 @@
+def solve(data):
+    agg = {}
+    for service, ms in data:
+        if service not in agg:
+            agg[service] = {"count": 1, "total": ms, "max": ms}
+        else:
+            agg[service]["count"] += 1
+            agg[service]["total"] += ms
+            if ms > agg[service]["max"]:
+                agg[service]["max"] = ms
+    return agg

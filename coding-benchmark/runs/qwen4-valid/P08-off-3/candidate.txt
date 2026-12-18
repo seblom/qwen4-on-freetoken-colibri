@@ -1,0 +1,40 @@
+def solve(data):
+    from collections import defaultdict
+    import heapq
+
+    nodes = {}
+    for item in data:
+        nodes[item["id"]] = set(item.get("deps", []))
+
+    all_ids = set(nodes.keys())
+    for nid in list(nodes.keys()):
+        for dep in nodes[nid]:
+            all_ids.add(dep)
+
+    for dep in list(all_ids):
+        if dep not in nodes:
+            nodes[dep] = set()
+
+    in_degree = {n: 0 for n in all_ids}
+    adj = defaultdict(set)
+    for n in all_ids:
+        for dep in nodes[n]:
+            adj[dep].add(n)
+            in_degree[n] += 1
+
+    heap = [n for n in all_ids if in_degree[n] == 0]
+    heapq.heapify(heap)
+
+    result = []
+    while heap:
+        node = heapq.heappop(heap)
+        result.append(node)
+        for neighbor in adj[node]:
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                heapq.heappush(heap, neighbor)
+
+    if len(result) != len(all_ids):
+        return None
+
+    return result

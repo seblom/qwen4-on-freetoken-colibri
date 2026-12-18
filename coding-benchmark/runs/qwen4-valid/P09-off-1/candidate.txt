@@ -1,0 +1,36 @@
+def solve(data):
+    statuses = data["statuses"]
+    base = data["base"]
+    cap = data["cap"]
+    max_attempts = data["max_attempts"]
+
+    ok = False
+    attempts = 0
+    delays = []
+
+    for status in statuses:
+        if attempts >= max_attempts:
+            break
+
+        # Apply delay before this attempt (if any pending)
+        # Delays are inserted before the next attempt
+        # We handle this by inserting delay before retry
+
+        # Check if this status is retryable
+        if 200 <= status <= 299:
+            attempts += 1
+            ok = True
+            break
+        elif status == 429 or (500 <= status <= 599):
+            attempts += 1
+            # If we still have attempts left, compute delay for next attempt
+            if attempts < max_attempts:
+                i = attempts - 1  # 0-indexed for the delay calculation
+                delay = min(cap, base * (2 ** i))
+                delays.append(delay)
+        else:
+            # Definitive failure
+            attempts += 1
+            break
+
+    return {"ok": ok, "attempts": attempts, "delays": delays}

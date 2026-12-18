@@ -1,0 +1,172 @@
+{
+  "content": "```python\n\"\"\"Refactored sign-labeling utility (behavior preserved).\n\nFor every element ``x`` of the input sequence:\n    x < 0  -> \"NEG\"\n    x == 0 -> \"ZERO\"\n    else   -> \"POS\"\n\"\"\"\n\n_LABELS = ((\"NEG\", lambda x: x < 0), (\"ZERO\", lambda x: x == 0))\n_POS_LABEL = \"POS\"\n\n\ndef _label(x):\n    \"\"\"Return the sign label of a single value (single source of truth).\"\"\"\n    for label, predicate in _LABELS:\n        if predicate(x):\n            return label\n    return _POS_LABEL\n\n\ndef solve(data):\n    \"\"\"Map an iterable of numbers to the list of their sign labels.\"\"\"\n    return [_label(x) for x in data]\n```",
+  "reasoning_content": "We need to refactor conserving behavior. Input JSON-compatible, return JSON-compatible. Use a mapping approach.\n\nCareful: original uses x<0, x==0, else POS. For booleans, True==1 → POS. Keep same semantics. Use a helper that classifies.\n\nImplementation:\n\n```python\ndef _label(x):\n    if x < 0:\n        return \"NEG\"\n    if x == 0:\n        return \"ZERO\"\n    return \"POS\"\n\ndef solve(data):\n    return [_label(x) for x in data]\n```\n\nMaybe handle non-list? Keep conservative: iterate over data. Could also use bisect but simple is fine.\n\nPerhaps make it robust: if data is not iterable... keep simple.\n\nI'll provide with docstring.",
+  "usage": {
+    "prompt_tokens": 194,
+    "completion_tokens": 349,
+    "total_tokens": 543
+  },
+  "timings": {
+    "cache_n": 0,
+    "prompt_n": 194,
+    "prompt_ms": 1334.497955000188,
+    "prompt_per_token_ms": 6.878855438145299,
+    "prompt_per_second": 145.37302157197584,
+    "predicted_n": 349,
+    "predicted_ms": 6399.033150999458,
+    "predicted_per_token_ms": 18.388026295975454,
+    "predicted_per_second": 54.3832156808949,
+    "queue_ms": 0.4567539999698056
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 9.893842133998987,
+  "ttft": 2.4095903699999326,
+  "prompt_tokens": 194,
+  "completion_tokens": 349,
+  "reasoning_tokens": null,
+  "prefill_tps": 145.37302157197584,
+  "generation_tps": 54.3832156808949,
+  "estimated_generation_tps": 54.590777417498636,
+  "hardware": [
+    {
+      "time": 1797603030.7717435,
+      "ram_available_mib": 2967,
+      "ram_used_mib": 28113,
+      "swap_used_mib": 945,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 61.84,
+      "gpu_watts": 23.06,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        2409237,
+        430,
+        215633,
+        22875424,
+        107086,
+        82475,
+        41418,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 209853,
+        "pswpout": 651722,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603033.8504632,
+      "ram_available_mib": 2981,
+      "ram_used_mib": 28099,
+      "swap_used_mib": 945,
+      "gpu_util": 91.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 67.78,
+      "gpu_watts": 64.15,
+      "gpu_sm_mhz": 2565.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2410076,
+        430,
+        215655,
+        22880281,
+        107366,
+        82497,
+        41424,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 209853,
+        "pswpout": 651722,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603036.9611926,
+      "ram_available_mib": 2998,
+      "ram_used_mib": 28082,
+      "swap_used_mib": 945,
+      "gpu_util": 92.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 68.38,
+      "gpu_watts": 78.57,
+      "gpu_sm_mhz": 2572.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2413129,
+        430,
+        215714,
+        22882898,
+        107659,
+        82526,
+        41434,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 209854,
+        "pswpout": 651722,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797603039.586651,
+      "ram_available_mib": 3005,
+      "ram_used_mib": 28075,
+      "swap_used_mib": 945,
+      "gpu_util": 85.0,
+      "vram_used_mib": 6703.0,
+      "vram_free_mib": 1066.0,
+      "gpu_temp": 68.25,
+      "gpu_watts": 78.34,
+      "gpu_sm_mhz": 2610.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        2415914,
+        430,
+        215816,
+        22884845,
+        107887,
+        82567,
+        41445,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 209854,
+        "pswpout": 651726,
+        "oom_kill": 0
+      },
+      "container_memory": "21.48GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6703.0,
+  "peak_ram_mib": 28113,
+  "peak_gpu_temp": 68.38,
+  "peak_gpu_watts": 78.57,
+  "peak_gpu_util": 92.0
+}

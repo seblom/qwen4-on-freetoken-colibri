@@ -1,0 +1,29 @@
+{
+  "model": "Qwen4-35B-A3B-Colibri-UD-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nDa una lista di righe log \"LEVEL messaggio\", restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio; ometti livelli con conteggio zero."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\ndef solve(data):\n    \"\"\"\n    Dato un elenco di righe di log nel formato \"LEVEL messaggio\",\n    restituisce un dict con i conteggi per livello (INFO/WARN/ERROR).\n\n    - Vengono ignorate le righe vuote/vuote in bianco.\n    - Vengono ignorate le righe senza messaggio (solo livello).\n    - Vengono ignorati i livelli diversi da INFO, WARN, ERROR (esatti, maiuscoli).\n    - I livelli con conteggio zero sono omessi.\n    \"\"\"\n    counts = {\"INFO\": 0, \"WARN\": 0, \"ERROR\": 0}\n\n    if not isinstance(data, (list, tuple)):\n        return {}\n\n    for line in data:\n        if not isinstance(line, str):\n            continue\n        stripped = line.strip()\n        if not stripped:\n            continue\n        parts = stripped.split(None, 1)\n        if len(parts) < 2:\n            continue\n        level, message = parts[0], parts[1]\n        if level not in counts:\n            continue\n        if not message.strip():\n            continue\n        counts[level] += 1\n\n    return {level: n for level, n in counts.items() if n > 0}\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 16384,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

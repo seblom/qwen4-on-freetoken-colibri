@@ -1,0 +1,46 @@
+def solve(data):
+    from collections import defaultdict, deque
+
+    if not isinstance(data, list):
+        return None
+
+    nodes = set()
+    adj = defaultdict(set)
+    in_degree = {}
+
+    for item in data:
+        if not isinstance(item, dict):
+            return None
+        if 'id' not in item or 'deps' not in item:
+            return None
+        nid = item['id']
+        deps = item['deps']
+        if not isinstance(deps, list):
+            return None
+        nodes.add(nid)
+        in_degree.setdefault(nid, 0)
+        for dep in deps:
+            nodes.add(dep)
+            in_degree.setdefault(dep, 0)
+            adj[dep].add(nid)
+
+    for nid in nodes:
+        in_degree[nid] = len(adj[nid])
+
+    # Kahn's algorithm with lexicographic min selection
+    available = sorted([n for n in nodes if in_degree[n] == 0])
+    result = []
+
+    while available:
+        node = available.pop(0)
+        result.append(node)
+        for neighbor in sorted(adj[node]):
+            in_degree[neighbor] -= 1
+            if in_degree[neighbor] == 0:
+                available.append(neighbor)
+        available.sort()
+
+    if len(result) != len(nodes):
+        return None
+
+    return result

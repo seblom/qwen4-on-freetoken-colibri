@@ -1,0 +1,228 @@
+"""
+Session construction from timestamped events.
+
+Input (JSON-compatible), accepted shapes:
+  * {"events": [[user, ts], ...], "gap": <seconds>}   (aliases: eventi/event/...)
+  * [[user, ts], ...], <gap>                          (2-element list)
+  * [[user, ts], ...]                                 (gap defaults to 0)
+  * {"user": [ts, ts, ...], ...}                      (mapping user -> timestamps)
+  * events may also be objects: {"user": u, "timestamp": t}
+
+Two consecutive events of the same user whose distance is strictly greater
+than ``gap`` open a new session.
+
+Output: [[user, start, end, count], ...] sorted by user then by start.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+__all__ = ["solve"]
+
+_EVENT_KEYS = ("events", "eventi", "event", "items", "records", "rows", "data")
+_GAP_KEYS = (
+    "gap", "gap_seconds", "gapSeconds", "gap_sec", "gapSec",
+    "gap_seconds_int", "threshold", "timeout", "delta", "gapTime",
+)
+_USER_KEYS = ("user", "userId", "user_id", "uid", "id", "username", "name", "client")
+_TS_KEYS = ("timestamp", "ts", "time", "t", "second", "seconds", "epoch", "when", "date")
+
+
+# --------------------------------------------------------------------------- #
+# helpers
+# --------------------------------------------------------------------------- #
+def _is_int_like_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _to_number(value: Any) -> Optional[float]:
+    """Best effort conversion to a number, ``None`` when impossible."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return value
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            return int(text)
+        except ValueError:
+            try:
+                return float(text)
+            except ValueError:
+                return None
+    return None
+
+
+def _pick(mapping: Dict[str, Any], keys: Sequence[str]) -> Any:
+    for key in keys:
+        if key in mapping:
+            return mapping[key]
+    return None
+
+
+def _normalize_event(event: Any) -> Optional[Tuple[Any, float]]:
+    """Return ``(user, timestamp)`` or ``None`` when the event is unusable."""
+    if isinstance(event, dict):
+        user = _pick(event, _USER_KEYS)
+        stamp = _pick(event, _TS_KEYS)
+        if user is None or stamp is None:
+            values = list(event.values())
+            if len(values) >= 2:
+                user, stamp = values[0], values[1]
+            else:
+                return None
+    elif isinstance(event, (list, tuple)):
+        if len(event) < 2:
+            return None
+        user, stamp = event[0], event[1]
+    else:
+        return None
+
+    number = _to_number(stamp)
+    if number is None:
+        return None
+    if user is None:
+        return None
+    return user, number
+
+
+def _user_sort_key(user: Any) -> Tuple[int, float, str]:
+    """Numbers sort numerically first, then everything else lexicographically."""
+    if isinstance(user, bool):
+        return (1, 0.0, str(user))
+    if isinstance(user, (int, float)):
+        return (0, float(user), "")
+    return (1, 0.0, str(user))
+
+
+def _jsonable(value: Any) -> Any:
+    if isinstance(value, tuple):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, list):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): _jsonable(v) for k, v in value.items()}
+    if isinstance(value, float) and value.is_integer() and abs(value) < 2 ** 53:
+        return int(value)
+    return value
+
+
+# --------------------------------------------------------------------------- #
+# input extraction
+# --------------------------------------------------------------------------- #
+def _extract_gap(container: Any) -> Optional[float]:
+    if _is_int_like_number(container):
+        return float(container)
+    if isinstance(container, dict):
+        raw = _pick(container, __GAP_KEYS)
+        number = _to_number(raw)
+        if number is not None:
+            return number
+    return None
+
+
+def _looks_like_events(sequence: Sequence[Any]) -> bool:
+    if not sequence:
+        return True
+    return all(
+        isinstance(item, (list, tuple, dict)) and _normalize_event(item) is not None
+        for item in sequence
+    )
+
+
+def _extract(data: Any) -> Tuple[List[Tuple[Any, float]], float]:
+    if isinstance(data, (str, bytes, bytearray)):
+        data = json.loads(data)
+
+    # ---- mapping style ---------------------------------------------------- #
+    if isinstance(data, dict):
+        gap = _extract_gap(data)
+        events_raw: Any = None
+        for key in _EVENT_KEYS:
+            value = data.get(key)
+            if isinstance(value, (list, tuple)):
+                events_raw = value
+                break
+
+        if events_raw is None:
+            # maybe {"user": [ts, ...], ...}
+            values = list(data.values())
+            if values and all(isinstance(v, (list, tuple)) for v in values):
+                events_raw = []
+                for user, stamps in data.items():
+                    for stamp in stamps:
+                        events_raw.append([user, stamp])
+            else:
+                events_raw = []
+
+        events = [e for e in (_normalize_event(x) for x in events_raw) if e is not None]
+        return events, (gap if gap is not None else 0.0)
+
+    # ---- sequence style --------------------------------------------------- #
+    if isinstance(data, (list, tuple)):
+        seq = list(data)
+
+        # [events, gap]
+        if (
+            len(seq) == 2
+            and isinstance(seq[0], (list, tuple))
+            and _looks_like_events(seq[0])
+        ):
+            gap = _extract_gap(seq[1])
+            if gap is not None:
+                events = [e for e in (_normalize_event(x) for x in seq[0]) if e is not None]
+                return events, gap
+
+        # plain list of events
+        if _looks_like_events(seq):
+            events = [e for e in (_normalize_event(x) for x in seq) if e is not None]
+            return events, 0.0
+
+    return [], 0.0
+
+
+# --------------------------------------------------------------------------- #
+# core
+# --------------------------------------------------------------------------- #
+def _build_sessions(events: Sequence[Tuple[Any, float]], gap: float) -> List[List[Any]]:
+    by_user: Dict[Any, List[Tuple[float, int]]] = {}
+    for index, (user, stamp) in enumerate(events):
+        by_user.setdefault(user, []).append((stamp, index))
+
+    sessions: List[List[Any]] = []
+    for user, items in by_user.items():
+        items.sort(key=lambda pair: (pair[0], pair[1]))
+        start: Optional[float] = None
+        end: Optional[float] = None
+        count = 0
+        previous: Optional[float] = None
+
+        for stamp, _ in items:
+            if previous is None or (stamp - previous) > gap:
+                if start is not None:
+                    sessions.append([user, start, end, count])
+                start = stamp
+                end = stamp
+                count = 1
+            else:
+                end = stamp
+                count += 1
+            previous = stamp
+
+        if start is not None:
+            sessions.append([user, start, end, count])
+
+    sessions.sort(key=lambda row: (_user_sort_key(row[0]), row[1]))
+    return [[_jsonable(v) for v in row] for row in sessions]
+
+
+def solve(data: Any) -> List[List[Any]]:
+    """Build per-user sessions and return ``[user, start, end, count]`` rows."""
+    events, gap = _extract(data)
+    return _build_sessions(events, gap)

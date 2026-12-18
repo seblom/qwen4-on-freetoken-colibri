@@ -1,0 +1,3734 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Coding benchmark</title><style>body{font-family:system-ui;margin:2rem auto;max-width:1250px;padding:0 1rem;background:#101820;color:#e3eaf0}h1,h2{color:#fff}a{color:#8fdef0}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid #35454f;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182630;padding:1rem}details{border-bottom:1px solid #35454f;padding:.5rem}meter{width:10rem}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{background:#20323f;padding:1rem;border-radius:.5rem;min-width:10rem}.pass{color:#76dc9a}.fail{color:#ff9797}</style><h1>Coding benchmark · Qwen4-35B-A3B-Colibri-UD-Q4_K_XL</h1><p>qwen4-colibri-q4-b09-high-16k · completed</p><div class="cards"><div class="card">Progress<h2>1/1</h2></div><div class="card">Pass@1<h2>100.0%</h2></div><div class="card">Score<h2>100.0</h2></div><div class="card">After self-correction<h2>100.0%</h2></div></div><h2>Skills</h2><svg viewBox="0 0 320 320" width="360" role="img" aria-label="Category score radar"><circle cx="160" cy="160" r="28" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="56" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="84" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="112" fill="none" stroke="#435563"/><polygon points="160.0,48.0" fill="#367c9f88" stroke="#8fdef0"/><text x="160.0" y="25.0" text-anchor="middle" fill="#d5e0e5" font-size="9">Bash and Linux</text></svg><h2>mode</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>high</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>18.56</td><td>24.66</td></tr></table><h2>category</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>Bash and Linux</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>18.56</td><td>24.66</td></tr></table><h2>difficulty</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>advanced</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>18.56</td><td>24.66</td></tr></table><h2>Comparison on common exercises and modes</h2><table><tr><th>Model</th><th>Mode</th><th>N</th><th>Pass@1 %</th><th>Final pass rate %</th><th>Score</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>Qwen4-35B-A3B</td><td>high</td><td>1</td><td>0.0</td><td>0.0</td><td>27.5</td><td>85.45</td><td>56.87</td></tr><tr><td>Qwen4-35B-A3B-Colibri-UD-Q4_K_XL</td><td>high</td><td>1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>18.56</td><td>24.66</td></tr></table><h2>Exercise details and telemetry</h2><details><summary class="pass">B09 high #1 · 3/3 · 100.0/100 · prefill 18.557582192350402 · generation 24.65553932591817</summary><h3>Exercise description (English)</h3><pre>Audit symlink targets for lexical escapes from /backup</pre><h3>Original prompt (Italian)</h3><pre>Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.
+
+Simula un audit symlink senza accedere a filesystem: input TSV path,target assoluti o relativi; stampa path ordinati se target normalizzato lessicalmente è fuori da /backup (incluso /backup2). Risolvi target relativo alla dirname di path, collassa . e .., non seguire altri link. Ignora righe malformate. Bash e utility standard, realpath -m permesso.</pre><h3>Original response</h3><pre>```bash
+#!/usr/bin/env bash
+#
+# audit-symlink.sh
+#
+# Input : TSV su stdin  -&gt;  &lt;path&gt;\t&lt;target&gt;   (target assoluto o relativo)
+# Output: stdout        -&gt;  gli &lt;path&gt; (ordinati, LC_ALL=C) il cui target,
+#                           normalizzato LESSICALMENTE (nessun accesso al
+#                           filesystem, nessun realpath, nessun symlink
+#                           seguito), cade FUORI da /backup.
+#                           /backup e /backup/... sono &quot;dentro&quot;;
+#                           /backup2, /backupx, /etc, ... sono &quot;fuori&quot;.
+# Le righe malformate (numero di campi != 2, campi vuoti, righe vuote)
+# vengono ignorate.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+# dirname senza toccare il filesystem
+dir_of() {
+    local p=$1
+    while (( ${#p} &gt; 1 )) &amp;&amp; [[ $p == */ ]]; do
+        p=${p%/}
+    done
+    if [[ $p == */* ]]; then
+        p=${p%/*}
+        if [[ -n $p ]]; then
+            printf &#x27;%s&#x27; &quot;$p&quot;
+        else
+            printf &#x27;/&#x27;
+        fi
+    else
+        printf &#x27;.&#x27;
+    fi
+}
+
+# normalizzazione lessicale: collassa &#x27;//&#x27; &#x27;.&#x27; e &#x27;..&#x27; (i &#x27;..&#x27; fuori dalla
+# radice restano alla radice per i percorsi assoluti, spariscono per i relativi)
+normalize() {
+    local p=$1 abs=0 s joined
+    local -a segs=() out=()
+
+    [[ $p == /* ]] &amp;&amp; abs=1
+
+    local IFS=$&#x27;/&#x27;
+    read -r -a segs &lt;&lt;&lt; &quot;$p&quot;
+
+    for s in ${segs[@]+&quot;${segs[@]}&quot;}; do
+        case $s in
+            &#x27;&#x27;|&#x27;.&#x27;)
+                ;;
+            &#x27;..&#x27;)
+                if (( ${#out[@]} &gt; 0 )); then
+                    unset &#x27;out[-1]&#x27;
+                    out=(${out[@]+&quot;${out[@]}&quot;})
+                fi
+                ;;
+            *)
+                out+=(&quot;$s&quot;)
+                ;;
+        esac
+    done
+
+    joined=${out[*]-}
+    if (( abs )); then
+        if (( ${#out[@]} &gt; 0 )); then printf &#x27;/%s&#x27; &quot;$joined&quot;; else printf &#x27;/&#x27;; fi
+    else
+        if (( ${#out[@]} &gt; 0 )); then printf &#x27;%s&#x27; &quot;$joined&quot;; else printf &#x27;.&#x27;; fi
+    fi
+}
+
+hits=()
+line=&quot;&quot; path=&quot;&quot; target=&quot;&quot; norm=&quot;&quot; d=&quot;&quot;
+
+while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$&#x27;\r&#x27;}
+    [[ -z $line ]] &amp;&amp; continue
+
+    local_fields=()
+    IFS=$&#x27;\t&#x27; read -r -a local_fields &lt;&lt;&lt; &quot;$line&quot;
+    (( ${#local_fields[@]} == 2 )) || continue
+
+    path=${local_fields[0]}
+    target=${local_fields[1]}
+    [[ -n $path &amp;&amp; -n $target ]] || continue
+
+    if [[ $target == /* ]]; then
+        norm=$(normalize &quot;$target&quot;)
+    else
+        d=$(dir_of &quot;$path&quot;)
+        norm=$(normalize &quot;$d/$target&quot;)
+    fi
+
+    case $norm in
+        /backup|/backup/*)
+            : ;;                      # dentro /backup -&gt; non stampare
+        *)
+            hits+=(&quot;$path&quot;)           # fuori da /backup -&gt; stampare
+            ;;
+    esac
+done
+
+if (( ${#hits[@]} &gt; 0 )); then
+    printf &#x27;%s\n&#x27; &quot;${hits[@]}&quot; | sort
+fi
+
+exit 0
+```</pre><h3>Reasoning</h3><pre>We need to write a bash 5.1 script that reads TSV lines: path&lt;TAB&gt;target. Target absolute or relative. Print paths sorted if the normalized target is outside /backup (including /backup2 must NOT count as inside — i.e., /backup2 is outside /backup). So check that normalized target is /backup or starts with /backup/.
+
+Resolve relative target against dirname of path, collapse . and .. lexically, don&#x27;t follow symlinks. Ignore malformed lines (not exactly 2 fields, empty fields, etc.).
+
+Output: paths sorted (probably sorted lexicographically, one per line). &quot;stampa path ordinati&quot; — print sorted paths.
+
+Let me write lexical normalization in pure bash (avoid realpath -m? It&#x27;s allowed but realpath -m may resolve symlinks? realpath -m doesn&#x27;t require existence; but it does resolve symlinks for existing components... Actually realpath resolves symlinks for existing path components. Since we shouldn&#x27;t follow symlinks, better do pure lexical normalization).
+
+Implement normalize function:
+
+normalize() {
+  local p=&quot;$1&quot;
+  local -a parts
+  IFS=&#x27;/&#x27; read -r -a parts &lt;&lt;&lt; &quot;$p&quot;
+  local -a out=()
+  for seg in &quot;${parts[@]}&quot;; do
+    case &quot;$seg&quot; in
+      &#x27;&#x27;|&#x27;.&#x27;) continue ;;
+      &#x27;..&#x27;) if ((${#out[@]})); then unset &#x27;out[-1]&#x27;; out=(&quot;${out[@]}&quot;); fi ;;
+      *) out+=(&quot;$seg&quot;) ;;
+    esac
+  done
+  # join with leading slash if absolute
+  ...
+}
+
+Need to track whether original started with &#x27;/&#x27;. If absolute, result starts with &#x27;/&#x27;. If relative... but target relative resolved against dirname of path which is absolute presumably (path may be relative too?). Let&#x27;s handle: if path is relative, dirname may be relative; then result relative. But the check &quot;fuori da /backup&quot; — a relative path is not under /backup, so it&#x27;d be printed. Hmm. Let&#x27;s just handle generally: resolve relative target against dirname of path; if that dirname is relative, result stays relative.
+
+Actually maybe simpler: if path is not absolute, treat dirname as given. Let&#x27;s just do lexical.
+
+Malformed lines: fewer or more than 2 tab-separated fields, empty path or empty target. Also maybe skip lines with leading/trailing whitespace? Keep simple: require exactly 2 non-empty fields separated by tab. Also strip CR.
+
+Sorting: use sort. Print sorted paths. Use LC_ALL=C sort for deterministic.
+
+Let&#x27;s write:
+
+#!/usr/bin/env bash
+set -uo pipefail
+
+normalize() {
+  local p=&quot;$1&quot; abs=0
+  [[ $p == /* ]] &amp;&amp; abs=1
+  local -a out=()
+  local IFS=&#x27;/&#x27;
+  local -a segs
+  read -r -a segs &lt;&lt;&lt; &quot;$p&quot;   # careful: read -a with IFS=&#x27;/&#x27; splits on &#x27;/&#x27;
+  ...
+}
+
+Hmm, `read -r -a segs &lt;&lt;&lt; &quot;$p&quot;` with IFS=&#x27;/&#x27; — but read reads a line; here-string appends newline. With IFS=&#x27;/&#x27;, the newline is not in IFS so it stays part of last field? Actually read strips the trailing newline as line terminator. Yes, read reads until newline; the newline is the delimiter and removed. So segs gets fields split by &#x27;/&#x27;. Good. But leading empty field for absolute path: &quot;/a/b&quot; splits into &quot;&quot; &quot;a&quot; &quot;b&quot;. Fine, we skip empties.
+
+Careful: IFS whitespace trimming — with IFS=&#x27;/&#x27;, only &#x27;/&#x27; is IFS, so no trimming of spaces. Good.
+
+Then:
+
+local -a out=()
+for s in &quot;${segs[@]}&quot;; do
+  case &quot;$s&quot; in
+    &#x27;&#x27;|.) ;;
+    ..) if ((${#out[@]})); then unset &#x27;out[-1]&#x27;; out=(&quot;${out[@]}&quot;); fi ;;
+    *) out+=(&quot;$s&quot;) ;;
+  esac
+done
+
+Note: unset &#x27;out[-1]&#x27; works in bash 4.3+. Then reassign to compact. Actually after unset, &quot;${out[@]}&quot; with holes — array expansion skips unset elements, so out=(&quot;${out[@]}&quot;) compacts. Good.
+
+Result: if abs, &quot;/&quot; + join; else join (or &quot;.&quot; if empty).
+
+Then check: case &quot;$res&quot; in /backup|/backup/*) inside ;; *) outside ;; esac.
+
+Wait: /backup2 doesn&#x27;t match /backup/* nor /backup, so it&#x27;s outside → printed. Good.
+
+Also target could be like &quot;/backup/../etc&quot; → normalizes to /etc → outside. Good.
+
+Also target &quot;/backup/&quot; → /backup → inside.
+
+Edge: target relative like &quot;foo/../bar&quot; resolved against dirname of path.
+
+Path field: use as-is for output. Should we normalize path? &quot;stampa path ordinati&quot; — print the path as given. I&#x27;ll print as given (maybe strip trailing whitespace? no).
+
+Malformed: line with more than 2 fields → ignore. Use IFS=$&#x27;\t&#x27; read -r path target extra; if [[ -n $extra ]] → malformed. Also if path or target empty → malformed. Also strip trailing \r.
+
+Also handle lines that are empty → skip.
+
+Also maybe target containing spaces is fine.
+
+Output sorted unique? &quot;stampa path ordinati&quot; — just sorted. I&#x27;ll dedupe? Not specified; keep duplicates? Hmm. I&#x27;d sort without dedupe... Actually duplicates could arise from duplicate input lines. I&#x27;ll not dedupe to be safe? Many such tasks expect sorted unique. Ambiguous. I&#x27;ll print sorted, keeping duplicates removed? Let me think: &quot;stampa path ordinati se target normalizzato lessicalmente è fuori da /backup&quot; — just print matching paths sorted. I&#x27;ll dedupe with sort -u? Risky either way. I&#x27;ll keep duplicates (no -u) since dedupe isn&#x27;t requested. Hmm, but a typical audit... I&#x27;ll go without -u.
+
+Actually, let me reconsider: safer to output each matching input line&#x27;s path, sorted. Yes.
+
+Write script:
+
+#!/usr/bin/env bash
+set -u
+LC_ALL=C
+export LC_ALL
+
+main() {
+  local line path target extra res
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$&#x27;\r&#x27;}
+    [[ -z $line ]] &amp;&amp; continue
+    IFS=$&#x27;\t&#x27; read -r path target extra &lt;&lt;&lt; &quot;$line&quot;
+    [[ -n ${extra:-} ]] &amp;&amp; continue
+    [[ -z ${path:-} || -z ${target:-} ]] &amp;&amp; continue
+    # ignore whitespace-only? maybe
+    res=$(normalize &quot;$target&quot; &quot;$(dirname_of &quot;$path&quot;)&quot;)
+    ...
+  done
+}
+
+dirname: use bash parameter expansion: d=${path%/*}; if no &#x27;/&#x27;, d=&quot;.&quot;; if path ends with &#x27;/&#x27;, strip trailing slashes first. Let&#x27;s implement:
+
+dir_of() {
+  local p=&quot;$1&quot;
+  p=&quot;${p%/}&quot;   # strip trailing slashes (only one; use loop)
+  while [[ $p == */* &amp;&amp; -n ... ]]
+}
+
+Simpler: use `dirname` command? Standard tool available. But dirname on &quot;foo&quot; gives &quot;.&quot;. Fine. Use command substitution — but that&#x27;s a subprocess per line; fine.
+
+Actually pure bash: 
+dir_of() {
+  local p=$1
+  while [[ $p == */ ]]; do p=${p%/}; done
+  [[ $p == */* ]] || { printf &#x27;.&#x27;; return; }
+  printf &#x27;%s&#x27; &quot;${p%/*}&quot;
+}
+
+Hmm if p = &quot;/foo&quot; → after strip trailing, p=&quot;/foo&quot;, contains &#x27;/&#x27;, so &quot;${p%/*}&quot; = &quot;&quot; → dirname should be &quot;/&quot;. Handle: if result empty → &quot;/&quot;.
+
+Then resolve: if target absolute → normalize target alone. Else → normalize &quot;$dir/$target&quot; but careful: dir may be &quot;.&quot; and target &quot;x&quot; → &quot;./x&quot; → normalize → &quot;x&quot;. Good. If dir=&quot;/&quot; and target &quot;x&quot; → &quot;//x&quot; → normalize → &quot;/x&quot;. Good.
+
+Then check inside.
+
+Let me write the whole thing with a function that outputs.
+
+Also should we handle the case where path itself is relative and target relative → result relative → outside /backup → printed. Fine.
+
+Let me also consider: should the check be on the normalized target only, or should path matter? Only target.
+
+Write final script.
+
+Also &quot;Ignora righe malformate&quot; — also lines where fields contain leading/trailing spaces? Not malformed. Keep.
+
+Maybe also skip lines where path or target is &quot;-&quot;? No.
+
+Final code:
+
+```bash
+#!/usr/bin/env bash
+# audit-symlink.sh — legge TSV path&lt;TAB&gt;target da stdin, stampa i path (ordinati)
+# il cui target, normalizzato lessicalmente, cade fuori da /backup.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+dir_of() {
+  local p=$1
+  while [[ ${#p} -gt 1 &amp;&amp; $p == */ ]]; do p=${p%/}; done
+  if [[ $p == */* ]]; then
+    p=${p%/*}
+    [[ -n $p ]] &amp;&amp; printf &#x27;%s&#x27; &quot;$p&quot; || printf &#x27;/&#x27;
+  else
+    printf &#x27;.&#x27;
+  fi
+}
+```
+
+Careful with `[[ -n $p ]] &amp;&amp; printf ... || printf &#x27;/&#x27;` — fine but let&#x27;s use if.
+
+normalize():
+
+```bash
+normalize() {
+  local p=$1 abs=0
+  local -a segs out=()
+  if [[ $p == /* ]]; then abs=1; fi
+  local IFS=&#x27;/&#x27;
+  read -r -a segs &lt;&lt;&lt; &quot;$p&quot;
+  local s
+  for s in ${segs[@]+&quot;${segs[@]}&quot;}; do
+    case $s in
+      &#x27;&#x27;|&#x27;.&#x27;) ;;
+      &#x27;..&#x27;) if ((${#out[@]})); then unset &#x27;out[-1]&#x27;; out=(&quot;${out[@]}&quot;); fi ;;
+      *) out+=(&quot;$s&quot;) ;;
+    esac
+  done
+  local IFS=&#x27;/&#x27;
+  local joined
+  joined=${out[*]}
+  if (( abs )); then
+    if (( ${#out[@]} )); then printf &#x27;/%s&#x27; &quot;$joined&quot;; else printf &#x27;/&#x27;; fi
+  else
+    if (( ${#out[@]} )); then printf &#x27;%s&#x27; &quot;$joined&quot;; else printf &#x27;.&#x27;; fi
+  fi
+}
+```
+
+Note: `local IFS=&#x27;/&#x27;` then `read -r -a segs &lt;&lt;&lt; &quot;$p&quot;` — read splits on IFS=&#x27;/&#x27;. But careful: read with IFS not containing whitespace doesn&#x27;t strip leading/trailing. Good.
+
+Wait: `read -r -a segs &lt;&lt;&lt; &quot;$p&quot;` — here-string adds newline; read stops at newline. Good.
+
+But there&#x27;s a subtlety: if p contains backslash, -r prevents interpretation. Good.
+
+Also `out=(&quot;${out[@]}&quot;)` after unset — with set -u and empty array, &quot;${out[@]}&quot; on empty array under set -u in bash 4.4+ is fine. Bash 5.1 fine.
+
+Then main loop:
+
+```bash
+out_paths=()
+while IFS= read -r line || [[ -n $line ]]; do
+  line=${line%$&#x27;\r&#x27;}
+  [[ -z $line ]] &amp;&amp; continue
+  IFS=$&#x27;\t&#x27; read -r f1 f2 f3 rest &lt;&lt;&lt; &quot;$line&quot;
+  ...
+```
+
+Hmm, using `read -r path target extra` with IFS=$&#x27;\t&#x27;: extra captures the remainder including tabs. If line has 3 fields, extra non-empty → malformed. But if line is &quot;a\tb\t&quot; (trailing tab), extra = &quot;&quot; → would be accepted as 2 fields. Edge case; check with a count instead:
+
+count fields: use awk? Simpler: 
+```
+IFS=$&#x27;\t&#x27; read -r -a fields &lt;&lt;&lt; &quot;$line&quot;
+(( ${#fields[@]} == 2 )) || continue
+path=${fields[0]}; target=${fields[1]}
+[[ -n $path &amp;&amp; -n $target ]] || continue
+```
+But read -a with IFS=$&#x27;\t&#x27; — trailing empty fields: &quot;a\tb\t&quot; → fields = (a b &quot;&quot;)? Actually read -a: trailing IFS char... With IFS being non-whitespace, &quot;a\tb\t&quot; splits into &quot;a&quot;,&quot;b&quot;,&quot;&quot; I think. Let&#x27;s not worry.
+
+Hmm, but read -a with IFS=$&#x27;\t&#x27; and a line &quot;a\tb&quot; gives 2 fields. Good.
+
+Also should we reject fields that are only whitespace? Let&#x27;s reject if path or target is empty after stripping? Keep simple: reject empty.
+
+Then:
+
+```
+  if [[ $target == /* ]]; then
+    norm=$(normalize &quot;$target&quot;)
+  else
+    d=$(dir_of &quot;$path&quot;)
+    norm=$(normalize &quot;$d/$target&quot;)
+  fi
+  case $norm in
+    /backup|/backup/*) : ;;   # dentro: non stampare
+    *) out_paths+=(&quot;$path&quot;) ;;
+  esac
+```
+
+Wait: normalize &quot;$d/$target&quot; where d=&quot;.&quot; and target=&quot;x&quot; → &quot;./x&quot; → &quot;x&quot;. Good. Where d=&quot;/&quot; → &quot;//x&quot; → &quot;/x&quot;. Good.
+
+Then output:
+
+```
+if ((${#out_paths[@]})); then
+  printf &#x27;%s\n&#x27; &quot;${out_paths[@]}&quot; | sort
+fi
+```
+
+sort with LC_ALL=C. Good.
+
+Also handle: what if target is exactly &quot;/backup&quot; → inside. &quot;/backup/..&quot; → &quot;/&quot; → outside. Good.
+
+One more consideration: should the check also treat &quot;/backup&quot; prefix like &quot;/backupfoo&quot;? case /backup/* doesn&#x27;t match &quot;/backupfoo&quot;. Good.
+
+Also maybe target could be a path with trailing slash &quot;/backup/&quot; → normalize → &quot;/backup&quot; → inside. Good.
+
+Let me also consider whether the script should handle input where path field might be quoted etc. No.
+
+Also &quot;Simula un audit symlink senza accedere a filesystem&quot; — pure lexical, no filesystem access. Our script doesn&#x27;t touch FS. Good.
+
+Add a note: don&#x27;t use realpath since it may resolve symlinks.
+
+Final answer: single code block with bash.
+
+Let me write it carefully and test mentally.
+
+Test: input &quot;data/link\t../etc/passwd&quot; → path=data/link, dir=data, target relative → &quot;data/../etc/passwd&quot; → normalize: segs: &quot;&quot;, &quot;data&quot;, &quot;..&quot;, &quot;etc&quot;, &quot;passwd&quot; → out: data → .. pops → etc, passwd → &quot;etc/passwd&quot; relative → outside → print &quot;data/link&quot;. Good.
+
+Input &quot;/a/b\t/backup/x&quot; → inside → not printed.
+Input &quot;/a/b\t/backup2/x&quot; → outside → printed.
+
+Sorting: LC_ALL=C sort.
+
+Edge: line with only path and no tab → fields count 1 → skip.
+
+Also handle possible leading BOM? skip.
+
+Write final.
+
+One more: `read -r -a fields &lt;&lt;&lt; &quot;$line&quot;` — if line contains no tab, fields has 1 element. Good.
+
+Also need to handle the case where the line has trailing whitespace? Not malformed.
+
+Also: what about lines where path is &quot;-&quot;? fine.
+
+I&#x27;ll also guard: if path or target contains a newline — impossible.
+
+Final script.</pre><h3>Code</h3><pre>#!/usr/bin/env bash
+#
+# audit-symlink.sh
+#
+# Input : TSV su stdin  -&gt;  &lt;path&gt;\t&lt;target&gt;   (target assoluto o relativo)
+# Output: stdout        -&gt;  gli &lt;path&gt; (ordinati, LC_ALL=C) il cui target,
+#                           normalizzato LESSICALMENTE (nessun accesso al
+#                           filesystem, nessun realpath, nessun symlink
+#                           seguito), cade FUORI da /backup.
+#                           /backup e /backup/... sono &quot;dentro&quot;;
+#                           /backup2, /backupx, /etc, ... sono &quot;fuori&quot;.
+# Le righe malformate (numero di campi != 2, campi vuoti, righe vuote)
+# vengono ignorate.
+
+set -u
+LC_ALL=C
+export LC_ALL
+
+# dirname senza toccare il filesystem
+dir_of() {
+    local p=$1
+    while (( ${#p} &gt; 1 )) &amp;&amp; [[ $p == */ ]]; do
+        p=${p%/}
+    done
+    if [[ $p == */* ]]; then
+        p=${p%/*}
+        if [[ -n $p ]]; then
+            printf &#x27;%s&#x27; &quot;$p&quot;
+        else
+            printf &#x27;/&#x27;
+        fi
+    else
+        printf &#x27;.&#x27;
+    fi
+}
+
+# normalizzazione lessicale: collassa &#x27;//&#x27; &#x27;.&#x27; e &#x27;..&#x27; (i &#x27;..&#x27; fuori dalla
+# radice restano alla radice per i percorsi assoluti, spariscono per i relativi)
+normalize() {
+    local p=$1 abs=0 s joined
+    local -a segs=() out=()
+
+    [[ $p == /* ]] &amp;&amp; abs=1
+
+    local IFS=$&#x27;/&#x27;
+    read -r -a segs &lt;&lt;&lt; &quot;$p&quot;
+
+    for s in ${segs[@]+&quot;${segs[@]}&quot;}; do
+        case $s in
+            &#x27;&#x27;|&#x27;.&#x27;)
+                ;;
+            &#x27;..&#x27;)
+                if (( ${#out[@]} &gt; 0 )); then
+                    unset &#x27;out[-1]&#x27;
+                    out=(${out[@]+&quot;${out[@]}&quot;})
+                fi
+                ;;
+            *)
+                out+=(&quot;$s&quot;)
+                ;;
+        esac
+    done
+
+    joined=${out[*]-}
+    if (( abs )); then
+        if (( ${#out[@]} &gt; 0 )); then printf &#x27;/%s&#x27; &quot;$joined&quot;; else printf &#x27;/&#x27;; fi
+    else
+        if (( ${#out[@]} &gt; 0 )); then printf &#x27;%s&#x27; &quot;$joined&quot;; else printf &#x27;.&#x27;; fi
+    fi
+}
+
+hits=()
+line=&quot;&quot; path=&quot;&quot; target=&quot;&quot; norm=&quot;&quot; d=&quot;&quot;
+
+while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$&#x27;\r&#x27;}
+    [[ -z $line ]] &amp;&amp; continue
+
+    local_fields=()
+    IFS=$&#x27;\t&#x27; read -r -a local_fields &lt;&lt;&lt; &quot;$line&quot;
+    (( ${#local_fields[@]} == 2 )) || continue
+
+    path=${local_fields[0]}
+    target=${local_fields[1]}
+    [[ -n $path &amp;&amp; -n $target ]] || continue
+
+    if [[ $target == /* ]]; then
+        norm=$(normalize &quot;$target&quot;)
+    else
+        d=$(dir_of &quot;$path&quot;)
+        norm=$(normalize &quot;$d/$target&quot;)
+    fi
+
+    case $norm in
+        /backup|/backup/*)
+            : ;;                      # dentro /backup -&gt; non stampare
+        *)
+            hits+=(&quot;$path&quot;)           # fuori da /backup -&gt; stampare
+            ;;
+    esac
+done
+
+if (( ${#hits[@]} &gt; 0 )); then
+    printf &#x27;%s\n&#x27; &quot;${hits[@]}&quot; | sort
+fi
+
+exit 0
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: true,
+    &quot;passed_tests&quot;: 3,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.20151758100109873,
+        &quot;actual&quot;: &quot;/backup/a\n/backup/c\n&quot;
+      },
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.27830137300043134,
+        &quot;actual&quot;: &quot;/backup/d/c\n&quot;
+      },
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.24854204899747856,
+        &quot;actual&quot;: &quot;&quot;
+      }
+    ],
+    &quot;score&quot;: 100.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 60.0,
+      &quot;edge&quot;: 15.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 5
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 178,
+      &quot;completion_tokens&quot;: 4178,
+      &quot;total_tokens&quot;: 4356
+    },
+    &quot;timings&quot;: {
+      &quot;prompt_per_second&quot;: 18.557582192350402,
+      &quot;predicted_per_second&quot;: 24.65553932591817,
+      &quot;source&quot;: &quot;client stream estimate&quot;,
+      &quot;colibri_profile&quot;: {
+        &quot;wall_s&quot;: 179.023,
+        &quot;prompt_tokens&quot;: 178,
+        &quot;completion_tokens&quot;: 4178,
+        &quot;expert_disk_s&quot;: 42.552,
+        &quot;expert_wait_s&quot;: 42.552,
+        &quot;expert_matmul_s&quot;: 48.328,
+        &quot;attention_s&quot;: 0.0,
+        &quot;lm_head_s&quot;: 0.001,
+        &quot;forwards&quot;: 3979
+      }
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 179.11253447000126,
+    &quot;ttft&quot;: 9.591766759000166,
+    &quot;prompt_tokens&quot;: 178,
+    &quot;completion_tokens&quot;: 4178,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 18.557582192350402,
+    &quot;generation_tps&quot;: 24.65553932591817,
+    &quot;estimated_generation_tps&quot;: 24.65553932591817,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 7327.0,
+    &quot;peak_ram_mib&quot;: 21765,
+    &quot;peak_gpu_temp&quot;: 65.03,
+    &quot;peak_gpu_watts&quot;: 35.08,
+    &quot;peak_gpu_util&quot;: 100.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797622013.405524,
+    &quot;ram_available_mib&quot;: 10489,
+    &quot;ram_used_mib&quot;: 20591,
+    &quot;swap_used_mib&quot;: 1326,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 7019.0,
+    &quot;vram_free_mib&quot;: 750.0,
+    &quot;gpu_temp&quot;: 60.47,
+    &quot;gpu_watts&quot;: 16.3,
+    &quot;gpu_sm_mhz&quot;: 2010.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6957016,
+      1105,
+      616280,
+      54242392,
+      803932,
+      265747,
+      123537,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863434,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622015.4568594,
+    &quot;ram_available_mib&quot;: 9871,
+    &quot;ram_used_mib&quot;: 21209,
+    &quot;swap_used_mib&quot;: 1326,
+    &quot;gpu_util&quot;: 91.0,
+    &quot;vram_used_mib&quot;: 7063.0,
+    &quot;vram_free_mib&quot;: 706.0,
+    &quot;gpu_temp&quot;: 62.91,
+    &quot;gpu_watts&quot;: 33.81,
+    &quot;gpu_sm_mhz&quot;: 2572.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6958156,
+      1105,
+      616524,
+      54244437,
+      804310,
+      265866,
+      123546,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863434,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622017.514395,
+    &quot;ram_available_mib&quot;: 10562,
+    &quot;ram_used_mib&quot;: 20518,
+    &quot;swap_used_mib&quot;: 1326,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 7063.0,
+    &quot;vram_free_mib&quot;: 706.0,
+    &quot;gpu_temp&quot;: 62.5,
+    &quot;gpu_watts&quot;: 34.84,
+    &quot;gpu_sm_mhz&quot;: 2437.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6959097,
+      1105,
+      616850,
+      54246847,
+      804539,
+      265979,
+      123556,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863459,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622019.5558398,
+    &quot;ram_available_mib&quot;: 10614,
+    &quot;ram_used_mib&quot;: 20466,
+    &quot;swap_used_mib&quot;: 1326,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 7063.0,
+    &quot;vram_free_mib&quot;: 706.0,
+    &quot;gpu_temp&quot;: 62.84,
+    &quot;gpu_watts&quot;: 34.62,
+    &quot;gpu_sm_mhz&quot;: 2467.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6959901,
+      1105,
+      617109,
+      54249388,
+      804811,
+      266078,
+      123564,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863463,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622021.605476,
+    &quot;ram_available_mib&quot;: 10618,
+    &quot;ram_used_mib&quot;: 20462,
+    &quot;swap_used_mib&quot;: 1326,
+    &quot;gpu_util&quot;: 100.0,
+    &quot;vram_used_mib&quot;: 7063.0,
+    &quot;vram_free_mib&quot;: 706.0,
+    &quot;gpu_temp&quot;: 62.97,
+    &quot;gpu_watts&quot;: 34.74,
+    &quot;gpu_sm_mhz&quot;: 2460.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6960480,
+      1105,
+      617295,
+      54252442,
+      804952,
+      266136,
+      123570,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863555,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622023.6589134,
+    &quot;ram_available_mib&quot;: 10647,
+    &quot;ram_used_mib&quot;: 20433,
+    &quot;swap_used_mib&quot;: 1326,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 62.72,
+    &quot;gpu_watts&quot;: 34.7,
+    &quot;gpu_sm_mhz&quot;: 1965.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6961669,
+      1105,
+      617429,
+      54254874,
+      805161,
+      266186,
+      123577,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863570,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622025.7075167,
+    &quot;ram_available_mib&quot;: 10535,
+    &quot;ram_used_mib&quot;: 20545,
+    &quot;swap_used_mib&quot;: 1325,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.12,
+    &quot;gpu_watts&quot;: 34.89,
+    &quot;gpu_sm_mhz&quot;: 2002.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6964164,
+      1105,
+      617535,
+      54256169,
+      805242,
+      266214,
+      123583,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863715,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622027.7558188,
+    &quot;ram_available_mib&quot;: 10226,
+    &quot;ram_used_mib&quot;: 20854,
+    &quot;swap_used_mib&quot;: 1325,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.06,
+    &quot;gpu_watts&quot;: 34.8,
+    &quot;gpu_sm_mhz&quot;: 2107.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6967021,
+      1105,
+      617681,
+      54257091,
+      805302,
+      266246,
+      123591,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863767,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622029.8118188,
+    &quot;ram_available_mib&quot;: 9663,
+    &quot;ram_used_mib&quot;: 21417,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.06,
+    &quot;gpu_watts&quot;: 34.83,
+    &quot;gpu_sm_mhz&quot;: 2152.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6969999,
+      1105,
+      617890,
+      54257841,
+      805381,
+      266280,
+      123598,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863933,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622031.8676138,
+    &quot;ram_available_mib&quot;: 9428,
+    &quot;ram_used_mib&quot;: 21652,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.09,
+    &quot;gpu_watts&quot;: 34.86,
+    &quot;gpu_sm_mhz&quot;: 1972.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6972949,
+      1105,
+      618080,
+      54258650,
+      805446,
+      266314,
+      123605,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863960,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622033.9214413,
+    &quot;ram_available_mib&quot;: 9558,
+    &quot;ram_used_mib&quot;: 21522,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.25,
+    &quot;gpu_watts&quot;: 34.69,
+    &quot;gpu_sm_mhz&quot;: 1920.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6975766,
+      1105,
+      618218,
+      54259606,
+      805539,
+      266345,
+      123610,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863970,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622035.9679208,
+    &quot;ram_available_mib&quot;: 9577,
+    &quot;ram_used_mib&quot;: 21503,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 89.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.09,
+    &quot;gpu_watts&quot;: 34.77,
+    &quot;gpu_sm_mhz&quot;: 1980.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6978581,
+      1105,
+      618329,
+      54260567,
+      805622,
+      266379,
+      123616,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863976,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622038.0210273,
+    &quot;ram_available_mib&quot;: 9458,
+    &quot;ram_used_mib&quot;: 21622,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.03,
+    &quot;gpu_watts&quot;: 34.76,
+    &quot;gpu_sm_mhz&quot;: 1950.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6981531,
+      1105,
+      618511,
+      54261328,
+      805723,
+      266416,
+      123623,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1863998,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622040.076932,
+    &quot;ram_available_mib&quot;: 9315,
+    &quot;ram_used_mib&quot;: 21765,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 89.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.53,
+    &quot;gpu_watts&quot;: 34.77,
+    &quot;gpu_sm_mhz&quot;: 1905.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6984529,
+      1105,
+      618647,
+      54262125,
+      805800,
+      266451,
+      123629,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864017,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622042.1373484,
+    &quot;ram_available_mib&quot;: 9363,
+    &quot;ram_used_mib&quot;: 21717,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.03,
+    &quot;gpu_watts&quot;: 34.85,
+    &quot;gpu_sm_mhz&quot;: 1807.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6987368,
+      1105,
+      618746,
+      54263128,
+      805876,
+      266480,
+      123635,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864019,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622044.1937869,
+    &quot;ram_available_mib&quot;: 9345,
+    &quot;ram_used_mib&quot;: 21735,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 62.94,
+    &quot;gpu_watts&quot;: 34.71,
+    &quot;gpu_sm_mhz&quot;: 1860.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6990381,
+      1105,
+      618880,
+      54263931,
+      805934,
+      266514,
+      123641,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864021,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622046.2461672,
+    &quot;ram_available_mib&quot;: 9362,
+    &quot;ram_used_mib&quot;: 21718,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 62.97,
+    &quot;gpu_watts&quot;: 34.75,
+    &quot;gpu_sm_mhz&quot;: 1837.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6993278,
+      1105,
+      618984,
+      54264857,
+      806013,
+      266544,
+      123647,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864028,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622048.2940462,
+    &quot;ram_available_mib&quot;: 9369,
+    &quot;ram_used_mib&quot;: 21711,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 62.91,
+    &quot;gpu_watts&quot;: 34.51,
+    &quot;gpu_sm_mhz&quot;: 1777.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6995625,
+      1105,
+      619058,
+      54266245,
+      806175,
+      266571,
+      123653,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864029,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622050.3443854,
+    &quot;ram_available_mib&quot;: 9411,
+    &quot;ram_used_mib&quot;: 21669,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.06,
+    &quot;gpu_watts&quot;: 34.89,
+    &quot;gpu_sm_mhz&quot;: 1927.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      6998190,
+      1105,
+      619126,
+      54267495,
+      806278,
+      266597,
+      123658,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864029,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622052.402092,
+    &quot;ram_available_mib&quot;: 9535,
+    &quot;ram_used_mib&quot;: 21545,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.53,
+    &quot;gpu_watts&quot;: 34.64,
+    &quot;gpu_sm_mhz&quot;: 1957.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7000876,
+      1105,
+      619225,
+      54268621,
+      806371,
+      266625,
+      123664,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864030,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622054.461452,
+    &quot;ram_available_mib&quot;: 9586,
+    &quot;ram_used_mib&quot;: 21494,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 7127.0,
+    &quot;vram_free_mib&quot;: 642.0,
+    &quot;gpu_temp&quot;: 63.22,
+    &quot;gpu_watts&quot;: 34.7,
+    &quot;gpu_sm_mhz&quot;: 1935.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7003561,
+      1105,
+      619314,
+      54269745,
+      806472,
+      266652,
+      123670,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864030,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622056.5150428,
+    &quot;ram_available_mib&quot;: 9632,
+    &quot;ram_used_mib&quot;: 21448,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.38,
+    &quot;gpu_watts&quot;: 34.59,
+    &quot;gpu_sm_mhz&quot;: 2047.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7006051,
+      1105,
+      619523,
+      54270821,
+      806593,
+      266781,
+      123675,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864046,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622058.571119,
+    &quot;ram_available_mib&quot;: 9688,
+    &quot;ram_used_mib&quot;: 21392,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.09,
+    &quot;gpu_watts&quot;: 34.83,
+    &quot;gpu_sm_mhz&quot;: 1897.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7008552,
+      1105,
+      619596,
+      54272123,
+      806699,
+      266809,
+      123682,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864047,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622060.6158378,
+    &quot;ram_available_mib&quot;: 9684,
+    &quot;ram_used_mib&quot;: 21396,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.12,
+    &quot;gpu_watts&quot;: 34.74,
+    &quot;gpu_sm_mhz&quot;: 1950.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7011172,
+      1105,
+      619691,
+      54273227,
+      806833,
+      266843,
+      123688,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864048,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622062.6682749,
+    &quot;ram_available_mib&quot;: 9688,
+    &quot;ram_used_mib&quot;: 21392,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.12,
+    &quot;gpu_watts&quot;: 34.74,
+    &quot;gpu_sm_mhz&quot;: 1912.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7013740,
+      1105,
+      619771,
+      54274425,
+      806968,
+      266871,
+      123694,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864048,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622064.7216063,
+    &quot;ram_available_mib&quot;: 9675,
+    &quot;ram_used_mib&quot;: 21405,
+    &quot;swap_used_mib&quot;: 1324,
+    &quot;gpu_util&quot;: 90.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.31,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1957.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7016308,
+      1105,
+      619849,
+      54275657,
+      807072,
+      266898,
+      123700,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864051,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622066.7726629,
+    &quot;ram_available_mib&quot;: 9747,
+    &quot;ram_used_mib&quot;: 21333,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.41,
+    &quot;gpu_watts&quot;: 34.55,
+    &quot;gpu_sm_mhz&quot;: 1770.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7018798,
+      1105,
+      619933,
+      54276966,
+      807184,
+      266924,
+      123705,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864255,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622068.820682,
+    &quot;ram_available_mib&quot;: 9861,
+    &quot;ram_used_mib&quot;: 21219,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.28,
+    &quot;gpu_watts&quot;: 34.91,
+    &quot;gpu_sm_mhz&quot;: 1777.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7021145,
+      1105,
+      619988,
+      54278398,
+      807340,
+      266947,
+      123711,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864270,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622070.8723369,
+    &quot;ram_available_mib&quot;: 9892,
+    &quot;ram_used_mib&quot;: 21188,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 91.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 62.97,
+    &quot;gpu_watts&quot;: 34.83,
+    &quot;gpu_sm_mhz&quot;: 1822.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7023518,
+      1105,
+      620054,
+      54279844,
+      807462,
+      266966,
+      123716,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864270,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622072.9270408,
+    &quot;ram_available_mib&quot;: 9905,
+    &quot;ram_used_mib&quot;: 21175,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 89.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.09,
+    &quot;gpu_watts&quot;: 34.68,
+    &quot;gpu_sm_mhz&quot;: 1845.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7025904,
+      1105,
+      620110,
+      54281304,
+      807573,
+      266986,
+      123721,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864271,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622074.9810984,
+    &quot;ram_available_mib&quot;: 9926,
+    &quot;ram_used_mib&quot;: 21154,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7129.0,
+    &quot;vram_free_mib&quot;: 640.0,
+    &quot;gpu_temp&quot;: 63.12,
+    &quot;gpu_watts&quot;: 34.92,
+    &quot;gpu_sm_mhz&quot;: 2092.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7028173,
+      1105,
+      620173,
+      54282798,
+      807744,
+      267008,
+      123727,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864272,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622077.0300915,
+    &quot;ram_available_mib&quot;: 9932,
+    &quot;ram_used_mib&quot;: 21148,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 79.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.41,
+    &quot;gpu_watts&quot;: 34.7,
+    &quot;gpu_sm_mhz&quot;: 2115.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7030463,
+      1105,
+      620233,
+      54284307,
+      807874,
+      267031,
+      123734,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864272,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622079.0788372,
+    &quot;ram_available_mib&quot;: 9941,
+    &quot;ram_used_mib&quot;: 21139,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.38,
+    &quot;gpu_watts&quot;: 34.81,
+    &quot;gpu_sm_mhz&quot;: 2175.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7032693,
+      1105,
+      620301,
+      54285846,
+      808026,
+      267054,
+      123740,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864272,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622081.128869,
+    &quot;ram_available_mib&quot;: 9913,
+    &quot;ram_used_mib&quot;: 21167,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.69,
+    &quot;gpu_watts&quot;: 34.77,
+    &quot;gpu_sm_mhz&quot;: 2002.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7035034,
+      1105,
+      620361,
+      54287310,
+      808152,
+      267077,
+      123745,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622083.181525,
+    &quot;ram_available_mib&quot;: 9939,
+    &quot;ram_used_mib&quot;: 21141,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.38,
+    &quot;gpu_watts&quot;: 34.67,
+    &quot;gpu_sm_mhz&quot;: 1995.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7037432,
+      1105,
+      620415,
+      54288738,
+      808270,
+      267101,
+      123751,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622085.2343147,
+    &quot;ram_available_mib&quot;: 9951,
+    &quot;ram_used_mib&quot;: 21129,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.53,
+    &quot;gpu_watts&quot;: 34.98,
+    &quot;gpu_sm_mhz&quot;: 1785.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7039879,
+      1105,
+      620474,
+      54290141,
+      808367,
+      267123,
+      123756,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622087.2878206,
+    &quot;ram_available_mib&quot;: 9951,
+    &quot;ram_used_mib&quot;: 21129,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.44,
+    &quot;gpu_watts&quot;: 34.85,
+    &quot;gpu_sm_mhz&quot;: 1890.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7042347,
+      1105,
+      620533,
+      54291523,
+      808463,
+      267144,
+      123761,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622089.3513796,
+    &quot;ram_available_mib&quot;: 9935,
+    &quot;ram_used_mib&quot;: 21145,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.44,
+    &quot;gpu_watts&quot;: 34.65,
+    &quot;gpu_sm_mhz&quot;: 2122.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7044700,
+      1105,
+      620685,
+      54292873,
+      808558,
+      267249,
+      123766,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622091.4015148,
+    &quot;ram_available_mib&quot;: 9936,
+    &quot;ram_used_mib&quot;: 21144,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 92.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.56,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1860.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7047089,
+      1105,
+      620762,
+      54294284,
+      808664,
+      267286,
+      123771,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622093.4524972,
+    &quot;ram_available_mib&quot;: 9908,
+    &quot;ram_used_mib&quot;: 21172,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.66,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1807.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7049604,
+      1105,
+      620817,
+      54295650,
+      808738,
+      267306,
+      123776,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622095.5008373,
+    &quot;ram_available_mib&quot;: 9903,
+    &quot;ram_used_mib&quot;: 21177,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.47,
+    &quot;gpu_watts&quot;: 34.9,
+    &quot;gpu_sm_mhz&quot;: 1890.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7052121,
+      1105,
+      620875,
+      54296995,
+      808818,
+      267327,
+      123781,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622097.5532725,
+    &quot;ram_available_mib&quot;: 9895,
+    &quot;ram_used_mib&quot;: 21185,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7261.0,
+    &quot;vram_free_mib&quot;: 508.0,
+    &quot;gpu_temp&quot;: 63.59,
+    &quot;gpu_watts&quot;: 34.72,
+    &quot;gpu_sm_mhz&quot;: 1822.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7054577,
+      1105,
+      620938,
+      54298386,
+      808915,
+      267349,
+      123787,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622099.6024158,
+    &quot;ram_available_mib&quot;: 9917,
+    &quot;ram_used_mib&quot;: 21163,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.66,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 2310.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7056922,
+      1105,
+      620999,
+      54299807,
+      809068,
+      267373,
+      123792,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622101.6504054,
+    &quot;ram_available_mib&quot;: 9932,
+    &quot;ram_used_mib&quot;: 21148,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.78,
+    &quot;gpu_watts&quot;: 34.87,
+    &quot;gpu_sm_mhz&quot;: 1957.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7059262,
+      1105,
+      621068,
+      54301247,
+      809200,
+      267397,
+      123798,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622103.6991966,
+    &quot;ram_available_mib&quot;: 9937,
+    &quot;ram_used_mib&quot;: 21143,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 98.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.72,
+    &quot;gpu_watts&quot;: 34.92,
+    &quot;gpu_sm_mhz&quot;: 1800.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7061621,
+      1105,
+      621123,
+      54302682,
+      809334,
+      267423,
+      123803,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622105.7509394,
+    &quot;ram_available_mib&quot;: 9940,
+    &quot;ram_used_mib&quot;: 21140,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.75,
+    &quot;gpu_watts&quot;: 34.78,
+    &quot;gpu_sm_mhz&quot;: 1755.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7063924,
+      1105,
+      621188,
+      54304144,
+      809488,
+      267448,
+      123809,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622107.8048048,
+    &quot;ram_available_mib&quot;: 9936,
+    &quot;ram_used_mib&quot;: 21144,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.91,
+    &quot;gpu_watts&quot;: 34.84,
+    &quot;gpu_sm_mhz&quot;: 1972.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7066311,
+      1105,
+      621249,
+      54305579,
+      809599,
+      267472,
+      123814,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622109.8562324,
+    &quot;ram_available_mib&quot;: 9945,
+    &quot;ram_used_mib&quot;: 21135,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.78,
+    &quot;gpu_watts&quot;: 34.74,
+    &quot;gpu_sm_mhz&quot;: 1890.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7068663,
+      1105,
+      621308,
+      54306998,
+      809739,
+      267500,
+      123821,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622111.906086,
+    &quot;ram_available_mib&quot;: 9944,
+    &quot;ram_used_mib&quot;: 21136,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 98.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.94,
+    &quot;gpu_watts&quot;: 34.78,
+    &quot;gpu_sm_mhz&quot;: 2287.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7070774,
+      1105,
+      621371,
+      54308528,
+      809985,
+      267532,
+      123827,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622113.9530087,
+    &quot;ram_available_mib&quot;: 9854,
+    &quot;ram_used_mib&quot;: 21226,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.91,
+    &quot;gpu_watts&quot;: 34.73,
+    &quot;gpu_sm_mhz&quot;: 1882.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7073051,
+      1105,
+      621443,
+      54309979,
+      810155,
+      267559,
+      123833,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622116.0065687,
+    &quot;ram_available_mib&quot;: 9878,
+    &quot;ram_used_mib&quot;: 21202,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.81,
+    &quot;gpu_watts&quot;: 34.95,
+    &quot;gpu_sm_mhz&quot;: 1800.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7075265,
+      1105,
+      621509,
+      54311489,
+      810341,
+      267586,
+      123839,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622118.0553033,
+    &quot;ram_available_mib&quot;: 9817,
+    &quot;ram_used_mib&quot;: 21263,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.94,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1815.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7077714,
+      1105,
+      621573,
+      54312876,
+      810439,
+      267607,
+      123845,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622120.1021152,
+    &quot;ram_available_mib&quot;: 9808,
+    &quot;ram_used_mib&quot;: 21272,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.62,
+    &quot;gpu_watts&quot;: 34.57,
+    &quot;gpu_sm_mhz&quot;: 1717.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7080100,
+      1105,
+      621631,
+      54314288,
+      810570,
+      267631,
+      123850,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622122.1498978,
+    &quot;ram_available_mib&quot;: 9800,
+    &quot;ram_used_mib&quot;: 21280,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.22,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 2047.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7082262,
+      1105,
+      621741,
+      54315758,
+      810760,
+      267692,
+      123856,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622124.20142,
+    &quot;ram_available_mib&quot;: 9878,
+    &quot;ram_used_mib&quot;: 21202,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.81,
+    &quot;gpu_watts&quot;: 34.84,
+    &quot;gpu_sm_mhz&quot;: 1807.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7084490,
+      1105,
+      621905,
+      54317145,
+      810902,
+      267791,
+      123862,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622126.2553387,
+    &quot;ram_available_mib&quot;: 9852,
+    &quot;ram_used_mib&quot;: 21228,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.81,
+    &quot;gpu_watts&quot;: 34.68,
+    &quot;gpu_sm_mhz&quot;: 1747.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7086936,
+      1105,
+      621968,
+      54318543,
+      811003,
+      267814,
+      123867,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622128.3060477,
+    &quot;ram_available_mib&quot;: 9862,
+    &quot;ram_used_mib&quot;: 21218,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.19,
+    &quot;gpu_watts&quot;: 34.69,
+    &quot;gpu_sm_mhz&quot;: 1987.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7089295,
+      1105,
+      622033,
+      54319984,
+      811131,
+      267838,
+      123873,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622130.3540199,
+    &quot;ram_available_mib&quot;: 9896,
+    &quot;ram_used_mib&quot;: 21184,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.25,
+    &quot;gpu_watts&quot;: 34.76,
+    &quot;gpu_sm_mhz&quot;: 1785.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7091681,
+      1105,
+      622100,
+      54321405,
+      811243,
+      267862,
+      123879,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622132.401715,
+    &quot;ram_available_mib&quot;: 9871,
+    &quot;ram_used_mib&quot;: 21209,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 91.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 63.84,
+    &quot;gpu_watts&quot;: 35.04,
+    &quot;gpu_sm_mhz&quot;: 1920.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7094101,
+      1105,
+      622154,
+      54322818,
+      811345,
+      267886,
+      123885,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622134.450669,
+    &quot;ram_available_mib&quot;: 9880,
+    &quot;ram_used_mib&quot;: 21200,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.19,
+    &quot;gpu_watts&quot;: 34.63,
+    &quot;gpu_sm_mhz&quot;: 1987.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7096497,
+      1105,
+      622212,
+      54324256,
+      811451,
+      267909,
+      123891,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622136.498106,
+    &quot;ram_available_mib&quot;: 9857,
+    &quot;ram_used_mib&quot;: 21223,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.0,
+    &quot;gpu_watts&quot;: 34.89,
+    &quot;gpu_sm_mhz&quot;: 1882.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7098783,
+      1105,
+      622276,
+      54325708,
+      811617,
+      267936,
+      123896,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622138.5485098,
+    &quot;ram_available_mib&quot;: 9856,
+    &quot;ram_used_mib&quot;: 21224,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.06,
+    &quot;gpu_watts&quot;: 34.87,
+    &quot;gpu_sm_mhz&quot;: 1845.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7101143,
+      1105,
+      622340,
+      54327147,
+      811744,
+      267961,
+      123902,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864273,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622140.602357,
+    &quot;ram_available_mib&quot;: 9853,
+    &quot;ram_used_mib&quot;: 21227,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 98.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.19,
+    &quot;gpu_watts&quot;: 34.94,
+    &quot;gpu_sm_mhz&quot;: 1837.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7103520,
+      1105,
+      622398,
+      54328580,
+      811870,
+      267985,
+      123908,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622142.6528206,
+    &quot;ram_available_mib&quot;: 9895,
+    &quot;ram_used_mib&quot;: 21185,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.06,
+    &quot;gpu_watts&quot;: 34.91,
+    &quot;gpu_sm_mhz&quot;: 1867.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7105971,
+      1105,
+      622452,
+      54329972,
+      811970,
+      268007,
+      123913,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622144.7038667,
+    &quot;ram_available_mib&quot;: 9898,
+    &quot;ram_used_mib&quot;: 21182,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.09,
+    &quot;gpu_watts&quot;: 34.77,
+    &quot;gpu_sm_mhz&quot;: 1830.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7108385,
+      1105,
+      622506,
+      54331392,
+      812075,
+      268030,
+      123919,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622146.7523956,
+    &quot;ram_available_mib&quot;: 9906,
+    &quot;ram_used_mib&quot;: 21174,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.09,
+    &quot;gpu_watts&quot;: 34.78,
+    &quot;gpu_sm_mhz&quot;: 1875.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7110790,
+      1105,
+      622570,
+      54332814,
+      812177,
+      268052,
+      123924,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622148.807364,
+    &quot;ram_available_mib&quot;: 9896,
+    &quot;ram_used_mib&quot;: 21184,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.16,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1792.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7113143,
+      1105,
+      622626,
+      54334269,
+      812310,
+      268077,
+      123930,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622150.858821,
+    &quot;ram_available_mib&quot;: 9879,
+    &quot;ram_used_mib&quot;: 21201,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.0,
+    &quot;gpu_watts&quot;: 34.81,
+    &quot;gpu_sm_mhz&quot;: 1815.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7115531,
+      1105,
+      622690,
+      54335698,
+      812422,
+      268101,
+      123935,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622152.9040651,
+    &quot;ram_available_mib&quot;: 9867,
+    &quot;ram_used_mib&quot;: 21213,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 91.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.12,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1807.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7117914,
+      1105,
+      622755,
+      54337131,
+      812524,
+      268124,
+      123940,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622154.9541442,
+    &quot;ram_available_mib&quot;: 9883,
+    &quot;ram_used_mib&quot;: 21197,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.0,
+    &quot;gpu_watts&quot;: 34.86,
+    &quot;gpu_sm_mhz&quot;: 1785.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7120387,
+      1105,
+      622819,
+      54338519,
+      812606,
+      268145,
+      123946,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622157.0016944,
+    &quot;ram_available_mib&quot;: 9889,
+    &quot;ram_used_mib&quot;: 21191,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.5,
+    &quot;gpu_watts&quot;: 34.7,
+    &quot;gpu_sm_mhz&quot;: 2250.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7122528,
+      1105,
+      623002,
+      54339891,
+      812795,
+      268263,
+      123952,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622159.0503821,
+    &quot;ram_available_mib&quot;: 9877,
+    &quot;ram_used_mib&quot;: 21203,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.16,
+    &quot;gpu_watts&quot;: 34.78,
+    &quot;gpu_sm_mhz&quot;: 2032.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7124901,
+      1105,
+      623065,
+      54341339,
+      812905,
+      268286,
+      123957,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622161.0950341,
+    &quot;ram_available_mib&quot;: 9889,
+    &quot;ram_used_mib&quot;: 21191,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.44,
+    &quot;gpu_watts&quot;: 34.88,
+    &quot;gpu_sm_mhz&quot;: 1965.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7127321,
+      1105,
+      623123,
+      54342748,
+      813002,
+      268309,
+      123962,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622163.1441462,
+    &quot;ram_available_mib&quot;: 9882,
+    &quot;ram_used_mib&quot;: 21198,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.34,
+    &quot;gpu_watts&quot;: 34.73,
+    &quot;gpu_sm_mhz&quot;: 1867.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7129674,
+      1105,
+      623184,
+      54344197,
+      813125,
+      268333,
+      123968,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622165.1934674,
+    &quot;ram_available_mib&quot;: 9873,
+    &quot;ram_used_mib&quot;: 21207,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 98.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.31,
+    &quot;gpu_watts&quot;: 34.8,
+    &quot;gpu_sm_mhz&quot;: 1882.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7131958,
+      1105,
+      623243,
+      54345661,
+      813288,
+      268360,
+      123974,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622167.2447274,
+    &quot;ram_available_mib&quot;: 9889,
+    &quot;ram_used_mib&quot;: 21191,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.19,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1920.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7134143,
+      1105,
+      623309,
+      54347169,
+      813491,
+      268389,
+      123979,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622169.2934735,
+    &quot;ram_available_mib&quot;: 9872,
+    &quot;ram_used_mib&quot;: 21208,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 95.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.22,
+    &quot;gpu_watts&quot;: 34.67,
+    &quot;gpu_sm_mhz&quot;: 1897.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7136418,
+      1105,
+      623376,
+      54348636,
+      813653,
+      268416,
+      123985,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622171.3413098,
+    &quot;ram_available_mib&quot;: 9877,
+    &quot;ram_used_mib&quot;: 21203,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 98.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.38,
+    &quot;gpu_watts&quot;: 34.83,
+    &quot;gpu_sm_mhz&quot;: 1875.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7138748,
+      1105,
+      623437,
+      54350078,
+      813798,
+      268441,
+      123990,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622173.3913932,
+    &quot;ram_available_mib&quot;: 9883,
+    &quot;ram_used_mib&quot;: 21197,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 98.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.38,
+    &quot;gpu_watts&quot;: 34.98,
+    &quot;gpu_sm_mhz&quot;: 2145.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7140943,
+      1105,
+      623506,
+      54351576,
+      814004,
+      268470,
+      123996,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622175.4406772,
+    &quot;ram_available_mib&quot;: 9860,
+    &quot;ram_used_mib&quot;: 21220,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 91.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.38,
+    &quot;gpu_watts&quot;: 34.82,
+    &quot;gpu_sm_mhz&quot;: 1995.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7143201,
+      1105,
+      623571,
+      54353046,
+      814174,
+      268498,
+      124003,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622177.494221,
+    &quot;ram_available_mib&quot;: 9894,
+    &quot;ram_used_mib&quot;: 21186,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7265.0,
+    &quot;vram_free_mib&quot;: 504.0,
+    &quot;gpu_temp&quot;: 64.38,
+    &quot;gpu_watts&quot;: 35.08,
+    &quot;gpu_sm_mhz&quot;: 2130.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7145260,
+      1105,
+      623644,
+      54354596,
+      814445,
+      268531,
+      124009,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622179.5399976,
+    &quot;ram_available_mib&quot;: 9903,
+    &quot;ram_used_mib&quot;: 21177,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.31,
+    &quot;gpu_watts&quot;: 34.65,
+    &quot;gpu_sm_mhz&quot;: 2130.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7147312,
+      1105,
+      623716,
+      54356132,
+      814722,
+      268564,
+      124016,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622181.589664,
+    &quot;ram_available_mib&quot;: 9820,
+    &quot;ram_used_mib&quot;: 21260,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 94.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.5,
+    &quot;gpu_watts&quot;: 34.76,
+    &quot;gpu_sm_mhz&quot;: 1867.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7149327,
+      1105,
+      623791,
+      54357691,
+      815020,
+      268597,
+      124022,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622183.6379046,
+    &quot;ram_available_mib&quot;: 9807,
+    &quot;ram_used_mib&quot;: 21273,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.62,
+    &quot;gpu_watts&quot;: 34.76,
+    &quot;gpu_sm_mhz&quot;: 1950.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7151584,
+      1105,
+      623858,
+      54359150,
+      815195,
+      268627,
+      124029,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622185.6869817,
+    &quot;ram_available_mib&quot;: 9807,
+    &quot;ram_used_mib&quot;: 21273,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.78,
+    &quot;gpu_watts&quot;: 34.61,
+    &quot;gpu_sm_mhz&quot;: 2257.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7153597,
+      1105,
+      623930,
+      54360730,
+      815473,
+      268659,
+      124035,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622187.7328115,
+    &quot;ram_available_mib&quot;: 9824,
+    &quot;ram_used_mib&quot;: 21256,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 97.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.88,
+    &quot;gpu_watts&quot;: 34.55,
+    &quot;gpu_sm_mhz&quot;: 2280.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7155406,
+      1105,
+      624013,
+      54362375,
+      815861,
+      268697,
+      124043,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622189.7778094,
+    &quot;ram_available_mib&quot;: 9829,
+    &quot;ram_used_mib&quot;: 21251,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 93.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 65.03,
+    &quot;gpu_watts&quot;: 34.97,
+    &quot;gpu_sm_mhz&quot;: 2235.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7157445,
+      1105,
+      624170,
+      54363834,
+      816085,
+      268808,
+      124049,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622191.8310938,
+    &quot;ram_available_mib&quot;: 9889,
+    &quot;ram_used_mib&quot;: 21191,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.97,
+    &quot;gpu_watts&quot;: 34.86,
+    &quot;gpu_sm_mhz&quot;: 2242.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7159404,
+      1105,
+      624448,
+      54365203,
+      816321,
+      268984,
+      124055,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797622192.4757473,
+    &quot;ram_available_mib&quot;: 9880,
+    &quot;ram_used_mib&quot;: 21200,
+    &quot;swap_used_mib&quot;: 1323,
+    &quot;gpu_util&quot;: 96.0,
+    &quot;vram_used_mib&quot;: 7327.0,
+    &quot;vram_free_mib&quot;: 442.0,
+    &quot;gpu_temp&quot;: 64.84,
+    &quot;gpu_watts&quot;: 34.81,
+    &quot;gpu_sm_mhz&quot;: 2010.0,
+    &quot;gpu_mem_mhz&quot;: 9001.0,
+    &quot;cpu_ticks&quot;: [
+      7160037,
+      1105,
+      624534,
+      54365643,
+      816371,
+      269042,
+      124057,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000004&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1864274,
+      &quot;pswpout&quot;: 3222116,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: null,
+    &quot;oom&quot;: false
+  }
+]</pre></details><h2>Configuration, methodology and summary</h2><pre># Coding benchmark
+
+Run qwen4-colibri-q4-b09-high-16k · completed · model Qwen4-35B-A3B-Colibri-UD-Q4_K_XL
+
+Progress: 1/1 exercise/mode combinations; 1 requests.
+Pass@1: 100.0% (1/1); initial score 100.0/100.
+Best pass rate: 100.0%; recovered 0/0 initial failures.
+
+## Methodology
+
+Exercises and reference oracles were prepared before inference. Python, Bash and SQL run in network-isolated containers with a non-root user, read-only filesystem, cap-drop ALL, no-new-privileges and CPU/RAM/process limits. Compose is checked as declarative configuration without deploying services. Correctness and edge cases are tested directly; readability, security and efficiency use explicit automated proxies. Backend errors and truncated responses are recorded separately from functional failures.
+
+## Results by mode, category and difficulty
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|high|1|100.0|100.0|100.0|18.56|24.66|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|Bash and Linux|1|100.0|100.0|100.0|18.56|24.66|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|advanced|1|100.0|100.0|100.0|18.56|24.66|
+
+## Comparison on common exercises and modes
+
+| Model | Mode | N | Pass@1 % | Final pass rate % | Score | Prefill t/s | Generation t/s |
+|---|---|---:|---:|---:|---:|---:|---:|
+|Qwen4-35B-A3B|high|1|0.0|0.0|27.5|85.45|56.87|
+|Qwen4-35B-A3B-Colibri-UD-Q4_K_XL|high|1|100.0|100.0|100.0|18.56|24.66|
+
+Speed may depend on prefix caching, configured context and request order. Each model uses its own inference configuration.
+
+Colibri speeds are client-side estimates from usage and streaming timestamps. Prefill includes HTTP latency and prefix caching. FreeToken server measurements use a different timing method.
+
+## Results per attempt
+
+| ID | Mode | Attempt | Status | Test | Score | Prefill t/s | Generation t/s |
+|---|---|---:|---|---:|---:|---:|---:|
+|B09|high|1|evaluated|3/3|100.0|18.557582192350402|24.65553932591817|
+
+## Limitations
+
+Synthetic independent tests in a restricted environment. Scores do not certify professional suitability. Windows and PowerShell are outside scope. Compose exercises do not deploy real Docker stacks. Automated proxies cannot establish the absence of vulnerabilities.
+
+{
+  &quot;run_id&quot;: &quot;qwen4-colibri-q4-b09-high-16k&quot;,
+  &quot;model&quot;: {
+    &quot;id&quot;: &quot;Qwen4-35B-A3B-Colibri-UD-Q4_K_XL&quot;,
+    &quot;object&quot;: &quot;model&quot;,
+    &quot;created&quot;: 1797621993,
+    &quot;owned_by&quot;: &quot;colibri&quot;,
+    &quot;input_modalities&quot;: [
+      &quot;text&quot;,
+      &quot;image&quot;
+    ],
+    &quot;capabilities&quot;: [
+      &quot;chat&quot;,
+      &quot;systemone&quot;
+    ],
+    &quot;context_length&quot;: 132000,
+    &quot;max_model_len&quot;: 132000
+  },
+  &quot;health&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;arch&quot;: &quot;qwen38&quot;,
+    &quot;scheduler&quot;: {
+      &quot;active&quot;: 0,
+      &quot;queued&quot;: 0,
+      &quot;capacity&quot;: 1,
+      &quot;max_queue&quot;: 1,
+      &quot;queue_timeout_seconds&quot;: 300.0,
+      &quot;admitted&quot;: 0,
+      &quot;completed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;rejected&quot;: 0,
+      &quot;timed_out&quot;: 0,
+      &quot;cancelled&quot;: 0
+    },
+    &quot;engine_restarts&quot;: 0,
+    &quot;kv_slots&quot;: 1,
+    &quot;input_modalities&quot;: [
+      &quot;text&quot;,
+      &quot;image&quot;
+    ],
+    &quot;continue_assistant&quot;: true,
+    &quot;context_compaction&quot;: true,
+    &quot;context_tokens&quot;: 132000,
+    &quot;max_tokens&quot;: 16384,
+    &quot;capabilities&quot;: [
+      &quot;chat&quot;,
+      &quot;systemone&quot;
+    ],
+    &quot;live&quot;: [],
+    &quot;system&quot;: {
+      &quot;ram_total_gb&quot;: 30.35,
+      &quot;ram_avail_gb&quot;: 10.26,
+      &quot;load1&quot;: 11.55,
+      &quot;cores&quot;: 20,
+      &quot;gpus&quot;: [
+        {
+          &quot;name&quot;: &quot;NVIDIA GeForce RTX 5070 Laptop GPU&quot;,
+          &quot;util&quot;: 0.0,
+          &quot;mem_used_gb&quot;: 6.85,
+          &quot;mem_total_gb&quot;: 7.96,
+          &quot;temp&quot;: 60.5,
+          &quot;power_w&quot;: 16.26,
+          &quot;power_max_w&quot;: null
+        }
+      ],
+      &quot;engine_rss_gb&quot;: 14.71,
+      &quot;engine_threads&quot;: 41,
+      &quot;engine_cpu_pct&quot;: 0.0
+    }
+  },
+  &quot;base&quot;: &quot;http://127.0.0.1:28082&quot;,
+  &quot;configuration&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;arch&quot;: &quot;qwen38&quot;,
+    &quot;scheduler&quot;: {
+      &quot;active&quot;: 0,
+      &quot;queued&quot;: 0,
+      &quot;capacity&quot;: 1,
+      &quot;max_queue&quot;: 1,
+      &quot;queue_timeout_seconds&quot;: 300.0,
+      &quot;admitted&quot;: 0,
+      &quot;completed&quot;: 0,
+      &quot;failed&quot;: 0,
+      &quot;rejected&quot;: 0,
+      &quot;timed_out&quot;: 0,
+      &quot;cancelled&quot;: 0
+    },
+    &quot;engine_restarts&quot;: 0,
+    &quot;kv_slots&quot;: 1,
+    &quot;input_modalities&quot;: [
+      &quot;text&quot;,
+      &quot;image&quot;
+    ],
+    &quot;continue_assistant&quot;: true,
+    &quot;context_compaction&quot;: true,
+    &quot;context_tokens&quot;: 132000,
+    &quot;max_tokens&quot;: 16384,
+    &quot;capabilities&quot;: [
+      &quot;chat&quot;,
+      &quot;systemone&quot;
+    ],
+    &quot;live&quot;: [],
+    &quot;system&quot;: {
+      &quot;ram_total_gb&quot;: 30.35,
+      &quot;ram_avail_gb&quot;: 10.26,
+      &quot;load1&quot;: 11.55,
+      &quot;cores&quot;: 20,
+      &quot;gpus&quot;: [
+        {
+          &quot;name&quot;: &quot;NVIDIA GeForce RTX 5070 Laptop GPU&quot;,
+          &quot;util&quot;: 0.0,
+          &quot;mem_used_gb&quot;: 6.85,
+          &quot;mem_total_gb&quot;: 7.96,
+          &quot;temp&quot;: 60.5,
+          &quot;power_w&quot;: 16.26,
+          &quot;power_max_w&quot;: null
+        }
+      ],
+      &quot;engine_rss_gb&quot;: 14.71,
+      &quot;engine_threads&quot;: 41,
+      &quot;engine_cpu_pct&quot;: 0.0
+    }
+  },
+  &quot;quantization&quot;: &quot;GGUF UD-Q4_K_XL (Unsloth)&quot;,
+  &quot;hardware&quot;: {
+    &quot;cpu&quot;: &quot;Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  20\nOn-line CPU(s) list:                     0-19\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen AI 9 365 w/ Radeon 880M\nCPU family:                              26\nModel:                                   36\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               1\nStepping:                                0\nMicrocode version:                       0xb204037\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      55%\nCPU max MHz:                             5090.9102\nCPU min MHz:                             623.3770\nBogoMIPS:                                3992.59\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d amd_lbr_pmc_freeze\nVirtualization:                          AMD-V\nL1d cache:                               480 KiB (10 instances)\nL1i cache:                               320 KiB (10 instances)\nL2 cache:                                10 MiB (10 instances)\nL3 cache:                                24 MiB (2 instances)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-19\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; IBPB on VMEXIT only\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB on VMEXIT\n&quot;,
+    &quot;gpu&quot;: &quot;name, memory.total [MiB], driver_version\nNVIDIA GeForce RTX 5070 Laptop GPU, 8151 MiB, 620.85.02\n&quot;,
+    &quot;ram&quot;: &quot;               total        used        free      shared  buff/cache   available\nMem:            30Gi        20Gi       6.0Gi       9.6Gi        14Gi        10Gi\nSwap:           31Gi       1.3Gi        30Gi\n&quot;
+  },
+  &quot;dataset_sha256&quot;: &quot;1c47c459711058fa6ce4d6e63bf8d99c336d2798d19dd2eabfd2f47ad2cfcef1&quot;,
+  &quot;parameters&quot;: {
+    &quot;temperature&quot;: 0,
+    &quot;top_p&quot;: 1,
+    &quot;seed&quot;: null,
+    &quot;max_tokens&quot;: 4096,
+    &quot;thinking_tokens&quot;: 16384,
+    &quot;adapter&quot;: &quot;colibri&quot;
+  },
+  &quot;isolation&quot;: {
+    &quot;uid&quot;: 65534,
+    &quot;net&quot;: [
+      &quot;lo&quot;
+    ],
+    &quot;socket&quot;: false,
+    &quot;security&quot;: [
+      &quot;CapEff:\t0000000000000000\n&quot;,
+      &quot;NoNewPrivs:\t1\n&quot;
+    ]
+  },
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;planned&quot;: [
+    &quot;B09:high&quot;
+  ],
+  &quot;baseline_run&quot;: &quot;qwen4-valid&quot;
+}</pre></html>

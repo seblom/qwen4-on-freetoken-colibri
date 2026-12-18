@@ -1,0 +1,208 @@
+{
+  "content": "```python\nimport json\nfrom datetime import datetime\nfrom typing import List, Any\n\ndef solve(data: List[Any]) -> List[str]:\n    # Parse the input data\n    archivi = data[0] if isinstance(data, list) and len(data) > 0 else []\n    keep = data[1] if isinstance(data, list) and len(data) > 1 else 0\n    \n    # Extract valid archive names and their dates\n    valid_archives = []\n    \n    for item in archivi:\n        if isinstance(item, str) and item.endswith('.tar.gz'):\n            # Try to parse the date from the filename\n            try:\n                # Extract date part (YYYY-MM-DD)\n                date_part = item[:10]\n                date_obj = datetime.strptime(date_part, '%Y-%m-%d')\n                valid_archives.append((item, date_obj))\n            except (ValueError, IndexError):\n                # Invalid date format, skip this file\n                continue\n    \n    # Sort by date (newest first)\n    valid_archives.sort(key=lambda x: x[1], reverse=True)\n    \n    # Keep the specified number of most recent archives\n    to_keep = valid_archives[:keep]\n    \n    # Get all archive names\n    keep_names = set(item[0] for item in to_keep)\n    \n    # Find archives to remove\n    to_remove = []\n    for item in valid_archives:\n        if item[0] not in keep_names:\n            to_remove.append(item[0])\n    \n    # Sort removal list lexicographically\n    to_remove.sort()\n    \n    return to_remove\n```",
+  "reasoning_content": "",
+  "usage": {
+    "prompt_tokens": 512,
+    "completion_tokens": 336,
+    "total_tokens": 848,
+    "prompt_tokens_details": {
+      "cached_tokens": 448
+    }
+  },
+  "timings": {
+    "cache_n": 448,
+    "prompt_n": 64,
+    "prompt_ms": 1884.4683159986744,
+    "prompt_per_token_ms": 29.444817437479287,
+    "prompt_per_second": 33.961833933028046,
+    "predicted_n": 336,
+    "predicted_ms": 7388.380639000388,
+    "predicted_per_token_ms": 22.054867579105636,
+    "predicted_per_second": 45.34146470901421,
+    "queue_ms": 0.7237509998958558
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 12.414365704000375,
+  "ttft": 2.9768053560001135,
+  "prompt_tokens": 512,
+  "completion_tokens": 336,
+  "reasoning_tokens": null,
+  "prefill_tps": 33.961833933028046,
+  "generation_tps": 45.34146470901421,
+  "estimated_generation_tps": 45.496197080990676,
+  "hardware": [
+    {
+      "time": 1797614744.3352575,
+      "ram_available_mib": 2502,
+      "ram_used_mib": 28578,
+      "swap_used_mib": 3568,
+      "gpu_util": 0.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 50.06,
+      "gpu_watts": 22.03,
+      "gpu_sm_mhz": 2010.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        3105871,
+        867,
+        384623,
+        44920878,
+        141979,
+        157905,
+        71369,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1642526,
+        "pswpout": 3041610,
+        "oom_kill": 3
+      },
+      "container_memory": "23.22GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797614747.423824,
+      "ram_available_mib": 2512,
+      "ram_used_mib": 28568,
+      "swap_used_mib": 3568,
+      "gpu_util": 93.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 53.31,
+      "gpu_watts": 47.4,
+      "gpu_sm_mhz": 2775.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3106219,
+        867,
+        384653,
+        44926594,
+        141980,
+        157918,
+        71375,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1642532,
+        "pswpout": 3041610,
+        "oom_kill": 3
+      },
+      "container_memory": "23.22GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797614750.5344498,
+      "ram_available_mib": 2508,
+      "ram_used_mib": 28572,
+      "swap_used_mib": 3568,
+      "gpu_util": 82.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 54.88,
+      "gpu_watts": 56.63,
+      "gpu_sm_mhz": 2685.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3109091,
+        867,
+        384685,
+        44929767,
+        141983,
+        157939,
+        71388,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1642550,
+        "pswpout": 3041610,
+        "oom_kill": 3
+      },
+      "container_memory": "23.22GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797614753.6472156,
+      "ram_available_mib": 2523,
+      "ram_used_mib": 28557,
+      "swap_used_mib": 3568,
+      "gpu_util": 83.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 55.44,
+      "gpu_watts": 55.98,
+      "gpu_sm_mhz": 2692.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3111969,
+        867,
+        384722,
+        44932930,
+        141984,
+        157961,
+        71400,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1642579,
+        "pswpout": 3041610,
+        "oom_kill": 3
+      },
+      "container_memory": "23.22GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797614754.7407072,
+      "ram_available_mib": 2513,
+      "ram_used_mib": 28567,
+      "swap_used_mib": 3568,
+      "gpu_util": 81.0,
+      "vram_used_mib": 7185.0,
+      "vram_free_mib": 584.0,
+      "gpu_temp": 55.41,
+      "gpu_watts": 55.66,
+      "gpu_sm_mhz": 2685.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        3112981,
+        867,
+        384740,
+        44934038,
+        141986,
+        157968,
+        71403,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 1642586,
+        "pswpout": 3041610,
+        "oom_kill": 3
+      },
+      "container_memory": "23.22GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 7185.0,
+  "peak_ram_mib": 28578,
+  "peak_gpu_temp": 55.44,
+  "peak_gpu_watts": 56.63,
+  "peak_gpu_util": 93.0
+}

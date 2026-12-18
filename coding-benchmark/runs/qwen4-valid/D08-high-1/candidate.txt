@@ -1,0 +1,35 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+
+def solve(data):
+    """Sum the squares of the integers in `data` using 4 worker threads.
+
+    The deadlock in the original implementation was caused by acquiring the
+    same non-reentrant lock twice (`with lock: with lock: ...`).  Here the
+    critical section is entered exactly once per update, the square is
+    computed outside the lock, and the executor context manager guarantees
+    that every worker thread is shut down before returning.
+    """
+    if data is None:
+        return 0
+
+    items = list(data)
+    total = 0
+    lock = threading.Lock()
+
+    def add(x):
+        nonlocal total
+        square = x * x          # computed outside the critical section
+        with lock:              # single acquisition -> no deadlock
+            total += square
+
+    if not items:
+        return total
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = [executor.submit(add, x) for x in items]
+        for future in futures:
+            future.result()     # re-raises worker errors, waits for completion
+
+    return total

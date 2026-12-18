@@ -1,0 +1,57 @@
+import json
+from collections import defaultdict
+
+def solve(data):
+    # Parse input data
+    events = data['events']
+    gap = data['gap']
+    
+    # Group events by user
+    user_events = defaultdict(list)
+    for event in events:
+        user = event['user']
+        timestamp = event['timestamp']
+        user_events[user].append(timestamp)
+    
+    # Create sessions for each user
+    sessions = []
+    for user in sorted(user_events.keys()):
+        timestamps = sorted(user_events[user])
+        if not timestamps:
+            continue
+            
+        # Initialize first session
+        current_start = timestamps[0]
+        current_end = timestamps[0]
+        count = 1
+        
+        # Process remaining timestamps
+        for i in range(1, len(timestamps)):
+            if timestamps[i] - current_end <= gap:
+                # Continue current session
+                current_end = timestamps[i]
+                count += 1
+            else:
+                # End current session and start new one
+                sessions.append({
+                    'user': user,
+                    'start': current_start,
+                    'end': current_end,
+                    'count': count
+                })
+                current_start = timestamps[i]
+                current_end = timestamps[i]
+                count = 1
+        
+        # Add the last session
+        sessions.append({
+            'user': user,
+            'start': current_start,
+            'end': current_end,
+            'count': count
+        })
+    
+    # Sort sessions by user and start time
+    sessions.sort(key=lambda x: (x['user'], x['start']))
+    
+    return sessions

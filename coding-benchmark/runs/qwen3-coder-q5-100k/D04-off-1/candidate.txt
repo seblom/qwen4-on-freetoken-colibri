@@ -1,0 +1,9 @@
+def cumulative(xs, acc=None):
+    if acc is None:
+        acc = []
+    for x in xs:
+        acc.append((acc[-1] if acc else 0) + x)
+    return acc
+
+def solve(data):
+    return [cumulative(xs) for xs in data]

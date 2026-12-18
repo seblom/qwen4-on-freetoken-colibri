@@ -1,0 +1,18 @@
+{
+  "version": "3.8",
+  "services": {
+    "python": {
+      "image": "python:3.11-slim",
+      "user": "1000:1000",
+      "read_only": true,
+      "tmpfs": ["/tmp"],
+      "network_mode": "none",
+      "mem_limit": "256m",
+      "cpus": 0.5,
+      "pids_limit": 32,
+      "cap_drop": ["ALL"],
+      "security_opt": ["no-new-privileges"],
+      "restart": "no"
+    }
+  }
+}

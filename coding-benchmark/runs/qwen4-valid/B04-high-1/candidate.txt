@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Filtra righe TSV: hostname<TAB>usage_percent
+# Stampa hostname<TAB>percent per percent >= 85,
+# ordinate per percentuale decrescente, poi hostname lessicografico.
+# Le righe non valide vengono ignorate.
+
+export LC_ALL=C
+
+out=""
+
+while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%$'\r'}
+    [ -z "$line" ] && continue
+
+    IFS=$'\t' read -r host pct rest <<< "$line"
+
+    # devono esserci esattamente due campi
+    [ -n "$host" ] || continue
+    [ -n "$pct" ] || continue
+    [ -z "$rest" ] || continue
+
+    # hostname senza spazi bianchi
+    case $host in
+        *[![:print:]]*|*[[:space:]]*) continue ;;
+    esac
+
+    # percentuale: intero 0..100
+    case $pct in
+        *[!0-9]*) continue ;;
+    esac
+    [ ${#pct} -le 3 ] || continue
+
+    val=$((10#$pct))
+    [ "$val" -le 100 ] || continue
+    [ "$val" -ge 85 ] || continue
+
+    out+="$host"$'\t'"$val"$'\n'
+done
+
+if [ -n "$out" ]; then
+    printf '%s' "$out" | sort -t$'\t' -k2,2nr -k1,1
+fi

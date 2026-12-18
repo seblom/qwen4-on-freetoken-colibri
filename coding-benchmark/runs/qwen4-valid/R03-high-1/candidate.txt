@@ -1,0 +1,20 @@
+def solve(data):
+    """Aggregate [service, ms] pairs into {service: {count, total, max}}.
+
+    Single pass, O(n). Supports negative millisecond values and empty input.
+    """
+    if data is None:
+        return {}
+
+    result = {}
+    for item in data:
+        service, ms = item[0], item[1]
+        bucket = result.get(service)
+        if bucket is None:
+            result[service] = {"count": 1, "total": ms, "max": ms}
+        else:
+            bucket["count"] += 1
+            bucket["total"] += ms
+            if ms > bucket["max"]:
+                bucket["max"] = ms
+    return result

@@ -1,0 +1,49 @@
+"""Fix memoization for batched write/read requests.
+
+Rules:
+  * Each request is a triple [namespace, key, value].
+  * The cache is *per namespace*: the same key in two different namespaces
+    is stored (and read) independently.
+  * First write wins: once a key exists in its namespace cache, later
+    requests for that key keep the original value (even if the new value
+    is falsy, e.g. 0, "" or False -- the old bug used `if not cache.get(key)`).
+  * The cache lives only for the duration of one `solve` call (no module
+    level state leaking between calls).
+  * The returned list holds the effective value seen by each request,
+    in input order.
+"""
+
+from typing import Any, Dict, List, Sequence, Tuple
+
+
+def solve(data: Sequence[Sequence[Any]]) -> List[Any]:
+    """Process requests and return the effective value for each of them."""
+    cache: Dict[Any, Dict[Any, Any]] = {}
+    result: List[Any] = []
+
+    if not data:
+        return result
+
+    for index, request in enumerate(data):
+        try:
+            namespace, key, value = request
+        except (TypeError, ValueError):
+            raise ValueError(
+                f"request at index {index} must be a [namespace, key, value] triple"
+            ) from None
+
+        ns_cache = cache.get(namespace)
+        if ns_cache is None:
+            ns_cache = {}
+            cache[namespace] = ns_cache
+
+        if key not in ns_cache:          # first write wins (presence, not truthiness)
+            ns_cache[key] = value
+
+        result.append(ns_cache[key])     # effective value for this request
+
+    return result
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    print(solve([["a", "k", 1], ["a", "k", 2], ["b", "k", 3], ["a", "z", 0], ["a", "z", 9]]))

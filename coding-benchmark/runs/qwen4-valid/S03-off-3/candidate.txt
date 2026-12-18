@@ -1,0 +1,9 @@
+SELECT host, ts, status, id
+FROM events
+WHERE id = (
+    SELECT id FROM events e2
+    WHERE e2.host = events.host
+    ORDER BY ts DESC, id DESC
+    LIMIT 1
+)
+ORDER BY host;

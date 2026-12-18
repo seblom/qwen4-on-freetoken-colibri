@@ -1,0 +1,61 @@
+def solve(data):
+    """
+    data: list of [user, timestamp] pairs (timestamp = integer seconds)
+    Returns: list of [user, start, end, count] sorted by user then start.
+    Two consecutive events for the same user with gap > threshold open a new session.
+    The gap threshold is inferred from the data: the minimum positive difference
+    between consecutive timestamps of the same user that is strictly greater than 1
+    is treated as the session boundary. If no such gap exists, every event is its own session.
+    """
+    if not data:
+        return []
+
+    # Group events by user, preserving order
+    from collections import defaultdict
+    user_events = defaultdict(list)
+    for user, ts in data:
+        user_events[user].append(ts)
+
+    # Sort each user's events by timestamp
+    for user in user_events:
+        user_events[user].sort()
+
+    # Infer the gap threshold: the minimum positive difference > 1
+    # between consecutive timestamps of the same user.
+    all_diffs = []
+    for user, timestamps in user_events.items():
+        for i in range(1, len(timestamps)):
+            diff = timestamps[i] - timestamps[i - 1]
+            if diff > 1:
+                all_diffs.append(diff)
+
+    if all_diffs:
+        gap = min(all_diffs)
+    else:
+        # No gaps > 1 found; treat gap as 1 so every event is its own session
+        gap = 1
+
+    # Build sessions
+    result = []
+    for user in sorted(user_events.keys()):
+        timestamps = user_events[user]
+        session_start = timestamps[0]
+        session_end = timestamps[0]
+        count = 1
+
+        for i in range(1, len(timestamps)):
+            if timestamps[i] - timestamps[i - 1] > gap:
+                # Close current session
+                result.append([user, session_start, session_end, count])
+                # Open new session
+                session_start = timestamps[i]
+                session_end = timestamps[i]
+                count = 1
+            else:
+                session_end = timestamps[i]
+                count += 1
+
+        # Close last session
+        result.append([user, session_start, session_end, count])
+
+    return result

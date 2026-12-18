@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nInput righe TSV path<TAB>bytes, interi non negativi. Raggruppa per path esatto, somma bytes ed emetti path<TAB>sum ordinato lessicograficamente; ignora campi non validi. Usa Bash e utility disponibili."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\n# Read from stdin and process TSV data\n# Group by path, sum bytes, and output sorted by path\n\nawk -F'\\t' '\n{\n    # Check if we have exactly 2 fields and both are valid non-negative integers\n    if (NF == 2 && $1 != \"\" && $2 ~ /^[0-9]+$/) {\n        # Sum bytes for each path\n        total[$1] += $2\n    }\n}\nEND {\n    # Sort paths and print results\n    n = asorti(total, sorted_paths)\n    for (i = 1; i <= n; i++) {\n        print sorted_paths[i] \"\\t\" total[sorted_paths[i]]\n    }\n}' | sort -k1,1\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch; case 3: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

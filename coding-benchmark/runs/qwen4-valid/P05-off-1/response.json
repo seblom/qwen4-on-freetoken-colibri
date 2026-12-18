@@ -1,0 +1,142 @@
+{
+  "content": "```python\ndef solve(data):\n    \"\"\"\n    data: {\"data\": <JSON value>, \"patch\": <JSON value>}\n    Applies RFC 7396 JSON Merge Patch of patch onto data.\n    Returns the merged result.\n    \"\"\"\n    def merge_patch(target, patch):\n        if not isinstance(patch, dict):\n            return patch\n        if not isinstance(target, dict):\n            target = {}\n        else:\n            target = dict(target)\n        for key, value in patch.items():\n            if value is None:\n                target.pop(key, None)\n            else:\n                target[key] = merge_patch(target.get(key), value)\n        return target\n\n    return merge_patch(data[\"data\"], data[\"patch\"])\n```",
+  "reasoning_content": "",
+  "usage": {
+    "prompt_tokens": 150,
+    "completion_tokens": 165,
+    "total_tokens": 315,
+    "prompt_tokens_details": {
+      "cached_tokens": 64
+    }
+  },
+  "timings": {
+    "cache_n": 64,
+    "prompt_n": 86,
+    "prompt_ms": 1331.953644999885,
+    "prompt_per_token_ms": 15.487833081394012,
+    "prompt_per_second": 64.56681155747536,
+    "predicted_n": 165,
+    "predicted_ms": 2683.1118409991177,
+    "predicted_per_token_ms": 16.36043805487267,
+    "predicted_per_second": 61.12305774735461,
+    "queue_ms": 0.598408001678763
+  },
+  "finish_reason": "stop",
+  "error": null,
+  "seconds": 6.187571147000199,
+  "ttft": 2.4209842319996824,
+  "prompt_tokens": 150,
+  "completion_tokens": 165,
+  "reasoning_tokens": null,
+  "prefill_tps": 64.56681155747536,
+  "generation_tps": 61.12305774735461,
+  "estimated_generation_tps": 61.62928386249979,
+  "hardware": [
+    {
+      "time": 1797601130.4059606,
+      "ram_available_mib": 3874,
+      "ram_used_mib": 27206,
+      "swap_used_mib": 1226,
+      "gpu_util": 0.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 50.47,
+      "gpu_watts": 22.13,
+      "gpu_sm_mhz": 2017.0,
+      "gpu_mem_mhz": 11001.0,
+      "cpu_ticks": [
+        1015090,
+        348,
+        180228,
+        20623984,
+        84613,
+        64596,
+        36198,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000400",
+      "swap_io": {
+        "pswpin": 153114,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.54GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601133.4962313,
+      "ram_available_mib": 3877,
+      "ram_used_mib": 27203,
+      "swap_used_mib": 1225,
+      "gpu_util": 95.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 57.12,
+      "gpu_watts": 57.19,
+      "gpu_sm_mhz": 2602.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1015942,
+        348,
+        180266,
+        20629117,
+        84654,
+        64610,
+        36204,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 153179,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    },
+    {
+      "time": 1797601135.512726,
+      "ram_available_mib": 3879,
+      "ram_used_mib": 27201,
+      "swap_used_mib": 1225,
+      "gpu_util": 96.0,
+      "vram_used_mib": 6887.0,
+      "vram_free_mib": 882.0,
+      "gpu_temp": 57.84,
+      "gpu_watts": 78.61,
+      "gpu_sm_mhz": 2452.0,
+      "gpu_mem_mhz": 12001.0,
+      "cpu_ticks": [
+        1017927,
+        348,
+        180288,
+        20631042,
+        84663,
+        64623,
+        36209,
+        0,
+        0,
+        0
+      ],
+      "gpu_throttle": "0x0000000000000004",
+      "swap_io": {
+        "pswpin": 153219,
+        "pswpout": 649733,
+        "oom_kill": 0
+      },
+      "container_memory": "21.55GiB / 24GiB",
+      "oom": false
+    }
+  ],
+  "telemetry_error": null,
+  "safety": null,
+  "peak_vram_mib": 6887.0,
+  "peak_ram_mib": 27206,
+  "peak_gpu_temp": 57.84,
+  "peak_gpu_watts": 78.61,
+  "peak_gpu_util": 96.0
+}

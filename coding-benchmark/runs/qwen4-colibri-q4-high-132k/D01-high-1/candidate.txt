@@ -1,0 +1,42 @@
+"""Sum the numbers contained in a JSON-compatible payload.
+
+Fixed behaviour:
+  * an empty list (or any empty container) returns ``0``
+  * ``None`` returns ``0``
+  * a single number returns that number
+  * a list/tuple returns the sum of its numeric elements
+  * a dict returns the sum of its values
+  * non-numeric elements are ignored
+"""
+
+from numbers import Number
+
+
+def _is_number(value):
+    """True for real JSON numbers (bool is *not* a number here)."""
+    return isinstance(value, Number) and not isinstance(value, bool)
+
+
+def solve(data):
+    """Return the sum of every number found in ``data`` (0 when empty)."""
+    if data is None:
+        return 0
+
+    if _is_number(data):
+        return data
+
+    if isinstance(data, dict):
+        items = data.values()
+    elif isinstance(data, (list, tuple, set, frozenset)):
+        items = data
+    else:
+        try:
+            items = list(data)
+        except TypeError:
+            return 0
+
+    total = 0
+    for item in items:
+        if _is_number(item):
+            total += item
+    return total

@@ -1,0 +1,9 @@
+#!/bin/bash
+declare -A seen
+while IFS= read -r line; do
+    line="${line%%$'\r'}"
+    [[ "$line" =~ ^[0-9]{8}-[0-9]{4}$ ]] && seen["$line"]=1
+done
+if [ ${#seen[@]} -gt 0 ]; then
+    printf '%s\n' "${!seen[@]}" | sort -r | head -2
+fi

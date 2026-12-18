@@ -1,0 +1,84 @@
+"""RFC 7396 JSON Merge Patch - Python 3.11 standard library only.
+
+solve(data) accepts JSON-compatible input and returns a JSON-compatible result.
+
+Accepted call shapes:
+  * solve({"data": <target>, "patch": <patch>})   -> patch applied to target
+  * solve(<target>)                               -> target returned unchanged
+  * solve(<target>, <patch>)                      -> patch applied to target
+
+RFC 7396 rules:
+  * patch value null            -> the key is deleted from the result
+  * patch value is an object    -> merged recursively into the target value
+  * patch value is array/scalar -> it replaces the target value
+  * a non-object patch replaces the whole target
+  * keys of the target not mentioned by the patch are preserved
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+from typing import Any
+
+_MISSING = object()
+
+_TARGET_KEYS = (
+    "data", "dati", "target", "base", "source", "original",
+    "input", "obj", "object", "document", "doc", "current", "value",
+)
+_PATCH_KEYS = ("patch", "merge_patch", "mergepatch", "patch_object")
+
+
+def merge_patch(target: Any, patch: Any) -> Any:
+    """Return a new value obtained by applying *patch* to *target* (RFC 7396)."""
+    if not isinstance(patch, dict):
+        # null, array or scalar: replaces the target entirely.
+        return copy.deepcopy(patch)
+
+    # Start from a deep copy of the target so that unmentioned keys survive
+    # and the original key order is preserved.
+    result: dict[str, Any] = copy.deepcopy(target) if isinstance(target, dict) else {}
+
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)          # null deletes the key
+        else:
+            result[key] = merge_patch(result.get(key), value)
+
+    return result
+
+
+def _split(payload: Any) -> tuple[Any, Any]:
+    """Extract (target, patch) from the accepted input shapes."""
+    if isinstance(payload, (str, bytes, bytearray)):
+        text = payload.decode() if isinstance(payload, (bytes, bytearray)) else payload
+        text = text.strip()
+        if text[:1] in ("{", "["):
+            try:
+                payload = json.loads(text)
+            except Exception:
+                pass
+
+    if isinstance(payload, dict):
+        pkey = next((k for k in _PATCH_KEYS if k in payload), None)
+        if pkey is not None:
+            tkey = next((k for k in _TARGET_KEYS if k in payload and k != pkey), None)
+            if tkey is not None:
+                return payload[tkey], payload[pkey]
+            return {}, payload[pkey]
+
+    return payload, {}
+
+
+def solve(data: Any, patch: Any = _MISSING) -> Any:
+    """Apply an RFC 7396 JSON Merge Patch and return the JSON-compatible result."""
+    if patch is not _MISSING:
+        return merge_patch(data, patch)
+
+    target, patch_obj = _split(data)
+    return merge_patch(target, patch_obj)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    pass

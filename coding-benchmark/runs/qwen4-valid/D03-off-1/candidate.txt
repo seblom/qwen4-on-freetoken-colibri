@@ -1,0 +1,8 @@
+def solve(data):
+    result = []
+    for x in data:
+        try:
+            result.append(int(x))
+        except (ValueError, TypeError):
+            continue
+    return result

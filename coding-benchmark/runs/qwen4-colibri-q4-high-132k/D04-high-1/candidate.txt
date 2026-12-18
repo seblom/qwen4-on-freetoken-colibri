@@ -1,0 +1,13 @@
+def cumulative(xs):
+    """Return the running totals of xs using a fresh local accumulator."""
+    acc = []
+    total = 0
+    for x in xs:
+        total += x
+        acc.append(total)
+    return acc
+
+
+def solve(data):
+    """For every list in data, return its independent cumulative sum."""
+    return [cumulative(xs) for xs in data]

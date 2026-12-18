@@ -1,0 +1,2 @@
+id,category,difficulty,mode,attempt,status,passed,score,passed_tests,total_tests,syntax,seconds,ttft,prompt_tokens,completion_tokens,reasoning_tokens,prefill_tps,generation_tps,peak_vram_mib,peak_ram_mib,peak_gpu_temp,peak_gpu_watts,peak_gpu_util
+P01,Python,facile,high,1,evaluated,False,27.5,1,3,True,151.60491439600082,21.701791551000497,150,821,,6.911871752499839,6.327931621775639,7275.0,16659,46.75,30.26,8.0

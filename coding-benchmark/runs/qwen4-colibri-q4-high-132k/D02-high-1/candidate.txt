@@ -1,0 +1,10 @@
+def solve(data):
+    """Return the index of the first occurrence of `needle` in `items`, or -1."""
+    items = data.get("items")
+    if not isinstance(items, (list, tuple)):
+        return -1
+    needle = data.get("needle")
+    for i, value in enumerate(items):
+        if value == needle:
+            return i
+    return -1

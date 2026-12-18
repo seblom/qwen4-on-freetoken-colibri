@@ -1,0 +1,29 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.\n\nSimula backup incrementali: input {previous,current}, ciascun valore dizionario path=>{sha,size}; output {copy,delete,rename} con copy nuovi/modificati, delete rimossi, rename abbinamenti rimossi/nuovi di uguale sha e size. Abbina in ordine lessicografico per vecchio e nuovo, uno a uno. rename lista [old,new] ordinata, copy/delete ordinate. Path già presenti modificati non partecipano a rename."
+    },
+    {
+      "role": "assistant",
+      "content": "```python\nimport json\nfrom collections import defaultdict\n\ndef solve(data):\n    previous = data['previous']\n    current = data['current']\n    \n    # Find files that are in current but not in previous (new files)\n    new_files = set(current.keys()) - set(previous.keys())\n    \n    # Find files that are in previous but not in current (deleted files)\n    deleted_files = set(previous.keys()) - set(current.keys())\n    \n    # Find files that are in both (existing files)\n    existing_files = set(previous.keys()) & set(current.keys())\n    \n    # Group files by SHA and size for potential renames\n    previous_by_sha = defaultdict(list)\n    current_by_sha = defaultdict(list)\n    \n    for path, info in previous.items():\n        previous_by_sha[(info['sha'], info['size'])].append(path)\n    \n    for path, info in current.items():\n        current_by_sha[(info['sha'], info['size'])].append(path)\n    \n    # Sort all paths lexicographically\n    for sha_size in previous_by_sha:\n        previous_by_sha[sha_size].sort()\n    for sha_size in current_by_sha:\n        current_by_sha[sha_size].sort()\n    \n    # Prepare lists for copy, delete, and rename operations\n    copy_list = []\n    delete_list = []\n    rename_list = []\n    \n    # Process deleted files\n    delete_list = sorted(list(deleted_files))\n    \n    # Process new files\n    copy_list = sorted(list(new_files))\n    \n    # Process existing files\n    existing_copy = []\n    existing_rename = []\n    \n    # For each SHA and size combination, match files\n    all_sha_sizes = set(previous_by_sha.keys()) | set(current_by_sha.keys())\n    \n    for sha_size in sorted(all_sha_sizes):\n        prev_paths = previous_by_sha.get(sha_size, [])\n        curr_paths = current_by_sha.get(sha_size, [])\n        \n        # Match files in order\n        i, j = 0, 0\n        while i < len(prev_paths) and j < len(curr_paths):\n            old_path = prev_paths[i]\n            new_path = curr_paths[j]\n            \n            # Check if this is a rename (same SHA and size, different path)\n            if old_path in previous and new_path in current:\n                if (previous[old_path]['sha'] == current[new_path]['sha'] and \n                    previous[old_path]['size'] == current[new_path]['size']):\n                    # Check if this file was modified (not just renamed)\n                    if old_path not in deleted_files and new_path not in new_files:\n                        # This is a rename operation\n                        rename_list.append([old_path, new_path])\n                        i += 1\n                        j += 1\n                    else:\n                        # This file was either deleted or created, so it's not a rename\n                        # Add to copy list if it's a new file or modified file\n                        if new_path in new_files:\n                            copy_list.append(new_path)\n                        i += 1\n                        j += 1\n                else:\n                    # Different content, so it's a copy\n                    if new_path in new_files:\n                        copy_list.append(new_path)\n                    i += 1\n                    j += 1\n            else:\n                i += 1\n                j += 1\n    \n    # Handle remaining new files that are not part of renames\n    for path in new_files:\n        if path not in [r[1] for r in rename_list]:\n            copy_list.append(path)\n    \n    # Handle remaining deleted files that are not part of renames\n    for path in deleted_files:\n        if path not in [r[0] for r in rename_list]:\n            delete_list.append(path)\n    \n    # Remove duplicates and sort\n    copy_list = sorted(list(set(copy_list)))\n    delete_list = sorted(list(set(delete_list)))\n    \n    # Remove duplicates from rename list\n    seen_pairs = set()\n    unique_rename = []\n    for old_path, new_path in rename_list:\n        if (old_path, new_path) not in seen_pairs:\n            seen_pairs.add((old_path, new_path))\n            unique_rename.append([old_path, new_path])\n    \n    # Sort rename list by old path\n    unique_rename.sort(key=lambda x: x[0])\n    \n    return {\n        \"copy\": copy_list,\n        \"delete\": delete_list,\n        \"rename\": unique_rename\n    }\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch; case 2: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

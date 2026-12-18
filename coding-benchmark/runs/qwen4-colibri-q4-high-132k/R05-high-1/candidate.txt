@@ -1,0 +1,53 @@
+def solve(data):
+    """
+    Total length of the region covered by at least two half-open integer
+    intervals [start, end).  Intervals with end <= start are ignored.
+
+    Sweep line in O(n log n) time, O(n) space; works with negative or
+    arbitrarily large coordinates (no coordinate compression / unit loops).
+
+    Returns a plain int (JSON-compatible).
+    """
+    if not data:
+        return 0
+
+    events = []
+    append = events.append
+    for item in data:
+        a = int(item[0])
+        b = int(item[1])
+        if b <= a:          # empty / degenerate interval -> ignore
+            continue
+        append((a, 1))      # coverage +1 at start
+        append((b, -1))     # coverage -1 at end (half-open: not counted)
+
+    if not events:
+        return 0
+
+    events.sort()           # by coordinate, then by delta
+
+    total = 0
+    count = 0               # active intervals in [prev, x)
+    prev = events[0][0]
+    i = 0
+    n = len(events)
+
+    while i < n:
+        x = events[i][0]
+        if count >= 2:
+            total += x - prev
+        while i < n and events[i][0] == x:
+            count += events[i][1]
+            i += 1
+        prev = x
+
+    return int(total)
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity checks only
+    assert solve([]) == 0
+    assert solve([[0, 5]]) == 0
+    assert solve([[0, 5], [2, 9]]) == 3
+    assert solve([[0, 5], [2, 9], [4, 6]]) == 2 + 2  # [2,4)+[4,6) -> 4
+    assert solve([[5, 5], [3, 1], [-10, 0], [-5, 10]]) == 5
+    assert solve([[-10**18, 10**18], [0, 1], [1, 2]]) == 2

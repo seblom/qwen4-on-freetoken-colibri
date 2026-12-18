@@ -1,0 +1,21 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Return a single JSON object representing the Compose configuration. JSON is a valid YAML subset. Use exactly the explicitly requested field shapes. No code or Markdown other than the JSON code fence.\n\nCompose JSON web e db su rete back interna, web anche su rete front, db senza ports. web image nginx:alpine, db image postgres:16. Usa liste networks e oggetti top-level front {}, back {internal:true}."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "high"
+}

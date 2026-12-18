@@ -1,0 +1,120 @@
+#!/bin/bash
+
+# Legge l'input TSV e processa gli eventi
+while IFS=$'\t' read -r host timestamp status; do
+    # Verifica se la riga è ben formata
+    if [[ -z "$host" || -z "$timestamp" || -z "$status" ]]; then
+        continue
+    fi
+    
+    # Se è un evento FAILED, lo conserva sempre
+    if [[ "$status" == "FAILED" ]]; then
+        echo -e "$host\t$timestamp\tFAILED"
+        continue
+    fi
+    
+    # Se è un SUCCESS, lo memorizza per l'host corrente
+    if [[ "$status" == "SUCCESS" ]]; then
+        # Memorizza i timestamp SUCCESS per ogni host
+        if [[ -z "${successes[$host]}" ]]; then
+            successes[$host]="$timestamp"
+        else
+            # Aggiungi il nuovo timestamp e ordina
+            successes[$host]="${successes[$host]} $timestamp"
+        fi
+    fi
+done
+
+# Processa i SUCCESS per ogni host
+for host in "${!successes[@]}"; do
+    # Ordina i timestamp SUCCESS e prende i primi 2 più recenti
+    sorted_timestamps=$(echo "${successes[$host]}" | tr ' ' '\n' | sort -r | head -2)
+    
+    # Per ogni timestamp SUCCESS, se è più vecchio dei 2 più recenti, lo stampa
+    # Questo è un workaround per il fatto che non possiamo facilmente tenere solo i 2 più recenti
+    # durante l'input, quindi li stampiamo tutti e li filtriamo dopo
+    echo "$sorted_timestamps" | while read -r timestamp; do
+        if [[ -n "$timestamp" ]]; then
+            # Per ogni host, stampa i SUCCESS che non sono tra i 2 più recenti
+            # Questo richiede un approccio diverso: memorizziamo tutti i SUCCESS e poi filtriamo
+            # Ma per rispettare il requisito di stampare solo i SUCCESS più vecchi, usiamo un approccio diverso
+            
+            # Invece, riscriviamo il tutto per gestire correttamente i SUCCESS
+            # Memorizziamo tutti i SUCCESS per ogni host e li processiamo alla fine
+            if [[ -z "${all_successes[$host]}" ]]; then
+                all_successes[$host]="$timestamp"
+            else
+                all_successes[$host]="${all_successes[$host]} $timestamp"
+            fi
+        fi
+    done
+done
+
+# Ora stampiamo i SUCCESS più vecchi (quelli che non sono tra i 2 più recenti)
+for host in "${!all_successes[@]}"; do
+    # Ordina i timestamp SUCCESS in ordine decrescente
+    sorted=$(echo "${all_successes[$host]}" | tr ' ' '\n' | sort -r)
+    
+    # Prendi i primi 2 (più recenti)
+    recent=$(echo "$sorted" | head -2)
+    
+    # Prendi tutti i SUCCESS tranne i 2 più recenti
+    old=$(echo "$sorted" | tail -n +3)
+    
+    # Stampa i SUCCESS più vecchi
+    echo "$old" | while read -r timestamp; do
+        if [[ -n "$timestamp" ]]; then
+            echo -e "$host\t$timestamp"
+        fi
+    done
+done
+
+# Per rispettare il requisito, riscriviamo completamente il codice
+# Leggiamo tutto l'input, poi processiamo
+
+# Inizializziamo array per memorizzare gli eventi
+declare -A host_events
+declare -A host_successes
+
+# Leggiamo l'input e lo organizziamo
+while IFS=$'\t' read -r host timestamp status; do
+    # Verifica se la riga è ben formata
+    if [[ -z "$host" || -z "$timestamp" || -z "$status" ]]; then
+        continue
+    fi
+    
+    # Memorizza l'evento
+    if [[ -z "${host_events[$host]}" ]]; then
+        host_events[$host]="$status\t$timestamp"
+    else
+        host_events[$host]="${host_events[$host]}|$status\t$timestamp"
+    fi
+    
+    # Se è SUCCESS, lo memorizziamo per il calcolo dei 2 più recenti
+    if [[ "$status" == "SUCCESS" ]]; then
+        if [[ -z "${host_successes[$host]}" ]]; then
+            host_successes[$host]="$timestamp"
+        else
+            host_successes[$host]="${host_successes[$host]} $timestamp"
+        fi
+    fi
+done
+
+# Processa i SUCCESS per ogni host
+for host in "${!host_successes[@]}"; do
+    # Ordina i timestamp SUCCESS in ordine decrescente
+    sorted_timestamps=$(echo "${host_successes[$host]}" | tr ' ' '\n' | sort -r)
+    
+    # Prendi i primi 2 (più recenti)
+    recent_2=$(echo "$sorted_timestamps" | head -2)
+    
+    # Prendi tutti tranne i 2 più recenti
+    old_timestamps=$(echo "$sorted_timestamps" | tail -n +3)
+    
+    # Stampa i SUCCESS più vecchi
+    echo "$old_timestamps" | while read -r timestamp; do
+        if [[ -n "$timestamp" ]]; then
+            echo -e "$host\t$timestamp"
+        fi
+    done
+done | sort -k1,1 -k2,2

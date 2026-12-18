@@ -1,0 +1,44 @@
+import unicodedata
+
+
+def _is_control(ch: str) -> bool:
+    o = ord(ch)
+    if o < 0x20 or o == 0x7F:
+        return True
+    if 0x80 <= o <= 0x9F:
+        return True
+    return unicodedata.category(ch) == "Cc"
+
+
+def solve(data):
+    """
+    Valida un URL redirect locale.
+
+    Ritorna True solo se:
+      - è una stringa (non bool, non altri tipi)
+      - inizia con un unico '/' (niente '//' protocol-relative)
+      - non contiene backslash '\\'
+      - non contiene caratteri di controllo
+      - non contiene '%' (nessuna codifica percentuale)
+    La query string (?...&...) è ammessa.
+    """
+    if isinstance(data, bool) or not isinstance(data, str):
+        return False
+
+    if not data.startswith("/"):
+        return False
+
+    if data.startswith("//"):
+        return False
+
+    if "\\" in data:
+        return False
+
+    if "%" in data:
+        return False
+
+    for ch in data:
+        if _is_control(ch):
+            return False
+
+    return True

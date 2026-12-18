@@ -1,0 +1,30 @@
+import asyncio
+from asyncio import Semaphore
+
+def solve(data):
+    async def work(x):
+        await asyncio.sleep(0)
+        if x < 0:
+            raise ValueError("bad")
+        return x * 2
+    
+    async def run():
+        semaphore = Semaphore(3)
+        
+        async def worker(x):
+            async with semaphore:
+                return await work(x)
+        
+        tasks = [asyncio.create_task(worker(x)) for x in data]
+        results = []
+        
+        for task in tasks:
+            try:
+                result = await task
+                results.append(result)
+            except ValueError:
+                results.append(None)
+        
+        return results
+    
+    return asyncio.run(run())

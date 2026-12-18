@@ -1,0 +1,122 @@
+"""Simulate an HTTP client with exponential backoff (no network, stdlib only)."""
+
+from typing import Any, Dict, List
+
+
+def _as_number(value: Any, default: float) -> float:
+    if isinstance(value, bool) or value is None:
+        return default
+    if isinstance(value, (int, float)):
+        return value
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return default
+    return default
+
+
+def _as_int(value: Any, default: int) -> int:
+    if isinstance(value, bool) or value is None:
+        return default
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(float(value))
+        except ValueError:
+            return default
+    return default
+
+
+def _as_status(value: Any) -> Any:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str):
+        try:
+            return int(value.strip())
+        except ValueError:
+            return value
+    return value
+
+
+def _is_success(status: Any) -> bool:
+    return isinstance(status, int) and 200 <= status <= 299
+
+
+def _is_retryable(status: Any) -> bool:
+    if not isinstance(status, int):
+        return False
+    return status == 429 or 500 <= status <= 599
+
+
+def solve(data: Any) -> Dict[str, Any]:
+    """Replay a sequence of HTTP statuses applying exponential backoff.
+
+    Input  : {"statuses": [...], "base": number, "cap": number,
+              "max_attempts": int}
+    Output : {"ok": bool, "attempts": int, "delays": [number, ...]}
+
+    Rules:
+      * 200-299            -> success, stop immediately
+      * 429, 500-599       -> retryable, wait min(cap, base * 2**i) before the
+                              next attempt actually becomes available
+      * anything else      -> permanent failure, stop immediately
+      * never exceed max_attempts attempts
+    """
+    if not isinstance(data, dict):
+        data = {}
+
+    raw_statuses = data.get("statuses")
+    if isinstance(raw_statuses, (list, tuple)):
+        statuses = [_as_status(s) for s in raw_statuses]
+    else:
+        statuses = []
+
+    base = _as_number(data.get("base"), 1.0)
+    cap = _as_number(data.get("cap"), 60.0)
+    max_attempts = _as_int(data.get("max_attempts"), 5)
+
+    if base < 0:
+        base = 0.0
+    if cap < 0:
+        cap = 0.0
+    if max_attempts < 0:
+        max_attempts = 0
+
+    ok = False
+    attempts = 0
+    delays: List[float] = []
+
+    for status in statuses:
+        if attempts >= max_attempts:
+            break
+
+        attempts += 1
+
+        if _is_success(status):
+            ok = True
+            break
+
+        if _is_retryable(status):
+            if attempts >= max_attempts:
+                # No attempt left: the delay would never be "really available".
+                break
+            delay = min(cap, base * (2 ** (attempts - 1)))
+            delays.append(delay)
+            continue
+
+        # Any other status is a definitive failure.
+        break
+
+    return {"ok": ok, "attempts": attempts, "delays": delays}
+
+
+if __name__ == "__main__":  # pragma: no cover
+    pass

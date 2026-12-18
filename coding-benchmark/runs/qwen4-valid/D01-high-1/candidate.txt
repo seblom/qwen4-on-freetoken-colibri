@@ -1,0 +1,45 @@
+from typing import Any
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def solve(data: Any) -> Any:
+    """Return the sum of the numbers contained in ``data``.
+
+    - ``None`` and empty containers yield ``0``.
+    - A single number is returned as-is.
+    - Nested lists/tuples are summed recursively.
+    - Dicts are summed over their values.
+    - Any other element raises ``TypeError``.
+    """
+    if data is None:
+        return 0
+
+    if _is_number(data):
+        return data
+
+    if isinstance(data, dict):
+        return solve(list(data.values()))
+
+    if isinstance(data, (list, tuple)) or hasattr(data, "__iter__"):
+        try:
+            items = list(data)
+        except TypeError:
+            raise TypeError("solve: expected a list of numbers") from None
+
+        total = 0
+        for item in items:
+            if item is None:
+                continue
+            if isinstance(item, (list, tuple, dict)) or hasattr(item, "__iter__"):
+                total += solve(item)
+            elif _is_number(item):
+                total += item
+            else:
+                raise TypeError(f"solve: non-numeric element {item!r}")
+        return total
+
+    raise TypeError("solve: expected a list of numbers")
+

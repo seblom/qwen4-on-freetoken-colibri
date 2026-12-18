@@ -1,0 +1,21 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula un audit symlink senza accedere a filesystem: input TSV path,target assoluti o relativi; stampa path ordinati se target normalizzato lessicalmente è fuori da /backup (incluso /backup2). Risolvi target relativo alla dirname di path, collassa . e .., non seguire altri link. Ignora righe malformate. Bash e utility standard, realpath -m permesso."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

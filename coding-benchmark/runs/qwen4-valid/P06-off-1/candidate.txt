@@ -1,0 +1,14 @@
+def solve(data):
+    intervals = []
+    for item in data:
+        s, e = item[0], item[1]
+        if e > s:
+            intervals.append((s, e))
+    intervals.sort()
+    merged = []
+    for s, e in intervals:
+        if merged and s <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], e))
+        else:
+            merged.append((s, e))
+    return [[s, e] for s, e in merged]

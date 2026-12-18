@@ -1,0 +1,14 @@
+SELECT u.id AS id
+FROM users AS u
+WHERE EXISTS (
+        SELECT 1
+        FROM logins AS l
+        WHERE l.uid = u.id
+      )
+  AND NOT EXISTS (
+        SELECT 1
+        FROM logins AS l
+        WHERE l.uid = u.id
+          AND l.success = 1
+      )
+ORDER BY u.id;

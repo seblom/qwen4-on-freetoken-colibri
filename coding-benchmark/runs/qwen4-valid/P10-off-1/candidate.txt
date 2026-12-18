@@ -1,0 +1,45 @@
+def solve(data):
+    prev = data["previous"]
+    curr = data["current"]
+
+    prev_paths = set(prev.keys())
+    curr_paths = set(curr.keys())
+
+    added = sorted(curr_paths - prev_paths)
+    removed = sorted(prev_paths - curr_paths)
+    common = sorted(prev_paths & curr_paths)
+
+    modified = sorted(p for p in common if prev[p]["sha"] != curr[p]["sha"] or prev[p]["size"] != curr[p]["size"])
+
+    unchanged = sorted(p for p in common if prev[p]["sha"] == curr[p]["sha"] and prev[p]["size"] == curr[p]["size"])
+
+    # Build sha+size -> paths mapping for removed and added
+    from collections import defaultdict
+
+    removed_by_key = defaultdict(list)
+    for p in removed:
+        key = (prev[p]["sha"], prev[p]["size"])
+        removed_by_key[key].append(p)
+
+    added_by_key = defaultdict(list)
+    for p in added:
+        key = (curr[p]["sha"], curr[p]["size"])
+        added_by_key[key].append(p)
+
+    # Match renames: for each key present in both, pair in lexicographic order
+    rename = []
+    all_keys = sorted(set(removed_by_key.keys()) & set(added_by_key.keys()))
+    for key in all_keys:
+        old_list = sorted(removed_by_key[key])
+        new_list = sorted(added_by_key[key])
+        for i in range(min(len(old_list), len(new_list))):
+            rename.append([old_list[i], new_list[i]])
+
+    # copy: new files + modified files
+    copy = sorted(added + modified)
+
+    # delete: removed files that were NOT matched as rename sources
+    renamed_old = set(pair[0] for pair in rename)
+    delete = sorted(p for p in removed if p not in renamed_old)
+
+    return {"copy": copy, "delete": delete, "rename": rename}

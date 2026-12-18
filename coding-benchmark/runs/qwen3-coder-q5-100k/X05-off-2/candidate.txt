@@ -1,0 +1,71 @@
+import json
+from collections import defaultdict, deque
+
+def solve(data):
+    users = data.get('users', {})
+    roles = data.get('roles', {})
+    request = data.get('request', {})
+    
+    # Ensure request is a dict
+    if not isinstance(request, dict):
+        return False
+    
+    user = request.get('user')
+    action = request.get('action')
+    
+    if not user or not action:
+        return False
+    
+    if user not in users:
+        return False
+    
+    user_roles = users[user]
+    
+    # Build role graph with transitive inheritance
+    role_graph = defaultdict(list)
+    role_inheritance = defaultdict(list)
+    
+    # Build inheritance relationships
+    for role_name, role_data in roles.items():
+        if 'inherits' in role_data:
+            for inherited_role in role_data['inherits']:
+                if inherited_role in roles:
+                    role_inheritance[role_name].append(inherited_role)
+    
+    # Find all roles reachable from user roles (transitive closure)
+    visited = set()
+    to_visit = deque(user_roles)
+    reachable_roles = set()
+    
+    while to_visit:
+        role = to_visit.popleft()
+        if role in visited:
+            continue
+        visited.add(role)
+        reachable_roles.add(role)
+        
+        if role in role_inheritance:
+            for inherited_role in role_inheritance[role]:
+                if inherited_role not in visited:
+                    to_visit.append(inherited_role)
+    
+    # Check permissions
+    allow_actions = set()
+    deny_actions = set()
+    
+    for role in reachable_roles:
+        if role not in roles:
+            continue
+        role_data = roles[role]
+        if 'allow' in role_data:
+            allow_actions.update(role_data['allow'])
+        if 'deny' in role_data:
+            deny_actions.update(role_data['deny'])
+    
+    # deny prevails over allow
+    if action in deny_actions:
+        return False
+    if action in allow_actions:
+        return True
+    
+    return False

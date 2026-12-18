@@ -1,0 +1,35 @@
+def solve(data):
+    """
+    Dato un elenco di righe di log nel formato "LEVEL messaggio",
+    restituisce un dict con i conteggi per livello (INFO/WARN/ERROR).
+
+    - I livelli sono normalizzati in maiuscolo; quelli diversi da
+      INFO/WARN/ERROR vengono ignorati.
+    - Le righe vuote, quelle senza messaggio e quelle non valide vengono ignorate.
+    - I livelli con conteggio zero sono omessi.
+    """
+    LEVELS = ("INFO", "WARN", "ERROR")
+
+    if isinstance(data, str):
+        lines = data.splitlines()
+    elif isinstance(data, (list, tuple)):
+        lines = list(data)
+    else:
+        return {}
+
+    counts = {lvl: 0 for lvl in LEVELS}
+
+    for line in lines:
+        if not isinstance(line, str):
+            continue
+        parts = line.strip().split(None, 1)
+        if len(parts) < 2:
+            continue
+        level = parts[0].upper()
+        message = parts[1].strip()
+        if not message:
+            continue
+        if level in counts:
+            counts[level] += 1
+
+    return {lvl: counts[lvl] for lvl in LEVELS if counts[lvl] > 0}

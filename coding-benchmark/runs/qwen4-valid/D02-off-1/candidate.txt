@@ -1,0 +1,7 @@
+def solve(data):
+    items = data["items"]
+    needle = data["needle"]
+    for i, x in enumerate(items):
+        if x == needle:
+            return i
+    return -1

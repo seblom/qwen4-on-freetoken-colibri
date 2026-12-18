@@ -1,0 +1,51 @@
+def solve(data):
+    users = data["users"]
+    roles = data["roles"]
+    request = data["request"]
+
+    user = request["user"]
+    action = request["action"]
+
+    if user not in users:
+        return False
+
+    user_roles = users[user]
+
+    # Expand roles transitively, handling cycles
+    def expand(role_name, visited=None):
+        if visited is None:
+            visited = set()
+        if role_name in visited:
+            return set()
+        visited.add(role_name)
+        if role_name not in roles:
+            return set()
+        result = set()
+        role_def = roles[role_name]
+        for a in role_def.get("allow", []):
+            result.add(("allow", a))
+        for a in role_def.get("deny", []):
+            result.add(("deny", a))
+        for parent in role_def.get("inherits", []):
+            result |= expand(parent, visited)
+        return result
+
+    all_permissions = set()
+    for r in user_roles:
+        all_permissions |= expand(r)
+
+    # Collect allowed and denied actions
+    allowed = set()
+    denied = set()
+    for kind, a in all_permissions:
+        if kind == "allow":
+            allowed.add(a)
+        else:
+            denied.add(a)
+
+    # deny prevale su allow
+    if action in denied:
+        return False
+    if action in allowed:
+        return True
+    return False

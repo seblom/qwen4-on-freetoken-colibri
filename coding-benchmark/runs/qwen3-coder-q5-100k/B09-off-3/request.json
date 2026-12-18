@@ -1,0 +1,37 @@
+{
+  "model": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M",
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a coding contestant. Return only one complete code artifact in a fenced code block with the requested language, without explanation. Do not access external resources. Use only APIs permitted by the task."
+    },
+    {
+      "role": "user",
+      "content": "Bash 5.1 script, standard Linux tools available. Read stdin and write exactly the requested textual output to stdout. No network.\n\nSimula un audit symlink senza accedere a filesystem: input TSV path,target assoluti o relativi; stampa path ordinati se target normalizzato lessicalmente è fuori da /backup (incluso /backup2). Risolvi target relativo alla dirname di path, collassa . e .., non seguire altri link. Ignora righe malformate. Bash e utility standard, realpath -m permesso."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\nwhile IFS=$'\\t' read -r path target; do\n    # Skip malformed lines (missing tab or empty path)\n    if [[ -z \"$path\" ]]; then\n        continue\n    fi\n    \n    # Resolve target relative to the directory of path\n    if [[ -n \"$target\" ]]; then\n        # Handle relative paths\n        if [[ \"$target\" != /* ]]; then\n            # Get directory of path\n            dir=$(dirname \"$path\")\n            # Combine directory with target and normalize\n            target=\"$dir/$target\"\n        fi\n        # Normalize the target path\n        normalized=$(realpath -m \"$target\")\n    else\n        # If target is empty, use path itself\n        normalized=$(realpath -m \"$path\")\n    fi\n    \n    # Check if normalized path starts with /backup or /backup2\n    if [[ \"$normalized\" != /backup* ]] && [[ \"$normalized\" != /backup2* ]]; then\n        echo \"$path\"\n    fi\ndone\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    },
+    {
+      "role": "assistant",
+      "content": "```bash\n#!/bin/bash\n\nwhile IFS=$'\\t' read -r path target; do\n    # Skip malformed lines (missing tab or empty path)\n    if [[ -z \"$path\" ]]; then\n        continue\n    fi\n    \n    # Resolve target relative to the directory of path\n    if [[ -n \"$target\" ]]; then\n        # Handle relative paths\n        if [[ \"$target\" != /* ]]; then\n            # Get directory of path\n            dir=$(dirname \"$path\")\n            # Combine directory with target and normalize\n            target=\"$dir/$target\"\n        fi\n        # Normalize the target path\n        normalized=$(realpath -m \"$target\")\n    else\n        # If target is empty, use path itself\n        normalized=$(realpath -m \"$path\")\n    fi\n    \n    # Check if normalized path starts with /backup or /backup2\n    if [[ \"$normalized\" != /backup* ]] && [[ \"$normalized\" != /backup2* ]]; then\n        echo \"$path\"\n    fi\ndone\n```"
+    },
+    {
+      "role": "user",
+      "content": "Tests failed: case 1: Output mismatch. Return a complete corrected artifact. Hidden test inputs and expected answers are withheld."
+    }
+  ],
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "reasoning_effort": "off"
+}

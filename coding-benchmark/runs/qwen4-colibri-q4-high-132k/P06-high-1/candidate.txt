@@ -1,0 +1,48 @@
+def solve(data):
+    """
+    Merge half-open integer intervals [start, end).
+
+    Input : JSON-compatible list of [start, end] pairs.
+            Pairs with end <= start (or malformed entries) are ignored.
+    Output: JSON-compatible list of merged, sorted, non-overlapping
+            half-open intervals as [start, end] pairs.
+    """
+    if not isinstance(data, (list, tuple)):
+        return []
+
+    def _as_int(value):
+        # bool is a subclass of int -> reject explicitly
+        if isinstance(value, bool):
+            return None
+        if isinstance(value, int):
+            return value
+        if isinstance(value, float):
+            if value != value or value in (float("inf"), float("-inf")):
+                return None
+            if float(value).is_integer():
+                return int(value)
+        return None
+
+    intervals = []
+    for item in data:
+        if not isinstance(item, (list, tuple)) or len(item) < 2:
+            continue
+        start = _as_int(item[0])
+        end = _as_int(item[1])
+        if start is None or end is None:
+            continue
+        if end <= start:          # empty / invalid half-open interval
+            continue
+        intervals.append((start, end))
+
+    intervals.sort()
+
+    merged = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1]:   # overlapping or adjacent
+            if end > merged[-1][1]:
+                merged[-1][1] = end
+        else:
+            merged.append([start, end])
+
+    return [[start, end] for start, end in merged]

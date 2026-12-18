@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#
+# Rotazione inventario backup.
+#
+# Input  (stdin, TSV): hostname <TAB> timestamp <TAB> status
+# Output (stdout)    : ogni SUCCESS "più vecchio", cioè eccedente i 2 timestamp
+#                      SUCCESS distinti più recenti per host, nel formato
+#                      hostname <TAB> timestamp, ordinato per hostname e
+#                      timestamp crescenti.
+#
+# Regole:
+#   * per host si conservano i 2 timestamp SUCCESS distinti più recenti;
+#   * gli eventi FAILED sono sempre conservati (non consumano gli slot di
+#     rotazione e non vengono stampati);
+#   * le righe malformate (numero di campi diverso da 3, campi vuoti,
+#     status non riconosciuto) vengono ignorate.
+
+set -uo pipefail
+export LC_ALL=C
+
+TAB=$'\t'
+
+declare -A seen=()    # "host<TAB>timestamp" -> già contato
+declare -A store=()   # host -> timestamp SUCCESS distinti (separati da NL)
+
+while IFS= read -r line || [[ -n ${line-} ]]; do
+    line=${line%$'\r'}
+
+    # devono esserci esattamente 2 TAB (3 campi)
+    tabs=${line//"$TAB"/}
+    (( ${#tabs} == 2 )) || continue
+
+    IFS=$TAB read -r host ts status _rest <<<"$line"
+    [[ -n $host && -n $ts && -n $status ]] || continue
+
+    status=${status^^}
+    [[ $status == SUCCESS ]] || continue   # FAILED / sconosciuto: non ruotato
+
+    key=$host$TAB$ts
+    [[ -n ${seen[$key]:-} ]] && continue   # timestamp duplicato: conta una volta
+    seen[$key]=1
+
+    if [[ -n ${store[$host]:-} ]]; then
+        store[$host]+=$'\n'$ts
+    else
+        store[$host]=$ts
+    fi
+done
+
+out=()
+for host in "${!store[@]}"; do
+    mapfile -t ts_list < <(printf '%s\n' "${store[$host]}" | sort -u)
+    n=${#ts_list[@]}
+    (( n > 2 )) || continue
+    for (( i = 0; i < n - 2; i++ )); do
+        out+=( "$host$TAB${ts_list[i]}" )
+    done
+done
+
+if (( ${#out[@]} > 0 )); then
+    printf '%s\n' "${out[@]}" | sort -t"$TAB" -k1,1 -k2,2
+fi

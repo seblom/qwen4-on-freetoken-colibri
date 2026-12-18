@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#
+# Read ISO-UTC log lines from stdin:  timestamp<TAB>service<TAB>status
+# Print, for each service, the number of lines whose status is exactly ERROR,
+# sorted lexicographically by service, as:  service<TAB>count
+#
+set -u
+LC_ALL=C
+export LC_ALL
+
+TAB=$'\t'
+
+awk -F '\t' '
+  NF == 3 && $3 == "ERROR" { count[$2]++ }
+  END {
+    for (svc in count) printf "%s\t%d\n", svc, count[svc]
+  }
+' | sort -t "$TAB" -k1,1

@@ -1,0 +1,126 @@
+"""Synchronous wrapper around a bounded-concurrency asyncio pipeline.
+
+Fixes applied to the previous implementation:
+
+* **Race condition / unbounded fan-out** - the old code created one task per
+  element immediately, so *all* coroutines were scheduled at once (the "max 3
+  simultaneous" rule was never enforced).  Here a fixed pool of at most
+  ``MAX_CONCURRENCY`` worker tasks drains a shared queue, so at most three
+  coroutines are ever in flight.
+* **Order preservation** - ``asyncio.as_completed`` yields results in
+  completion order; results are now written into a pre-sized list indexed by
+  the input position, so the output order always matches the input order.
+* **Error handling** - failures are caught per item and replaced with ``None``
+  instead of aborting the whole gather (and cancelling the siblings).
+* **No leaked/pending tasks** - every created task is tracked and reaped in a
+  ``finally`` block (cancelled if still pending and awaited), so
+  ``asyncio.run`` never finishes with outstanding tasks.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Iterable, Mapping
+from typing import Any, Final, List, Optional, Tuple
+
+__all__ = ["solve", "MAX_CONCURRENCY"]
+
+MAX_CONCURRENCY: Final[int] = 3
+
+
+# --------------------------------------------------------------------------- #
+# public API
+# --------------------------------------------------------------------------- #
+def solve(data: Any) -> List[Optional[int]]:
+    """Return ``x * 2`` for every non-negative ``x`` in ``data``.
+
+    Negative values (or any other failure raised while processing an item)
+    are reported as ``None`` so the result keeps the input order and length.
+    At most ``MAX_CONCURRENCY`` coroutines run concurrently and no task is
+    left pending when the call returns.
+    """
+    items = _coerce_items(data)
+    return asyncio.run(_run(items))
+
+
+# --------------------------------------------------------------------------- #
+# input normalisation
+# --------------------------------------------------------------------------- #
+def _coerce_items(data: Any) -> List[int]:
+    if data is None:
+        return []
+    if isinstance(data, (str, bytes, bytearray, Mapping)):
+        raise TypeError("data must be a sequence of integers")
+    if not isinstance(data, Iterable):
+        raise TypeError("data must be a sequence of integers")
+
+    items: List[int] = []
+    for position, value in enumerate(data):
+        items.append(_coerce_int(value, position))
+    return items
+
+
+def _coerce_int(value: Any, position: int) -> int:
+    if isinstance(value, int):
+        return int(value)
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    raise TypeError(
+        f"item at index {position}: expected an integer, got {type(value).__name__}"
+    )
+
+
+# --------------------------------------------------------------------------- #
+# coroutine under test
+# --------------------------------------------------------------------------- #
+async def _double(value: int) -> int:
+    """Yield control (emulating I/O) then double ``value`` or fail."""
+    await asyncio.sleep(0)
+    if value < 0:
+        raise ValueError(f"negative value not allowed: {value}")
+    return value * 2
+
+
+# --------------------------------------------------------------------------- #
+# bounded-concurrency driver
+# --------------------------------------------------------------------------- #
+async def _run(items: List[int]) -> List[Optional[int]]:
+    results: List[Optional[int]] = [None] * len(items)
+    if not items:
+        return results
+
+    queue: "asyncio.Queue[Tuple[int, int]]" = asyncio.Queue()
+    for index, value in enumerate(items):
+        queue.put_nowait((index, value))
+
+    async def worker() -> None:
+        while True:
+            try:
+                index, value = queue.get_nowait()
+            except asyncio.QueueEmpty:
+                return
+            try:
+                results[index] = await _double(value)
+            except Exception:
+                results[index] = None
+
+    workers = [
+        asyncio.create_task(worker(), name=f"double-worker-{n}")
+        for n in range(min(MAX_CONCURRENCY, len(items)))
+    ]
+
+    try:
+        await asyncio.gather(*workers)
+    finally:
+        await _reap(workers)
+
+    return results
+
+
+async def _reap(workers: List["asyncio.Task[None]"]) -> None:
+    """Cancel and await any worker still alive: nothing is left pending."""
+    for task in workers:
+        if not task.done():
+            task.cancel()
+    if workers:
+        await asyncio.gather(*workers, return_exceptions=True)

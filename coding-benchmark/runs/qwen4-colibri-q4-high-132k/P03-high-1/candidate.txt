@@ -1,0 +1,68 @@
+"""Deduplicate a list of strings, preserving first representation and order.
+
+Identity is determined after Unicode NFC normalisation followed by
+``str.casefold()``.  Only the standard library is used.
+"""
+
+from __future__ import annotations
+
+import unicodedata
+from typing import Any, Iterable, List
+
+
+def _identity_key(item: Any) -> Any:
+    """Return the comparison key used to decide whether two items are equal."""
+    if isinstance(item, str):
+        return ("str", unicodedata.normalize("NFC", item).casefold())
+    if isinstance(item, bool):
+        return ("bool", item)
+    if isinstance(item, (int, float)):
+        # 1 and 1.0 are considered the same value
+        return ("num", float(item))
+    if item is None:
+        return ("none",)
+    if isinstance(item, (list, tuple)):
+        return ("seq", tuple(_identity_key(x) for x in item))
+    if isinstance(item, dict):
+        return ("map", tuple(sorted((repr(k), _identity_key(v)) for k, v in item.items())))
+    # Fallback: stable, JSON-compatible-ish representation
+    return ("other", type(item).__name__, repr(item))
+
+
+def _as_sequence(data: Any) -> Iterable[Any]:
+    """Coerce the accepted JSON-compatible input into a sequence of items."""
+    if data is None:
+        return []
+    if isinstance(data, (str, bytes, bytearray)):
+        raise TypeError("solve() expects a list of strings, not a bare string")
+    if isinstance(data, dict):
+        for key in ("items", "list", "data", "strings", "values"):
+            if key in data:
+                return _as_sequence(data[key])
+        raise TypeError("solve() expects a list (or a dict holding one)")
+    if isinstance(data, Iterable):
+        return list(data)
+    raise TypeError(f"unsupported input type: {type(data).__name__}")
+
+
+def solve(data: Any) -> List[Any]:
+    """Deduplicate ``data`` keeping the first occurrence of each identity.
+
+    Two strings are considered the same when their NFC normalised,
+    case-folded forms are equal.  The first representation encountered is
+    the one kept, and the relative order of first occurrences is preserved.
+    """
+    result: List[Any] = []
+    seen = set()
+    for item in _as_sequence(data):
+        key = _identity_key(item)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(item)
+    return result
+
+
+if __name__ == "__main__":  # pragma: no cover - manual sanity check only
+    sample = ["Café", "cafe\u0301", "CAFE\u0301", "naïve", "NAÏVE", "a"]
+    print(solve(sample))

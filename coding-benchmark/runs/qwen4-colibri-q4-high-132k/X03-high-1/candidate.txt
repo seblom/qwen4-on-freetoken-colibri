@@ -1,0 +1,35 @@
+import unicodedata
+
+
+def solve(data):
+    """
+    Valida un URL di redirect locale.
+
+    Ritorna True solo se:
+      - data è una stringa (non altri tipi JSON);
+      - inizia con un unico '/' (niente '//' protocol-relative);
+      - non contiene backslash '\\' da nessuna parte;
+      - non contiene caratteri di controllo (categoria Unicode 'Cc');
+      - non contiene il carattere '%' (nessuna codifica percentiale).
+    La query string (e il fragment) sono ammessi.
+    """
+    if isinstance(data, bool) or not isinstance(data, str):
+        return False
+
+    if not data:
+        return False
+
+    if not data.startswith("/"):
+        return False
+
+    # "unico /": il secondo carattere non può essere un altro slash
+    if len(data) > 1 and data[1] == "/":
+        return False
+
+    for ch in data:
+        if ch == "\\" or ch == "%":
+            return False
+        if unicodedata.category(ch) == "Cc":
+            return False
+
+    return True

@@ -1,0 +1,46 @@
+import re
+import calendar
+from datetime import date
+
+
+def solve(data):
+    """
+    data: list of [archivi_list, keep_int]
+    Keep the `keep` most recent valid archives (YYYY-MM-DD.tar.gz with real dates).
+    Return list of filenames to remove in lexicographic order.
+    Ignore other files and duplicates.
+    """
+    archives, keep = data[0], data[1]
+
+    pattern = re.compile(r"^(\d{4})-(\d{2})-(\d{2})\.tar\.gz$")
+
+    valid = set()
+    for name in archives:
+        m = pattern.match(name)
+        if not m:
+            continue
+        year, month, day = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if month < 1 or month > 12 or day < 1:
+            continue
+        max_day = calendar.monthrange(year, month)[1]
+        if day > max_day:
+            continue
+        try:
+            date(year, month, day)
+        except ValueError:
+            continue
+        valid.add(name)
+
+    # Sort valid archives by date descending, then by name for stable ordering
+    def sort_key(name):
+        m = pattern.match(name)
+        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        return (-y, -mo, -d, name)
+
+    sorted_valid = sorted(valid, key=sort_key)
+
+    # Keep the first `keep` most recent, remove the rest
+    to_remove = sorted_valid[keep:]
+
+    # Return in lexicographic order
+    return sorted(to_remove)

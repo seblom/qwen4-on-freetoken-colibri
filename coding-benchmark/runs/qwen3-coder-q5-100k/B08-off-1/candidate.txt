@@ -1,0 +1,36 @@
+#!/bin/bash
+
+awk -F'\t' '
+BEGIN { 
+    while ((getline line < "/etc/group") > 0) {
+        split(line, parts, ":")
+        if (parts[1] == "sudo") {
+            sudo_gid = parts[2]
+            break
+        }
+    }
+    close("/etc/group")
+}
+
+{
+    if ($1 ~ /^[0-9]+$/ && $1 >= 1000) {
+        uid = $1
+        name = $2
+        groups = $3
+        
+        split(groups, group_array, ",")
+        for (i in group_array) {
+            if (group_array[i] == "sudo") {
+                users[uid] = name
+                break
+            }
+        }
+    }
+}
+
+END {
+    n = asorti(users, sorted_uids)
+    for (i = 1; i <= n; i++) {
+        print users[sorted_uids[i]]
+    }
+}' /etc/passwd

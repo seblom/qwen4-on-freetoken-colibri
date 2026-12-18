@@ -1,0 +1,5 @@
+SELECT service, COUNT(*) as count 
+FROM logs 
+WHERE level = 'ERROR' 
+GROUP BY service 
+ORDER BY service;

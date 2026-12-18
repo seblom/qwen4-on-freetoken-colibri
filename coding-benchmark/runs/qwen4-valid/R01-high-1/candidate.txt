@@ -1,0 +1,23 @@
+"""Refactored sign-labeling utility (behavior preserved).
+
+For every element ``x`` of the input sequence:
+    x < 0  -> "NEG"
+    x == 0 -> "ZERO"
+    else   -> "POS"
+"""
+
+_LABELS = (("NEG", lambda x: x < 0), ("ZERO", lambda x: x == 0))
+_POS_LABEL = "POS"
+
+
+def _label(x):
+    """Return the sign label of a single value (single source of truth)."""
+    for label, predicate in _LABELS:
+        if predicate(x):
+            return label
+    return _POS_LABEL
+
+
+def solve(data):
+    """Map an iterable of numbers to the list of their sign labels."""
+    return [_label(x) for x in data]

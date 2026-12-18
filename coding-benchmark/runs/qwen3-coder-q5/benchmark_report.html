@@ -1,0 +1,667 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Coding benchmark</title><style>body{font-family:system-ui;margin:2rem auto;max-width:1250px;padding:0 1rem;background:#101820;color:#e3eaf0}h1,h2{color:#fff}a{color:#8fdef0}table{width:100%;border-collapse:collapse;font-size:.88rem}td,th{border-bottom:1px solid #35454f;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#182630;padding:1rem}details{border-bottom:1px solid #35454f;padding:.5rem}meter{width:10rem}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{background:#20323f;padding:1rem;border-radius:.5rem;min-width:10rem}.pass{color:#76dc9a}.fail{color:#ff9797}</style><h1>Coding benchmark · Qwen3-Coder-30B-A3B-Instruct-Q5_K_M</h1><p>qwen3-coder-q5 · interrupted</p><div class="cards"><div class="card">Progress<h2>2/50</h2></div><div class="card">Pass@1<h2>50.0%</h2></div><div class="card">Score<h2>50.0</h2></div><div class="card">After self-correction<h2>50.0%</h2></div></div><h2>Skills</h2><svg viewBox="0 0 320 320" width="360" role="img" aria-label="Category score radar"><circle cx="160" cy="160" r="28" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="56" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="84" fill="none" stroke="#435563"/><circle cx="160" cy="160" r="112" fill="none" stroke="#435563"/><polygon points="160.0,104.0" fill="#367c9f88" stroke="#8fdef0"/><text x="160.0" y="25.0" text-anchor="middle" fill="#d5e0e5" font-size="9">Python</text></svg><h2>mode</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>off</td><td>2</td><td>50.0</td><td>50.0</td><td>50.0</td><td>64.96</td><td>60.41</td></tr></table><h2>category</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>Python</td><td>2</td><td>50.0</td><td>50.0</td><td>50.0</td><td>64.96</td><td>60.41</td></tr></table><h2>difficulty</h2><table><tr><th>Group</th><th>N</th><th>Pass@1</th><th>Score</th><th>Final pass rate</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>easy</td><td>2</td><td>50.0</td><td>50.0</td><td>50.0</td><td>64.96</td><td>60.41</td></tr></table><h2>Comparison on common exercises and modes</h2><table><tr><th>Model</th><th>Mode</th><th>N</th><th>Pass@1 %</th><th>Final pass rate %</th><th>Score</th><th>Prefill t/s</th><th>Generation t/s</th></tr><tr><td>Qwen4-35B-A3B</td><td>off</td><td>2</td><td>100.0</td><td>100.0</td><td>100.0</td><td>26.97</td><td>60.64</td></tr><tr><td>Qwen3-Coder-30B-A3B-Instruct-Q5_K_M</td><td>off</td><td>2</td><td>50.0</td><td>50.0</td><td>50.0</td><td>64.96</td><td>60.41</td></tr></table><h2>Exercise details and telemetry</h2><details><summary class="pass">P01 off #1 · 3/3 · 100.0/100 · prefill 64.95625969745528 · generation 60.40616016744554</summary><h3>Exercise description (English)</h3><pre>Count recognized log levels, ignoring malformed lines</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Da una lista di righe log &quot;LEVEL messaggio&quot;, restituisci un oggetto con conteggi per livello maiuscolo INFO/WARN/ERROR; ignora altri livelli, righe vuote o senza messaggio; ometti livelli con conteggio zero.</pre><h3>Original response</h3><pre>```python
+import json
+
+def solve(data):
+    # Initialize counters for each level
+    counts = {&#x27;INFO&#x27;: 0, &#x27;WARN&#x27;: 0, &#x27;ERROR&#x27;: 0}
+    
+    # Process each line in the input data
+    for line in data:
+        # Skip empty lines
+        if not line:
+            continue
+            
+        # Split the line into level and message
+        parts = line.split(&#x27; &#x27;, 1)
+        if len(parts) &lt; 2:
+            continue
+            
+        level, message = parts[0], parts[1]
+        
+        # Check if the level is one of our target levels (case insensitive)
+        if level.upper() in counts:
+            counts[level.upper()] += 1
+    
+    # Filter out levels with zero counts
+    result = {level: count for level, count in counts.items() if count &gt; 0}
+    
+    return result
+```</pre><h3>Reasoning</h3><pre></pre><h3>Code</h3><pre>import json
+
+def solve(data):
+    # Initialize counters for each level
+    counts = {&#x27;INFO&#x27;: 0, &#x27;WARN&#x27;: 0, &#x27;ERROR&#x27;: 0}
+    
+    # Process each line in the input data
+    for line in data:
+        # Skip empty lines
+        if not line:
+            continue
+            
+        # Split the line into level and message
+        parts = line.split(&#x27; &#x27;, 1)
+        if len(parts) &lt; 2:
+            continue
+            
+        level, message = parts[0], parts[1]
+        
+        # Check if the level is one of our target levels (case insensitive)
+        if level.upper() in counts:
+            counts[level.upper()] += 1
+    
+    # Filter out levels with zero counts
+    result = {level: count for level, count in counts.items() if count &gt; 0}
+    
+    return result
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;syntax&quot;: true,
+    &quot;passed&quot;: true,
+    &quot;passed_tests&quot;: 3,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: [
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: false,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.3456520570034627,
+        &quot;actual&quot;: &quot;{\&quot;INFO\&quot;: 2, \&quot;ERROR\&quot;: 1}\n&quot;
+      },
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.3202589109969267,
+        &quot;actual&quot;: &quot;{\&quot;WARN\&quot;: 1}\n&quot;
+      },
+      {
+        &quot;ok&quot;: true,
+        &quot;edge&quot;: true,
+        &quot;error&quot;: null,
+        &quot;seconds&quot;: 0.2683960600006685,
+        &quot;actual&quot;: &quot;{}\n&quot;
+      }
+    ],
+    &quot;score&quot;: 100.0,
+    &quot;rubric&quot;: {
+      &quot;functional&quot;: 60.0,
+      &quot;edge&quot;: 15.0,
+      &quot;maintainability_proxy&quot;: 10,
+      &quot;security_proxy&quot;: 10,
+      &quot;efficiency_proxy&quot;: 5
+    },
+    &quot;verification&quot;: &quot;isolated execution&quot;
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {
+      &quot;prompt_tokens&quot;: 144,
+      &quot;completion_tokens&quot;: 186,
+      &quot;total_tokens&quot;: 330
+    },
+    &quot;timings&quot;: {
+      &quot;cache_n&quot;: 0,
+      &quot;prompt_n&quot;: 144,
+      &quot;prompt_ms&quot;: 2216.8764130001364,
+      &quot;prompt_per_token_ms&quot;: 15.394975090278725,
+      &quot;prompt_per_second&quot;: 64.95625969745528,
+      &quot;predicted_n&quot;: 186,
+      &quot;predicted_ms&quot;: 3062.601554000139,
+      &quot;predicted_per_token_ms&quot;: 16.554602994595346,
+      &quot;predicted_per_second&quot;: 60.40616016744554,
+      &quot;queue_ms&quot;: 0.45432800106937066
+    },
+    &quot;finish_reason&quot;: &quot;stop&quot;,
+    &quot;error&quot;: null,
+    &quot;seconds&quot;: 9.30331725400174,
+    &quot;ttft&quot;: 3.3181909790000645,
+    &quot;prompt_tokens&quot;: 144,
+    &quot;completion_tokens&quot;: 186,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: 64.95625969745528,
+    &quot;generation_tps&quot;: 60.40616016744554,
+    &quot;estimated_generation_tps&quot;: 60.84648391098717,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: null,
+    &quot;peak_vram_mib&quot;: 5687.0,
+    &quot;peak_ram_mib&quot;: 28961,
+    &quot;peak_gpu_temp&quot;: 54.47,
+    &quot;peak_gpu_watts&quot;: 66.9,
+    &quot;peak_gpu_util&quot;: 99.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797614374.6783836,
+    &quot;ram_available_mib&quot;: 2236,
+    &quot;ram_used_mib&quot;: 28844,
+    &quot;swap_used_mib&quot;: 3213,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 5637.0,
+    &quot;vram_free_mib&quot;: 2132.0,
+    &quot;gpu_temp&quot;: 48.44,
+    &quot;gpu_watts&quot;: 21.86,
+    &quot;gpu_sm_mhz&quot;: 2010.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      3061998,
+      862,
+      375616,
+      44247867,
+      138467,
+      155916,
+      70899,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1371589,
+      &quot;pswpout&quot;: 2673595,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.36GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797614377.77582,
+    &quot;ram_available_mib&quot;: 2203,
+    &quot;ram_used_mib&quot;: 28877,
+    &quot;swap_used_mib&quot;: 3202,
+    &quot;gpu_util&quot;: 99.0,
+    &quot;vram_used_mib&quot;: 5687.0,
+    &quot;vram_free_mib&quot;: 2082.0,
+    &quot;gpu_temp&quot;: 50.09,
+    &quot;gpu_watts&quot;: 39.19,
+    &quot;gpu_sm_mhz&quot;: 2085.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      3062214,
+      862,
+      375768,
+      44253592,
+      138488,
+      155935,
+      70902,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1374688,
+      &quot;pswpout&quot;: 2673925,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797614380.8789363,
+    &quot;ram_available_mib&quot;: 2186,
+    &quot;ram_used_mib&quot;: 28894,
+    &quot;swap_used_mib&quot;: 3202,
+    &quot;gpu_util&quot;: 80.0,
+    &quot;vram_used_mib&quot;: 5687.0,
+    &quot;vram_free_mib&quot;: 2082.0,
+    &quot;gpu_temp&quot;: 54.47,
+    &quot;gpu_watts&quot;: 66.9,
+    &quot;gpu_sm_mhz&quot;: 2662.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      3064800,
+      862,
+      376068,
+      44256616,
+      138490,
+      156118,
+      70911,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1374742,
+      &quot;pswpout&quot;: 2673925,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797614381.9741974,
+    &quot;ram_available_mib&quot;: 2119,
+    &quot;ram_used_mib&quot;: 28961,
+    &quot;swap_used_mib&quot;: 3201,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 5687.0,
+    &quot;vram_free_mib&quot;: 2082.0,
+    &quot;gpu_temp&quot;: 49.91,
+    &quot;gpu_watts&quot;: 37.72,
+    &quot;gpu_sm_mhz&quot;: 2010.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      3065011,
+      862,
+      376138,
+      44258485,
+      138491,
+      156138,
+      70913,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1374759,
+      &quot;pswpout&quot;: 2673925,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><details><summary class="fail">P02 off #1 · 0/3 · 0/100 · prefill None · generation None</summary><h3>Exercise description (English)</h3><pre>Aggregate integer CSV amounts by name, including quoted Unicode fields</pre><h3>Original prompt (Italian)</h3><pre>Python 3.11 standard library only. Implement function solve(data) accepting JSON-compatible input and returning JSON-compatible output. Do not read stdin or print.
+
+Input stringa CSV con intestazione name,amount; restituisci dizionario somme intere per name, ignorando righe amount non intero e nomi vuoti. Rispetta CSV con virgolette e Unicode.</pre><h3>Original response</h3><pre>```python
+import csv
+import io
+from collections import defaultdict
+
+def solve(data):
+    if isinstance(data, str):
+        reader = csv.DictReader(io.StringIO(data))
+    else:
+        reader = csv.DictReader(data)
+    
+    sums = defaultdict(int)
+    
+    for row in reader:
+        name = row.get(&#x27;name&#x27;, &#x27;&#x27;).strip()
+        amount_str = row.get(&#x27;amount&#x27;, &#x27;&#x27;).strip()
+        
+        if not name:
+            continue
+            
+        try:
+            amount = int(amount_str</pre><h3>Reasoning</h3><pre></pre><h3>Code</h3><pre>```python
+import csv
+import io
+from collections import defaultdict
+
+def solve(data):
+    if isinstance(data, str):
+        reader = csv.DictReader(io.StringIO(data))
+    else:
+        reader = csv.DictReader(data)
+    
+    sums = defaultdict(int)
+    
+    for row in reader:
+        name = row.get(&#x27;name&#x27;, &#x27;&#x27;).strip()
+        amount_str = row.get(&#x27;amount&#x27;, &#x27;&#x27;).strip()
+        
+        if not name:
+            continue
+            
+        try:
+            amount = int(amount_str
+</pre><h3>Tests and metrics</h3><pre>{
+  &quot;evaluation&quot;: {
+    &quot;passed&quot;: false,
+    &quot;score&quot;: 0,
+    &quot;syntax&quot;: null,
+    &quot;passed_tests&quot;: 0,
+    &quot;total_tests&quot;: 3,
+    &quot;tests&quot;: []
+  },
+  &quot;response&quot;: {
+    &quot;usage&quot;: {},
+    &quot;timings&quot;: {},
+    &quot;finish_reason&quot;: null,
+    &quot;error&quot;: &quot;RuntimeError: Safety threshold exceeded&quot;,
+    &quot;seconds&quot;: 6.212577180001972,
+    &quot;ttft&quot;: 2.726325406001706,
+    &quot;prompt_tokens&quot;: null,
+    &quot;completion_tokens&quot;: null,
+    &quot;reasoning_tokens&quot;: null,
+    &quot;prefill_tps&quot;: null,
+    &quot;generation_tps&quot;: null,
+    &quot;estimated_generation_tps&quot;: null,
+    &quot;telemetry_error&quot;: null,
+    &quot;safety&quot;: &quot;Safety threshold exceeded&quot;,
+    &quot;peak_vram_mib&quot;: 5687.0,
+    &quot;peak_ram_mib&quot;: 29042,
+    &quot;peak_gpu_temp&quot;: 55.81,
+    &quot;peak_gpu_watts&quot;: 71.14,
+    &quot;peak_gpu_util&quot;: 86.0
+  }
+}</pre><h3>Hardware samples</h3><pre>[
+  {
+    &quot;time&quot;: 1797614385.2717574,
+    &quot;ram_available_mib&quot;: 2084,
+    &quot;ram_used_mib&quot;: 28996,
+    &quot;swap_used_mib&quot;: 3195,
+    &quot;gpu_util&quot;: 0.0,
+    &quot;vram_used_mib&quot;: 5687.0,
+    &quot;vram_free_mib&quot;: 2082.0,
+    &quot;gpu_temp&quot;: 49.38,
+    &quot;gpu_watts&quot;: 21.89,
+    &quot;gpu_sm_mhz&quot;: 2010.0,
+    &quot;gpu_mem_mhz&quot;: 11001.0,
+    &quot;cpu_ticks&quot;: [
+      3065135,
+      863,
+      376305,
+      44264669,
+      138522,
+      156153,
+      70919,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1375522,
+      &quot;pswpout&quot;: 2673925,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797614388.3569722,
+    &quot;ram_available_mib&quot;: 2038,
+    &quot;ram_used_mib&quot;: 29042,
+    &quot;swap_used_mib&quot;: 3195,
+    &quot;gpu_util&quot;: 86.0,
+    &quot;vram_used_mib&quot;: 5687.0,
+    &quot;vram_free_mib&quot;: 2082.0,
+    &quot;gpu_temp&quot;: 54.12,
+    &quot;gpu_watts&quot;: 45.98,
+    &quot;gpu_sm_mhz&quot;: 2467.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      3065685,
+      863,
+      376386,
+      44270130,
+      138523,
+      156162,
+      70923,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1375586,
+      &quot;pswpout&quot;: 2673925,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  },
+  {
+    &quot;time&quot;: 1797614389.5020132,
+    &quot;ram_available_mib&quot;: 2056,
+    &quot;ram_used_mib&quot;: 29024,
+    &quot;swap_used_mib&quot;: 3195,
+    &quot;gpu_util&quot;: 73.0,
+    &quot;vram_used_mib&quot;: 5687.0,
+    &quot;vram_free_mib&quot;: 2082.0,
+    &quot;gpu_temp&quot;: 55.81,
+    &quot;gpu_watts&quot;: 71.14,
+    &quot;gpu_sm_mhz&quot;: 2632.0,
+    &quot;gpu_mem_mhz&quot;: 12001.0,
+    &quot;cpu_ticks&quot;: [
+      3066733,
+      863,
+      376460,
+      44271202,
+      138526,
+      156211,
+      70927,
+      0,
+      0,
+      0
+    ],
+    &quot;gpu_throttle&quot;: &quot;0x0000000000000400&quot;,
+    &quot;swap_io&quot;: {
+      &quot;pswpin&quot;: 1375621,
+      &quot;pswpout&quot;: 2673925,
+      &quot;oom_kill&quot;: 3
+    },
+    &quot;container_memory&quot;: &quot;23.53GiB / 24GiB&quot;,
+    &quot;oom&quot;: false
+  }
+]</pre></details><h2>Configuration, methodology and summary</h2><pre># Coding benchmark
+
+Run qwen3-coder-q5 · interrupted · model Qwen3-Coder-30B-A3B-Instruct-Q5_K_M
+
+Progress: 2/50 exercise/mode combinations; 2 requests.
+Pass@1: 50.0% (1/2); initial score 50.0/100.
+Best pass rate: 50.0%; recovered 0/1 initial failures.
+
+## Methodology
+
+Exercises and reference oracles were prepared before inference. Python, Bash and SQL run in network-isolated containers with a non-root user, read-only filesystem, cap-drop ALL, no-new-privileges and CPU/RAM/process limits. Compose is checked as declarative configuration without deploying services. Correctness and edge cases are tested directly; readability, security and efficiency use explicit automated proxies. Backend errors and truncated responses are recorded separately from functional failures.
+
+## Results by mode, category and difficulty
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|off|2|50.0|50.0|50.0|64.96|60.41|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|Python|2|50.0|50.0|50.0|64.96|60.41|
+
+| Group | N | Pass@1 % | Score | Pass after retry % | Prefill t/s | Generation t/s |
+|---|---:|---:|---:|---:|---:|---:|
+|easy|2|50.0|50.0|50.0|64.96|60.41|
+
+## Comparison on common exercises and modes
+
+| Model | Mode | N | Pass@1 % | Final pass rate % | Score | Prefill t/s | Generation t/s |
+|---|---|---:|---:|---:|---:|---:|---:|
+|Qwen4-35B-A3B|off|2|100.0|100.0|100.0|26.97|60.64|
+|Qwen3-Coder-30B-A3B-Instruct-Q5_K_M|off|2|50.0|50.0|50.0|64.96|60.41|
+
+Speed may depend on prefix caching, configured context and request order. Each model uses its own inference configuration.
+
+## Results per attempt
+
+| ID | Mode | Attempt | Status | Test | Score | Prefill t/s | Generation t/s |
+|---|---|---:|---|---:|---:|---:|---:|
+|P01|off|1|evaluated|3/3|100.0|64.95625969745528|60.40616016744554|
+|P02|off|1|safety|0/3|0|None|None|
+
+## Limitations
+
+Synthetic independent tests in a restricted environment. Scores do not certify professional suitability. Windows and PowerShell are outside scope. Compose exercises do not deploy real Docker stacks. Automated proxies cannot establish the absence of vulnerabilities.
+
+{
+  &quot;run_id&quot;: &quot;qwen3-coder-q5&quot;,
+  &quot;model&quot;: {
+    &quot;id&quot;: &quot;Qwen3-Coder-30B-A3B-Instruct-Q5_K_M&quot;,
+    &quot;object&quot;: &quot;model&quot;,
+    &quot;created&quot;: 1797614373,
+    &quot;owned_by&quot;: &quot;FreeToken&quot;,
+    &quot;root&quot;: &quot;/model/Qwen3-Coder-30B-A3B-Instruct-Q5_K_M.gguf&quot;,
+    &quot;max_model_len&quot;: 16384,
+    &quot;context_length&quot;: 16384,
+    &quot;supported_reasoning_efforts&quot;: null,
+    &quot;default_reasoning_effort&quot;: null
+  },
+  &quot;health&quot;: {
+    &quot;status&quot;: &quot;ok&quot;,
+    &quot;model&quot;: &quot;Qwen3-Coder-30B-A3B-Instruct-Q5_K_M&quot;,
+    &quot;instance_id&quot;: &quot;redacted&quot;,
+    &quot;uptime_s&quot;: 12,
+    &quot;maintenance&quot;: &quot;serving&quot;,
+    &quot;version&quot;: &quot;0.2.5&quot;
+  },
+  &quot;base&quot;: &quot;http://127.0.0.1:28081&quot;,
+  &quot;configuration&quot;: {
+    &quot;container&quot;: &quot;qwen3-coder-freetoken&quot;,
+    &quot;image&quot;: &quot;freetoken:qwen4-cuda13&quot;,
+    &quot;args&quot;: [
+      &quot;ft&quot;,
+      &quot;serve&quot;,
+      &quot;--model&quot;,
+      &quot;/model/Qwen3-Coder-30B-A3B-Instruct-Q5_K_M.gguf&quot;,
+      &quot;--served-model-name&quot;,
+      &quot;Qwen3-Coder-30B-A3B-Instruct-Q5_K_M&quot;,
+      &quot;--host&quot;,
+      &quot;0.0.0.0&quot;,
+      &quot;--port&quot;,
+      &quot;28081&quot;,
+      &quot;--max-seq-len-override&quot;,
+      &quot;16384&quot;,
+      &quot;--max-running-requests&quot;,
+      &quot;1&quot;,
+      &quot;--moe-strategy&quot;,
+      &quot;hybrid&quot;,
+      &quot;--moe-hybrid-max-fetch&quot;,
+      &quot;-1&quot;,
+      &quot;--moe-cpu-threads&quot;,
+      &quot;8&quot;,
+      &quot;--memory-ratio&quot;,
+      &quot;0.85&quot;,
+      &quot;--max-prefill-length&quot;,
+      &quot;512&quot;,
+      &quot;--max-output-tokens&quot;,
+      &quot;4096&quot;,
+      &quot;--page-size&quot;,
+      &quot;64&quot;,
+      &quot;--cache-type&quot;,
+      &quot;radix&quot;,
+      &quot;--expert-load&quot;,
+      &quot;serial&quot;,
+      &quot;--kv-cache-dtype&quot;,
+      &quot;fp8_per_token_head&quot;,
+      &quot;--indexer-kv-dtype&quot;,
+      &quot;auto&quot;,
+      &quot;--nvfp4-backend&quot;,
+      &quot;auto&quot;,
+      &quot;--cuda-graph-max-bs&quot;,
+      &quot;1&quot;,
+      &quot;--mm-encoder-weights&quot;,
+      &quot;host&quot;,
+      &quot;--mm-embed-cache-device&quot;,
+      &quot;cpu&quot;,
+      &quot;--image-min-tokens&quot;,
+      &quot;64&quot;,
+      &quot;--image-max-tokens&quot;,
+      &quot;512&quot;,
+      &quot;--ple-backend&quot;,
+      &quot;disk&quot;,
+      &quot;--enable-cache-report&quot;,
+      &quot;--enable-timings-report&quot;,
+      &quot;--decode-log-interval&quot;,
+      &quot;32&quot;,
+      &quot;--reasoning-parser&quot;,
+      &quot;off&quot;,
+      &quot;--tool-call-parser&quot;,
+      &quot;qwen3_coder&quot;,
+      &quot;--num-tokens&quot;,
+      &quot;16448&quot;,
+      &quot;--moe-cache-size&quot;,
+      &quot;1024&quot;
+    ],
+    &quot;mounts&quot;: [
+      {
+        &quot;source&quot;: &quot;/home/benchmark/AI/freetoken/qwen3-coder/unsloth-Qwen3-Coder-30B-A3B-Instruct-GGUF&quot;,
+        &quot;destination&quot;: &quot;/model&quot;
+      },
+      {
+        &quot;source&quot;: &quot;/home/benchmark/qwen-local-coding-benchmark/cache/freetoken&quot;,
+        &quot;destination&quot;: &quot;/root/.cache/freetoken&quot;
+      }
+    ]
+  },
+  &quot;quantization&quot;: &quot;GGUF Q5_K_M (Unsloth, revisione b17cb02dd882d5b6ab62fc777ad2995f19668350)&quot;,
+  &quot;hardware&quot;: {
+    &quot;cpu&quot;: &quot;Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           48 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  20\nOn-line CPU(s) list:                     0-19\nVendor ID:                               AuthenticAMD\nModel name:                              AMD Ryzen AI 9 365 w/ Radeon 880M\nCPU family:                              26\nModel:                                   36\nThread(s) per core:                      2\nCore(s) per socket:                      10\nSocket(s):                               1\nStepping:                                0\nMicrocode version:                       0xb204037\nFrequency boost:                         enabled\nCPU(s) scaling MHz:                      70%\nCPU max MHz:                             5090.9102\nCPU min MHz:                             623.3770\nBogoMIPS:                                3992.59\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpuid_fault cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d amd_lbr_pmc_freeze\nVirtualization:                          AMD-V\nL1d cache:                               480 KiB (10 instances)\nL1i cache:                               320 KiB (10 instances)\nL2 cache:                                10 MiB (10 instances)\nL3 cache:                                24 MiB (2 instances)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-19\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Mitigation; IBPB on VMEXIT only\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP always-on; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable: No microcode\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB on VMEXIT\n&quot;,
+    &quot;gpu&quot;: &quot;name, memory.total [MiB], driver_version\nNVIDIA GeForce RTX 5070 Laptop GPU, 8151 MiB, 620.85.02\n&quot;,
+    &quot;ram&quot;: &quot;               total        used        free      shared  buff/cache   available\nMem:            30Gi        28Gi       431Mi        19Gi        21Gi       2.2Gi\nSwap:           31Gi       3.2Gi        28Gi\n&quot;
+  },
+  &quot;dataset_sha256&quot;: &quot;1c47c459711058fa6ce4d6e63bf8d99c336d2798d19dd2eabfd2f47ad2cfcef1&quot;,
+  &quot;parameters&quot;: {
+    &quot;temperature&quot;: 0,
+    &quot;top_p&quot;: 1,
+    &quot;seed&quot;: null,
+    &quot;max_tokens&quot;: 4096,
+    &quot;thinking_tokens&quot;: 8192,
+    &quot;adapter&quot;: &quot;freetoken&quot;
+  },
+  &quot;isolation&quot;: {
+    &quot;uid&quot;: 65534,
+    &quot;net&quot;: [
+      &quot;lo&quot;
+    ],
+    &quot;socket&quot;: false,
+    &quot;security&quot;: [
+      &quot;CapEff:\t0000000000000000\n&quot;,
+      &quot;NoNewPrivs:\t1\n&quot;
+    ]
+  },
+  &quot;status&quot;: &quot;interrupted&quot;,
+  &quot;planned&quot;: [
+    &quot;B01:off&quot;,
+    &quot;B02:off&quot;,
+    &quot;B03:off&quot;,
+    &quot;B04:off&quot;,
+    &quot;B05:off&quot;,
+    &quot;B06:off&quot;,
+    &quot;B07:off&quot;,
+    &quot;B08:off&quot;,
+    &quot;B09:off&quot;,
+    &quot;B10:off&quot;,
+    &quot;C01:off&quot;,
+    &quot;C02:off&quot;,
+    &quot;C03:off&quot;,
+    &quot;C04:off&quot;,
+    &quot;C05:off&quot;,
+    &quot;D01:off&quot;,
+    &quot;D02:off&quot;,
+    &quot;D03:off&quot;,
+    &quot;D04:off&quot;,
+    &quot;D05:off&quot;,
+    &quot;D06:off&quot;,
+    &quot;D07:off&quot;,
+    &quot;D08:off&quot;,
+    &quot;D09:off&quot;,
+    &quot;D10:off&quot;,
+    &quot;P01:off&quot;,
+    &quot;P02:off&quot;,
+    &quot;P03:off&quot;,
+    &quot;P04:off&quot;,
+    &quot;P05:off&quot;,
+    &quot;P06:off&quot;,
+    &quot;P07:off&quot;,
+    &quot;P08:off&quot;,
+    &quot;P09:off&quot;,
+    &quot;P10:off&quot;,
+    &quot;R01:off&quot;,
+    &quot;R02:off&quot;,
+    &quot;R03:off&quot;,
+    &quot;R04:off&quot;,
+    &quot;R05:off&quot;,
+    &quot;S01:off&quot;,
+    &quot;S02:off&quot;,
+    &quot;S03:off&quot;,
+    &quot;S04:off&quot;,
+    &quot;S05:off&quot;,
+    &quot;X01:off&quot;,
+    &quot;X02:off&quot;,
+    &quot;X03:off&quot;,
+    &quot;X04:off&quot;,
+    &quot;X05:off&quot;
+  ],
+  &quot;baseline_run&quot;: &quot;qwen4-valid&quot;
+}</pre></html>
