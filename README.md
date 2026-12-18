@@ -12,6 +12,96 @@ The high-reasoning coding benchmark achieved 96% final pass rate and 58.53 gener
 
 [Download the two-page benchmark comparison PDF](results/benchmark_comparison_summary.pdf).
 
+## Quick start — use the models locally
+
+The launch scripts below start an OpenAI-compatible inference API, independently of the benchmark. Once the prerequisites, runtime and model weights have been installed, the same running server can be used for interactive chat, application integration or a benchmark. Run the commands from the repository root and use one model server at a time on the tested 32 GB RAM laptop.
+
+### 1. Choose and start a model server
+
+| Model / backend | Start command | Local API base URL | API model ID |
+|---|---|---|---|
+| **Qwen4 NVFP4 / FreeToken (recommended)** | `./s_start_qwen4_freetoken.sh start` | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
+| Qwen3-Coder Q5_K_M / FreeToken | `./s_start_qwen3_coder.sh start` | `http://127.0.0.1:28081/v1` | `Qwen3-Coder-30B-A3B-Instruct-Q5_K_M` |
+| Qwen4 UD-Q4_K_XL / Colibri | `./colibri/s_start_qwen4_colibri.sh start q4` | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q4_K_XL` |
+| Qwen4 UD-Q5_K_M / Colibri | `./colibri/s_start_qwen4_colibri.sh start q5` | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q5_K_M` |
+
+First-time installation and checkpoint download instructions are available for [FreeToken Qwen4](#freetoken-qwen4), [FreeToken Qwen3-Coder](#freetoken-qwen3-coder) and [Colibri Qwen4](#colibri-qwen4). For FreeToken, copy `.env.example` to `.env` before the first launch. Qwen3-Coder additionally requires `./s_start_qwen3_coder.sh prepare` once to build its GGML CUDA kernels and measure bandwidth.
+
+For example, after preparing the recommended FreeToken Qwen4 checkpoint:
+
+```bash
+./s_start_qwen4_freetoken.sh check
+./s_start_qwen4_freetoken.sh start
+./s_start_qwen4_freetoken.sh status
+```
+
+All launchers support `status`, `logs`, `restart` and `stop`. Use `./s_start_qwen4_freetoken.sh stop` before starting another backend. For Colibri, switch between Q4 and Q5 with `./colibri/s_start_qwen4_colibri.sh restart q5` (or `restart q4`).
+
+### 2. Connect to the local API
+
+The base URLs above are suitable for any client that supports an OpenAI-compatible chat completions API. The services bind to loopback (`127.0.0.1`), so clients on the same machine can connect directly. These examples use the recommended FreeToken server. To select a different engine, change the port and model ID using the table above.
+
+Check readiness and discover the served model:
+
+```bash
+curl -fsS http://127.0.0.1:28080/health
+curl -fsS http://127.0.0.1:28080/v1/models
+```
+
+Send a chat request directly from a terminal:
+
+```bash
+curl -fsS http://127.0.0.1:28080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "Qwen4-35B-A3B",
+    "messages": [{"role": "user", "content": "Explain how to create a Python virtual environment."}],
+    "reasoning_effort": "off",
+    "max_tokens": 512,
+    "stream": false
+  }'
+```
+
+The repository also includes a small command-line client, [`s_query_qwen4.sh`](s_query_qwen4.sh), which automatically discovers the model ID when it is omitted:
+
+```bash
+# Stream a text response from FreeToken Qwen4 (the default port).
+./s_query_qwen4.sh 'Explain Linux file permissions.'
+
+# Interactive chat and more demanding reasoning.
+./s_query_qwen4.sh --interactive --reasoning-effort high --max-tokens 4096
+
+# Send an image to a vision-capable Qwen4 checkpoint.
+./s_query_qwen4.sh --image test-data/images/known.png 'Describe this image.'
+
+# Query Qwen3-Coder or the currently running Colibri model instead.
+./s_query_qwen4.sh --port 28081 'Write a Python CSV parser.'
+./s_query_qwen4.sh --port 28082 --reasoning-effort high 'Explain merge sort.'
+```
+
+The client supports `--help`, `--model`, `--host`, `--port`, `--max-tokens`, `--reasoning-effort`, `--show-reasoning`, `--image`, `--interactive` and `--json`. For Qwen3-Coder, use text requests with reasoning off. The default local APIs do not require a cloud API account.
+
+### 3. Run a benchmark against the active server
+
+Use [`coding-benchmark/s_run_coding_benchmark.sh`](coding-benchmark/s_run_coding_benchmark.sh) with the matching profile. The commands below start the test suite against an already-running server; each run writes its own reports.
+
+| Active model | Benchmark command from the repository root |
+|---|---|
+| FreeToken Qwen4 | `./coding-benchmark/s_run_coding_benchmark.sh --full --thinking high --run-id my-qwen4` |
+| FreeToken Qwen3-Coder | `./coding-benchmark/s_run_coding_benchmark.sh --full --profile qwen3-coder --run-id my-qwen3` |
+| Colibri Qwen4 Q4 | `./coding-benchmark/s_run_coding_benchmark.sh --full --profile qwen4-colibri --model Qwen4-35B-A3B-Colibri-UD-Q4_K_XL --timeout 1800 --run-id my-colibri-q4` |
+| Colibri Qwen4 Q5 | `./colibri/s_run_qwen4_colibri_q5.sh my-colibri-q5` |
+
+Choose `--quick` for the short subset, or `--exercise P01 --retries 0` for a single exercise. Use a fresh `--run-id` for a new session and `--resume` to continue an existing one. The benchmark prints each result as it finishes and updates `coding-benchmark/runs/<run-id>/benchmark_report.html` incrementally. The standalone Q5 wrapper also produces a comparison HTML at completion. Use [`s_bench_qwen4_freetoken.sh`](s_bench_qwen4_freetoken.sh) for FreeToken inference, context, vision and tuning measurements.
+
+To browse the reports locally, run:
+
+```bash
+python3 coding-benchmark/dashboard.py
+```
+
+Open `http://127.0.0.1:8095/` to navigate run reports, or open the HTML files directly. The dashboard port serves report pages; the inference API ports are listed above.
+
 ## Results at a glance
 
 | Backend and checkpoint | Reasoning | Configured context | Pass@1 | Best after retries | Initial/final score | Prefill t/s | Generation t/s | Mean latency |
