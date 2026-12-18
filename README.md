@@ -257,3 +257,7 @@ python3 results/regenerate_performance_report.py
 ```
 
 No model files are included. The benchmark does not require network access during inference or candidate execution once dependencies and model files are downloaded.
+
+## License
+
+The original benchmark harness and repository material are distributed under the [GNU General Public License, version 3](LICENSE), as selected in the GitHub repository. Third-party runtimes and checkpoints retain their upstream licenses.
