@@ -8,3 +8,6 @@ colibri/models/
 *.safetensors
 *.lock
 *.tmp
+
+# Local operational notes are private.
+/prompt.md
