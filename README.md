@@ -1,17 +1,25 @@
 # Local Qwen coding and inference benchmarks
 
-A reproducible comparison of **FreeToken and Colibri** on a consumer laptop with 32 GB of system RAM and an 8 GB NVIDIA Blackwell GPU. It includes a 50-exercise coding benchmark, raw results, offline English HTML reports, Docker and native launchers, hardware telemetry, long-context and multimodal tests, and an experiment on expert-cache sizing.
+A reproducible comparison of **FreeToken and Colibri** on a consumer laptop with 32 GB of system RAM and an 8 GB NVIDIA Blackwell GPU. It includes a 50-exercise coding benchmark, raw results, offline English HTML reports, a concise PDF comparison, Docker and native launchers, hardware telemetry, long-context and multimodal tests, and an experiment on expert-cache sizing.
 
 The central finding is that FreeToken provided the highest measured coding throughput and a small accuracy advantage in the tested configurations. Colibri's Q5 cache experiment improved decode throughput substantially when more system RAM was allocated to experts. These results describe the tested checkpoints, runtime settings and machine; a controlled comparison of the same weight file across engines remains open.
+
+## Recommended configuration for local AI
+
+The validated **FreeToken 0.2.5 + Qwen4-35B-A3B-NVFP4** configuration is a practical choice for running AI locally on the tested 32 GB RAM / 8 GB VRAM laptop. With hybrid CPU/GPU inference, automatic expert fetch, 8 CPU threads, 512 GPU expert slots and a 135,168-token context, it provides responsive text generation, strong coding results and multimodal capabilities. Use high reasoning for demanding coding and analysis tasks or reasoning off for everyday requests where lower latency is preferable.
+
+The high-reasoning coding benchmark achieved 96% final pass rate and 58.53 generation tokens/s. A separate multimodal test verified 132,363 real tokens. The local OpenAI-compatible API allows applications and tools to use the model without sending inference requests to a cloud service. See the [FreeToken setup instructions](#freetoken-qwen4) for the exact configuration and startup commands. Results may vary with hardware, context length, workload and concurrent applications.
+
+[Download the two-page benchmark comparison PDF](results/benchmark_comparison_summary.pdf).
 
 ## Results at a glance
 
 | Backend and checkpoint | Reasoning | Configured context | Pass@1 | Best after retries | Initial/final score | Prefill t/s | Generation t/s | Mean latency |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| FreeToken Qwen4 NVFP4 | Off | 135,168 | 39/50 (78%) | 45/50 (90%) | 86.05 / 93.70 | 99.91 | 59.78 | — |
+| FreeToken Qwen4 NVFP4 | Off | 135,168 | 39/50 (78%) | 45/50 (90%) | 86.05 / 93.70 | 99.91 | 59.78 | 7.05 s |
 | FreeToken Qwen4 NVFP4 | High | 135,168 | 46/50 (92%) | **48/50 (96%)** | 94.35 / 97.10 | 102.12 | **58.53** | 23.74 s |
 | Colibri Qwen4 UD-Q4_K_XL | High | 132,000 | 45/50 (90%) | 47/50 (94%) | 93.85 / 96.90 | 24.22 | 24.48 | 59.85 s |
-| FreeToken Qwen3-Coder Q5_K_M | Off | 102,400 | 35/50 (70%) | 37/50 (74%) | 82.60 / 86.85 | 55.99 | 46.32 | — |
+| FreeToken Qwen3-Coder Q5_K_M | Off | 102,400 | 35/50 (70%) | 37/50 (74%) | 82.60 / 86.85 | 55.99 | 46.32 | 8.40 s |
 
 Throughput and latency are arithmetic means for first attempts. FreeToken exposes server timing; Colibri timing is estimated from client streaming and usage. The comparison HTML includes a common client-side timing method where available. FreeToken's Qwen4 high run was about 2.4× faster in generation than Colibri's Q4 run. Including the separate 16,384-token follow-ups raises FreeToken high to 49/50 (P10 recovered) and Colibri Q4 to 48/50 (B09 recovered). These supplements use a different output budget and are kept outside the main matrix.
 
@@ -33,6 +41,7 @@ Generation improved by 3.32× in this single trial. The larger pool held 6,530 o
 
 Download or clone the repository and open these standalone HTML files in any browser. GitHub displays HTML source in its file viewer. The Markdown summary can be read directly on GitHub.
 
+- [Summary PDF — accuracy, performance, memory and recommended local AI setup](results/benchmark_comparison_summary.pdf)
 - [All coding runs and reports](coding-benchmark/reports/index.html)
 - [FreeToken vs Colibri Qwen4, reasoning high](coding-benchmark/reports/comparison_qwen4_colibri_freetoken_high.html)
 - [Qwen3-Coder vs Qwen4 on the common exercises](coding-benchmark/reports/comparison_qwen3_coder_qwen4.html)
@@ -254,6 +263,8 @@ Regenerate all archived English reports offline:
 ```bash
 python3 coding-benchmark/regenerate_reports.py
 python3 results/regenerate_performance_report.py
+# Optional PDF regeneration (requires uv and ReportLab):
+uv run --with reportlab python results/generate_comparison_pdf.py
 ```
 
 No model files are included. The benchmark does not require network access during inference or candidate execution once dependencies and model files are downloaded.

@@ -18,6 +18,8 @@ All stored coding runs. The invalid initial Qwen4 pilot is retained for audit on
 
 ## Reports
 
+[PDF executive summary](results/benchmark_comparison_summary.pdf)
+
 [All HTML reports](coding-benchmark/reports/index.html)
 
 [Inference, vision, context and tuning measurements](results/performance_report.html)
