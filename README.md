@@ -1,6 +1,10 @@
-# Local Qwen coding and inference benchmarks
+# Local Qwen AI setup and coding benchmarks
 
-A reproducible comparison of **FreeToken and Colibri** on a consumer laptop with 32 GB of system RAM and an 8 GB NVIDIA Blackwell GPU. It includes a 50-exercise coding benchmark, raw results, offline English HTML reports, a concise PDF comparison, Docker and native launchers, hardware telemetry, long-context and multimodal tests, and an experiment on expert-cache sizing.
+Run a capable **local AI assistant on a consumer laptop with 32 GB of system RAM and an 8 GB NVIDIA GPU**. This repository provides a complete, validated configuration for running Qwen4 with FreeToken, a local OpenAI-compatible API, command-line chat, text and image processing, long-context inference and integration with local applications. It also provides alternative launch configurations for Qwen3-Coder and Qwen4 with Colibri.
+
+The included benchmark suite helps reproduce and evaluate the configuration before relying on it for everyday tasks. It includes 50 coding exercises, automated text and vision queries, hardware telemetry, raw results, English HTML reports, a concise PDF comparison and an expert-cache sizing experiment.
+
+**For everyday local AI use, follow the [quick start](#quick-start--use-the-models-locally).** To first install the runtime and model weights, see [FreeToken Qwen4 setup](#freetoken-qwen4).
 
 The central finding is that FreeToken provided the highest measured coding throughput and a small accuracy advantage in the tested configurations. Colibri's Q5 cache experiment improved decode throughput substantially when more system RAM was allocated to experts. These results describe the tested checkpoints, runtime settings and machine; a controlled comparison of the same weight file across engines remains open.
 
@@ -71,8 +75,19 @@ The repository also includes a small command-line client, [`s_query_qwen4.sh`](s
 # Interactive chat and more demanding reasoning.
 ./s_query_qwen4.sh --interactive --reasoning-effort high --max-tokens 4096
 
-# Send an image to a vision-capable Qwen4 checkpoint.
-./s_query_qwen4.sh --image test-data/images/known.png 'Describe this image.'
+# Ask the local vision-capable Qwen4 model to describe an image.
+./s_query_qwen4.sh --image test-data/images/known.png 'Describe the colors and shape in this image.'
+
+# Read text from an image (OCR).
+./s_query_qwen4.sh --image test-data/images/known-ocr.png 'Transcribe all visible text.'
+
+# Compare two images in one request.
+./s_query_qwen4.sh --image test-data/images/known.png --image test-data/images/known-second.png \
+  'Describe each image separately and explain how they differ.'
+
+# Use your own image or prompt document instead of the bundled examples.
+./s_query_qwen4.sh --image /path/to/your/image.jpg 'Summarize this image.'
+./s_query_qwen4.sh --prompt-file /path/to/your/document.txt --max-tokens 1024
 
 # Query Qwen3-Coder or the currently running Colibri model instead.
 ./s_query_qwen4.sh --port 28081 'Write a Python CSV parser.'
@@ -81,7 +96,35 @@ The repository also includes a small command-line client, [`s_query_qwen4.sh`](s
 
 The client supports `--help`, `--model`, `--host`, `--port`, `--max-tokens`, `--reasoning-effort`, `--show-reasoning`, `--image`, `--interactive` and `--json`. For Qwen3-Coder, use text requests with reasoning off. The default local APIs do not require a cloud API account.
 
-### 3. Run a benchmark against the active server
+### 3. Test the local AI with text and image queries
+
+After starting the recommended FreeToken Qwen4 server, use [`s_bench_qwen4_freetoken.sh`](s_bench_qwen4_freetoken.sh) to automatically submit real queries to the local API at `http://127.0.0.1:28080/v1`. It records the answers, token counts, prefill and generation speed, time to first token, memory usage and GPU temperature. Known-image tests also check expected answers.
+
+```bash
+# Quick text test: the same prompt with a cold and warm prefix cache.
+./s_bench_qwen4_freetoken.sh --quick
+
+# Automated image description, OCR and multi-image tests (PNG, JPEG, WebP).
+./s_bench_qwen4_freetoken.sh --vision
+
+# Submit both the quick text queries and the bundled image queries.
+./s_bench_qwen4_freetoken.sh --quick --vision
+
+# Submit your own image to the model (response and performance metrics).
+./s_bench_qwen4_freetoken.sh --image /path/to/your/image.jpg
+
+# Test text recall at roughly 8K tokens and multimodal input.
+./s_bench_qwen4_freetoken.sh --context 8192 --vision
+
+# Reproduce the long multimodal context experiment on the validated setup.
+./s_bench_qwen4_freetoken.sh --context 132512 --multimodal-only-context
+```
+
+The text test asks the model to explain how a mixture-of-experts architecture works. Vision cases ask it to identify colors and shapes, count or compare images, and transcribe known text. The long-context test checks whether the model finds specific markers across a large input. The supplied images are stored in [`test-data/images/`](test-data/images/). For custom images the tool records the response without an automatic correctness oracle.
+
+These tests generate timestamped HTML, Markdown, CSV and JSON files in `results/`. For examples of completed tests, see the [inference and vision report](results/performance_report.html). Use `s_query_qwen4.sh` when you want to ask your own questions or chat interactively; use `s_bench_qwen4_freetoken.sh` when you want repeatable tests and performance measurements. Both use the same local AI service.
+
+### 4. Run a coding benchmark against the active server
 
 Use [`coding-benchmark/s_run_coding_benchmark.sh`](coding-benchmark/s_run_coding_benchmark.sh) with the matching profile. The commands below start the test suite against an already-running server; each run writes its own reports.
 
