@@ -33,7 +33,7 @@ check() {
     if [[ -n ${FT_MODEL_BYTES:-} && $(stat -c %s "$MODEL_DIR/$model_file") != "$FT_MODEL_BYTES" ]]; then
       echo "Unexpected checkpoint size" >&2; exit 1
     fi
-    echo "Checkpoint GGUF: $MODEL_DIR/$model_file"
+    echo "GGUF checkpoint: $MODEL_DIR/$model_file"
     return
   fi
   python3 - "$MODEL_DIR" <<'PY'
@@ -45,7 +45,7 @@ assert 'vision_config' in c
 print('Checkpoint:', p, c['architectures'])
 PY
 }
-case "$action" in stop) stop; exit;; status) docker ps -a --filter "name=^/${CONTAINER_NAME}$"; curl -fsS --max-time 5 "http://127.0.0.1:$PORT/v1/models"; exit;; logs) docker logs -f "$CONTAINER_NAME"; exit;; check) check; exit;; restart) if (( ! dry )); then stop; fi;; start) :;; *) usage; exit 2;; esac
+case "$action" in stop) stop; exit;; status) docker ps -a --filter "name=^/${CONTAINER_NAME}$"; if [[ $(docker inspect -f '{{.State.Running}}' "$CONTAINER_NAME" 2>/dev/null || :) == true ]]; then curl -fsS --max-time 5 "http://127.0.0.1:$PORT/v1/models"; else echo 'Container stopped or absent'; fi; exit;; logs) docker logs -f "$CONTAINER_NAME"; exit;; check) check; exit;; restart) if (( ! dry )); then stop; fi;; start) :;; *) usage; exit 2;; esac
 args=(ft serve --model "/model${model_file:+/$model_file}" --served-model-name "$served_model" --host 0.0.0.0 --port "$PORT" --max-seq-len-override "$CONTEXT_SIZE" --max-running-requests "$MAX_RUNNING_REQUESTS" --moe-strategy "$MOE_STRATEGY" --moe-hybrid-max-fetch "$MOE_HYBRID_MAX_FETCH" --moe-cpu-threads "$MOE_CPU_THREADS" --memory-ratio "$MEMORY_RATIO" --max-prefill-length "$MAX_PREFILL_LENGTH" --max-output-tokens "$MAX_OUTPUT_TOKENS" --page-size "$PAGE_SIZE" --cache-type "$CACHE_TYPE" --expert-load "$EXPERT_LOAD" --kv-cache-dtype "$KV_CACHE_DTYPE" --indexer-kv-dtype "$INDEXER_KV_DTYPE" --nvfp4-backend "$NVFP4_BACKEND" --cuda-graph-max-bs "$CUDA_GRAPH_MAX_BS" --mm-encoder-weights "$MM_ENCODER_WEIGHTS" --mm-embed-cache-device "$MM_EMBED_CACHE_DEVICE" --image-min-tokens "$IMAGE_MIN_TOKENS" --image-max-tokens "$IMAGE_MAX_TOKENS" --ple-backend "$PLE_BACKEND" --enable-cache-report --enable-timings-report --decode-log-interval 32)
 if [[ -n $model_file ]]; then args+=(--reasoning-parser off --tool-call-parser qwen3_coder); fi
 [[ $QUANT_BACKEND == auto ]] || args+=(--quant-backend "$QUANT_BACKEND")
@@ -64,7 +64,19 @@ fi
 cmd=(docker run -d --pull never --name "$CONTAINER_NAME" --label project=test-freetoken --device=nvidia.com/gpu=all --memory "$CONTAINER_MEMORY" --memory-swap "$CONTAINER_MEMORY" --shm-size 1g -p "$HOST_BIND:$PORT:$PORT" -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 "${extra_docker_args[@]}" -v "$MODEL_DIR:/model:ro" -v "$root/cache/freetoken:/root/.cache/freetoken" "$IMAGE" "${args[@]}")
 printf '%q ' "${cmd[@]}"; echo
 (( ! dry )) || exit 0
-if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then echo 'Container already exists; use restart or stop'; exit 1; fi
+printf 'Configured context: %s tokens\n' "$CONTEXT_SIZE"
+if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+  owned || { echo 'Container belongs to another project'; exit 1; }
+  case $(docker inspect -f '{{.State.Status}}' "$CONTAINER_NAME") in
+    exited|created) echo 'Stopped container found; recreating with the current configuration';;
+    *) echo 'Container already exists; use restart or stop'; exit 1;;
+  esac
+fi
+other=$(docker ps --filter label=project=test-freetoken --format '{{.Names}}')
+if [[ -n $other ]]; then
+  echo "Another FreeToken project container is running: $other. Stop it first." >&2
+  exit 1
+fi
 check
 python3 - "$PORT" <<'PY'
 import socket,sys
@@ -72,6 +84,11 @@ with socket.socket() as s:
     s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
     s.bind(('0.0.0.0',int(sys.argv[1])))
 PY
+if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+  owned || { echo 'Container belongs to another project'; exit 1; }
+  docker logs "$CONTAINER_NAME" >"logs/${log_prefix}last-server.log" 2>&1
+  docker rm "$CONTAINER_NAME" >/dev/null
+fi
 stamp=$(date +%Y%m%d-%H%M%S); log="logs/server-$stamp.log"
 printf '%q ' "${cmd[@]}" >"logs/config-$stamp.txt"
 swap0=$(awk '/SwapTotal:/{t=$2}/SwapFree:/{print int((t-$2)/1024)}' /proc/meminfo)
@@ -86,13 +103,13 @@ while :; do
   [[ $(docker inspect -f '{{.State.Running}}' "$CONTAINER_NAME") == true ]]
   swap_now=$(awk '/SwapTotal:/{t=$2}/SwapFree:/{print int((t-$2)/1024)}' /proc/meminfo)
   temp=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | awk 'NR==1{print int($1)}')
-  (( swap_now - swap0 <= MAX_SWAP_GROWTH_MIB && temp < MAX_GPU_TEMP ))
-  if [[ -n $model_file ]]; then
-    ssd_swap=$(awk 'NR>1 && $1 !~ /zram/ {used+=$4} END{print used+0}' /proc/swaps)
-    (( ssd_swap <= ssd_swap0 ))
-  fi
+  (( swap_now - swap0 <= MAX_SWAP_GROWTH_MIB )) || { echo "Swap growth: $((swap_now-swap0)) MiB (limit $MAX_SWAP_GROWTH_MIB MiB)" >&2; false; }
+  (( temp < MAX_GPU_TEMP )) || { echo "GPU temperature: $temp °C (limit $MAX_GPU_TEMP °C)" >&2; false; }
+  ssd_swap=$(awk 'NR>1 && $1 !~ /zram/ {used+=$4} END{print used+0}' /proc/swaps)
+  (( ssd_swap <= ssd_swap0 )) || { echo 'SSD swap increased during startup' >&2; false; }
   ram=$(awk '/MemAvailable:/{print int($2/1024)}' /proc/meminfo)
-  (( ram >= MIN_RAM_MIB && SECONDS-start < START_TIMEOUT ))
+  (( ram >= MIN_RAM_MIB )) || { echo "Available RAM: $ram MiB (minimum $MIN_RAM_MIB MiB)" >&2; false; }
+  (( SECONDS-start < START_TIMEOUT )) || { echo "Startup timeout: $START_TIMEOUT s" >&2; false; }
   if curl -fsS --max-time 3 "http://127.0.0.1:$PORT/health" >"logs/${log_prefix}health.json" 2>/dev/null && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d.get("status") == "ok" and d.get("maintenance") == "serving"' "logs/${log_prefix}health.json" 2>/dev/null; then
     curl -fsS --max-time 5 "http://127.0.0.1:$PORT/v1/models" >"logs/${log_prefix}models.json"; break
   fi

@@ -22,12 +22,14 @@ The launch scripts below start an OpenAI-compatible inference API, independently
 
 ### 1. Choose and start a model server
 
-| Model / backend | Start command | Local API base URL | API model ID |
-|---|---|---|---|
-| **Qwen4 NVFP4 / FreeToken (recommended)** | `./s_start_qwen4_freetoken.sh start` | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
-| Qwen3-Coder Q5_K_M / FreeToken | `./s_start_qwen3_coder.sh start` | `http://127.0.0.1:28081/v1` | `Qwen3-Coder-30B-A3B-Instruct-Q5_K_M` |
-| Qwen4 UD-Q4_K_XL / Colibri | `./colibri/s_start_qwen4_colibri.sh start q4` | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q4_K_XL` |
-| Qwen4 UD-Q5_K_M / Colibri | `./colibri/s_start_qwen4_colibri.sh start q5` | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q5_K_M` |
+| Model / backend | Start command | Context (tokens) | Local API base URL | API model ID |
+|---|---|---:|---|---|
+| **Qwen4 NVFP4 / FreeToken (recommended)** | `./s_start_qwen4_freetoken.sh start` | **135,168** | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
+| Qwen3-Coder Q5_K_M / FreeToken | `./s_start_qwen3_coder.sh start` | 102,400 | `http://127.0.0.1:28081/v1` | `Qwen3-Coder-30B-A3B-Instruct-Q5_K_M` |
+| Qwen4 BetterQ NVFP4 / FreeToken (experimental) | `./s_start_qwen4_betterQ.sh start` | 135,168 (requested) | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
+| Qwen3.6 NVFP4 / FreeToken (legacy) | `./s_start_qwen30B.sh start` | Automatic (runtime-selected) | `http://127.0.0.1:1919/v1` | `Qwen3.6-35B-A3B-NVFP4` |
+| Qwen4 UD-Q4_K_XL / Colibri | `./colibri/s_start_qwen4_colibri.sh start q4` | 132,000 | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q4_K_XL` |
+| Qwen4 UD-Q5_K_M / Colibri | `./colibri/s_start_qwen4_colibri.sh start q5` | 132,000 | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q5_K_M` |
 
 First-time installation and checkpoint download instructions are available for [FreeToken Qwen4](#freetoken-qwen4), [FreeToken Qwen3-Coder](#freetoken-qwen3-coder) and [Colibri Qwen4](#colibri-qwen4). For FreeToken, copy `.env.example` to `.env` before the first launch. Qwen3-Coder additionally requires `./s_start_qwen3_coder.sh prepare` once to build its GGML CUDA kernels and measure bandwidth.
 
@@ -39,7 +41,9 @@ For example, after preparing the recommended FreeToken Qwen4 checkpoint:
 ./s_start_qwen4_freetoken.sh status
 ```
 
-All launchers support `status`, `logs`, `restart` and `stop`. Use `./s_start_qwen4_freetoken.sh stop` before starting another backend. For Colibri, switch between Q4 and Q5 with `./colibri/s_start_qwen4_colibri.sh restart q5` (or `restart q4`).
+All launchers support `start`, `status`, `logs`, `restart` and `stop`. For FreeToken, `start` recreates a stopped project container with the current configuration, while `stop` saves its logs and can be repeated after the container has been removed. Stop the active model before starting another backend. For Colibri, switch between Q4 and Q5 with `./colibri/s_start_qwen4_colibri.sh restart q5` (or `restart q4`).
+
+The FreeToken Qwen4 context is 135,168 tokens (132 Ki tokens) by default. Override it for one launch with `--context N`; verify the live context using `/v1/models`. The BetterQ checkpoint is incomplete and its requested 135,168-token context has yet to be validated. The legacy Qwen3.6 launcher uses the older `freetoken:cuda13` image and requires the NVIDIA checkpoint in the local Hugging Face cache; its context is selected automatically by that runtime. The Colibri contexts are configured capacities; the near-full context inference tests were performed on FreeToken Qwen4 and Qwen3-Coder.
 
 ### 2. Connect to the local API
 
