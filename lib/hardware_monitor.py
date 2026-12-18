@@ -40,7 +40,7 @@ class Monitor:
                 previous=self.samples[-1]['cpu_ticks']; current=s['cpu_ticks']; delta=[a-b for a,b in zip(current,previous)]; total=sum(delta[:8]); s['cpu_util_percent']=100*(1-(delta[3]+delta[4])/total) if total>0 else None
                 self.samples.append(s)
                 if s['oom'] or s['ram_available_mib']<self.min_ram or s['swap_used_mib']-self.samples[0]['swap_used_mib']>self.max_swap or (s['gpu_temp'] or 0)>=self.max_temp:
-                    self.error='Soglia hardware superata'; subprocess.run(['docker','stop','-t','5',self.container],timeout=20); return
+                    self.error='Hardware threshold exceeded'; subprocess.run(['docker','stop','-t','5',self.container],timeout=20); return
             except Exception as exc:
                 self.error=str(exc); return
     def __exit__(self,*args):

@@ -16,7 +16,7 @@ if [[ ${1:-} == --profile ]]; then
 fi
 case "$profile" in
   qwen4) defaults=() ;;
-  qwen3-coder) defaults=(--base http://127.0.0.1:28081 --model Qwen3-Coder-30B-A3B-Instruct-Q5_K_M --container qwen3-coder-freetoken --thinking off --quantization "GGUF Q5_K_M (Unsloth, revisione b17cb02dd882d5b6ab62fc777ad2995f19668350)" --baseline-run qwen4-valid) ;;
+  qwen3-coder) defaults=(--base http://127.0.0.1:28081 --model Qwen3-Coder-30B-A3B-Instruct-Q5_K_M --container qwen3-coder-freetoken --thinking off --quantization "GGUF Q5_K_M (Unsloth, revision b17cb02dd882d5b6ab62fc777ad2995f19668350)" --baseline-run qwen4-valid) ;;
   qwen4-colibri) defaults=(--base http://127.0.0.1:28082 --adapter colibri --thinking high --quantization "GGUF UD-Q4_K_XL (Unsloth)" --baseline-run qwen4-valid) ;;
   qwen4-colibri-q5) defaults=(--base http://127.0.0.1:28082 --adapter colibri --model Qwen4-35B-A3B-Colibri-UD-Q5_K_M --thinking high --thinking-tokens 16384 --max-tokens 16384 --quantization "GGUF UD-Q5_K_M (Unsloth)" --baseline-run qwen4-valid) ;;
   *) echo "Unknown profile: $profile" >&2; exit 2 ;;

@@ -99,7 +99,7 @@ while :; do
   if grep -q "Backend supervisor:" "$log"; then false; fi
   sleep 3
 done
-python3 lib/query_client.py --port "$PORT" --query 'Rispondi soltanto OK.' --max-tokens 16 --timeout 120
+python3 lib/query_client.py --port "$PORT" --query 'Reply with OK only.' --max-tokens 16 --timeout 120
 printf '%s\n' "$((SECONDS-start))" >"logs/${log_prefix}load-seconds.txt"
 docker logs "$CONTAINER_NAME" >"$log" 2>&1
 trap - ERR INT TERM
