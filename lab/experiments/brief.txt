@@ -1,0 +1,11 @@
+You are the sole developer. Start from an empty project. Create an original, polished and playable Italian falling-gems puzzle called Prisma in a browser. Use vertical trios of colored gems, move horizontally, cycle colors, soft and hard drop, clear connected groups of 4 or more equal gems with cascades, score, next preview, pause and restart. Choose your own design and implementation. Write your own automated tests, run them and inspect the real game visually. Fix any problems you find. You have a local browser with screenshot access. No external dependencies.
+
+Interface: a blank HTML page supplies <canvas id="game" width="800" height="640"></canvas> and loads game.js. Write the entire game in that file. Tests are Node.js scripts in test.js; use node:assert and node:vm to load game.js with a simulated canvas if needed. The test runner executes node test.js. You can ask for screenshots at any time, including after keyboard events. You will be given the actual image to inspect.
+
+Each turn send ONLY ONE action, on the first line:
+GAME followed by newline and complete JavaScript for game.js
+TEST followed by newline and complete JavaScript for test.js
+RUN to run the tests
+SHOT followed by optional comma-separated KeyboardEvent.key values, e.g. SHOT Enter,ArrowRight,ArrowDown. Space means a space. Each shot starts from a fresh page.
+DONE followed by a short Italian report when satisfied.
+Do not use Markdown fences. You have 14 actions. Start with GAME.

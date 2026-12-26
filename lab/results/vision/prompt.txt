@@ -1,0 +1,12 @@
+Fix the rendering bug in this JavaScript canvas game. The active trio and its landing preview must each be vertical, with all three gems in the same column. The board is 8x14. px,py are the anchor, pc is the array of three colors. fit(x,y) checks if the entire trio fits at an anchor. drawGem takes pixel x,y,size,color,alpha. Return only the corrected drawActive function, no markdown. Keep the existing API.
+function drawActive(){
+if(ov)return;
+for(var i=0;i<3;i++){
+var gx=px+i,gy=py+i;
+if(gy>=0)drawGem(BX+gx*CS,BY+gy*CS,CS,pc[i],1);
+}
+var lg=py;while(lg<BR&&ok(px,lg+1))lg++;
+for(var i=0;i<3;i++){
+if(lg<BR){X.save();X.globalAlpha=0.25;drawGem(BX+(px+i)*CS,BY+lg*CS,CS,pc[i],0.25);X.restore();}
+}
+}

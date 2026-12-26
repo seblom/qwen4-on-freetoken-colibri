@@ -1,0 +1,19 @@
+PASS: state shape
+PASS: auto fall after 1000ms
+FAIL: bounds - Expected values to be strictly equal:
+
+6 !== 7
+
+PASS: cycle
+PASS: pause
+FAIL: hard drop and clear 4+ - The expression evaluated to a falsy value:
+
+  assert.ok(board.slice(-3).every(row => row[x] === 1))
+
+FAIL: game over - Expected values to be strictly equal:
+
+false !== true
+
+PASS: restart
+
+Summary: 5 passed, 3 failed, 8 total
