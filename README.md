@@ -187,6 +187,8 @@ For Q5, a 25 GB RAM budget triggered the 2,048 MiB free-memory guard with 14, 12
 
 ### Local coding lab
 
+[Play Prisma, run the checks and explore the recorded experiments](lab/README.md). The verified build opens with `./lab/s_start_lab.sh` and the offline checks run with `./lab/s_run_lab.sh test`.
+
 BetterQ built a browser puzzle from scratch and requested a Firefox screenshot. Its final claim of 15/15 passed checks disagreed with the independent rerun, which found 12 passes among 14 actual tests. The screenshot also showed horizontal pieces where the specification required vertical trios.
 
 In a separate repair exercise, five autonomous rewrites used 43,643 local tokens and ended at 5/8. Targeted edits with explicit guidance took 2,397 local tokens and passed eight logic checks and six Firefox checks. A paired visual test showed that adding a screenshot helped the model render all three landing-preview gems instead of one. This single experiment does not establish a general accuracy gain or OpenAI token savings. A controlled comparison would need fresh sessions and identical acceptance tests.

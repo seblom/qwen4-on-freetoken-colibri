@@ -1,0 +1,8 @@
+experiment,responses,prompt_tokens,cached_prompt_tokens,completion_tokens,total_tokens
+"Initial game, tests and revision",3,4905,0,9837,14742
+Autonomous repair,5,22396,4416,21247,43643
+Targeted blocks,7,5203,832,3216,8419
+Function and line edits,12,1350,0,1047,2397
+"Vision, text only",1,269,0,150,419
+"Vision, screenshot",1,771,256,149,920
+From scratch,14,251234,187264,37196,288430

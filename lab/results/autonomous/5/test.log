@@ -1,0 +1,16 @@
+PASS: state shape
+FAIL: auto fall after 1000ms - gem should fall
+PASS: bounds
+PASS: cycle
+PASS: pause
+FAIL: hard drop and clear 4+ - Expected values to be strictly equal:
+
+2 !== 3
+
+FAIL: game over - Expected values to be strictly equal:
+
+false !== true
+
+PASS: restart
+
+Summary: 5 passed, 3 failed, 8 total
