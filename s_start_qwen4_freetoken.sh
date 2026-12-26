@@ -8,7 +8,12 @@ set +a
 served_model=${FT_SERVED_MODEL:-Qwen4-35B-A3B}
 model_file=${FT_MODEL_FILE:-}
 log_prefix=${FT_LOG_PREFIX:-}
-usage() { echo 'Usage: s_start_qwen4_freetoken.sh {start|stop|restart|status|logs|check} [--context N] [--dry-run] [--PARAM value] (PARAM: lowercase .env key with hyphens instead of underscores)'; }
+usage() {
+  local launcher=${FT_LAUNCHER_NAME:-${BASH_SOURCE[0]##*/}}
+  printf 'Usage: %s {start|stop|restart|status|logs|check} [--context N] [--dry-run] [--PARAM value]\n' "$launcher"
+  echo 'Options from .env.example ( --context is an alias for --context-size ):'
+  awk -F= '/^[A-Z_]+=/ {gsub(/_/, "-", $1); print "  --" tolower($1)}' .env.example
+}
 action=${1:---help}; shift || true
 case "$action" in -h|--help) usage; exit;; esac
 dry=0
@@ -21,9 +26,34 @@ for dep in docker nvidia-smi curl python3 flock; do command -v "$dep" >/dev/null
 mkdir -p logs cache/freetoken/benchbw config
 exec 9>logs/start.lock
 flock -n 9 || { echo 'Startup operation already in progress'; exit 1; }
-owned() { [[ $(docker inspect -f '{{index .Config.Labels "project"}}' "$CONTAINER_NAME" 2>/dev/null || :) == test-freetoken ]]; }
+owned() { [[ $(docker inspect -f '{{index .Config.Labels "project"}}' "${1:-$CONTAINER_NAME}" 2>/dev/null || :) == test-freetoken ]]; }
 stop() { if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then owned || { echo 'Container belongs to another project'; exit 1; }; docker stop -t 20 "$CONTAINER_NAME" >/dev/null; docker logs "$CONTAINER_NAME" >"logs/${log_prefix}last-server.log" 2>&1; docker rm "$CONTAINER_NAME" >/dev/null; fi; }
+# Require the configured GPU budget, including memory used by non-Docker processes.
+check_gpu() {
+  local memory
+  memory=$(nvidia-smi --query-gpu=memory.total,memory.free --format=csv,noheader,nounits) || return 1
+  if ! python3 - "$MEMORY_RATIO" "$memory" <<'PYGPU'
+import math, sys
+ratio = float(sys.argv[1])
+if not 0 < ratio <= 1:
+    sys.exit("MEMORY_RATIO must be greater than zero and at most 1")
+for row in sys.argv[2].splitlines():
+    total, free = map(int, row.split(","))
+    required = math.ceil(total * ratio)
+    print(f"Free VRAM: {free} MiB, required budget: {required} MiB")
+    if free < required:
+        sys.exit("Insufficient VRAM. Check active GPU processes.")
+if not sys.argv[2].strip():
+    sys.exit("No GPU detected")
+PYGPU
+  then
+    nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv >&2 || true
+    return 1
+  fi
+}
+
 check() {
+  check_gpu
   docker image inspect "$IMAGE" >/dev/null
   nvidia-smi --query-gpu=name,uuid,memory.free --format=csv
   docker run --rm --pull never --device=nvidia.com/gpu=all --entrypoint nvidia-smi "$IMAGE" -L
@@ -38,9 +68,15 @@ check() {
   fi
   python3 - "$MODEL_DIR" <<'PY'
 import json, pathlib, sys
-p=pathlib.Path(sys.argv[1]); c=json.loads((p/'config.json').read_text()); assert 'Qwen4MoeForConditionalGeneration' in c['architectures']
+p=pathlib.Path(sys.argv[1])
+for name in ('config.json', 'model.safetensors.index.json'):
+    if not (p / name).is_file():
+        sys.exit(f'Incomplete checkpoint: missing {p / name}')
+c=json.loads((p/'config.json').read_text()); assert 'Qwen4MoeForConditionalGeneration' in c['architectures']
 w=json.loads((p/'model.safetensors.index.json').read_text())['weight_map']
-missing=[f for f in set(w.values()) if not (p/f).is_file()]; assert not missing, missing
+missing = sorted(f for f in set(w.values()) if not (p/f).is_file() or not (p/f).stat().st_size)
+if missing:
+    sys.exit(f'Incomplete checkpoint: missing or empty shards: {missing}')
 assert 'vision_config' in c
 print('Checkpoint:', p, c['architectures'])
 PY
@@ -57,6 +93,9 @@ if [[ $MOE_CACHE_AUTO == 1 ]]; then args+=(--moe-cache-auto); elif [[ -n $MOE_CA
 [[ -z $KV_RESERVE_TOKENS ]] || args+=(--kv-reserve-tokens "$KV_RESERVE_TOKENS")
 [[ $MOE_PREFILL_HIT_D2D != 1 ]] || args+=(--moe-prefill-hit-d2d)
 [[ $DISABLE_MOE_PREFILL_OVERLAP != 1 ]] || args+=(--disable-moe-prefill-overlap)
+if [[ -n ${FT_EMBED_WEIGHTS:-} ]]; then
+  args+=(--embed-weights "$FT_EMBED_WEIGHTS")
+fi
 extra_docker_args=()
 if [[ -n $model_file ]]; then
   extra_docker_args=(-e TVM_FFI_CACHE_DIR=/root/.cache/freetoken/tvm-ffi -e MAX_JOBS=1 -e MALLOC_ARENA_MAX=2 -e MALLOC_TRIM_THRESHOLD_=65536 -e OMP_NUM_THREADS=1)
@@ -65,9 +104,11 @@ cmd=(docker run -d --pull never --name "$CONTAINER_NAME" --label project=test-fr
 printf '%q ' "${cmd[@]}"; echo
 (( ! dry )) || exit 0
 printf 'Configured context: %s tokens\n' "$CONTEXT_SIZE"
-if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-  owned || { echo 'Container belongs to another project'; exit 1; }
-  case $(docker inspect -f '{{.State.Status}}' "$CONTAINER_NAME") in
+# Keep the original ID until all checks pass, then recreate the stopped container.
+stopped_id=$(docker ps -a --no-trunc --filter "name=^/${CONTAINER_NAME}$" --format '{{.ID}}')
+if [[ -n $stopped_id ]]; then
+  owned "$stopped_id" || { echo 'Container belongs to another project'; exit 1; }
+  case $(docker inspect -f '{{.State.Status}}' "$stopped_id") in
     exited|created) echo 'Stopped container found; recreating with the current configuration';;
     *) echo 'Container already exists; use restart or stop'; exit 1;;
   esac
@@ -84,8 +125,7 @@ with socket.socket() as s:
     s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
     s.bind(('0.0.0.0',int(sys.argv[1])))
 PY
-if docker inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
-  owned || { echo 'Container belongs to another project'; exit 1; }
+if [[ -n $stopped_id ]]; then
   docker logs "$CONTAINER_NAME" >"logs/${log_prefix}last-server.log" 2>&1
   docker rm "$CONTAINER_NAME" >/dev/null
 fi

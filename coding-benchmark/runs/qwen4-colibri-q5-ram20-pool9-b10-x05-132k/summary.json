@@ -1,0 +1,191 @@
+{
+  "planned": 2,
+  "completed": 2,
+  "attempts": 4,
+  "first": {
+    "n": 2,
+    "pass_count": 1,
+    "pass_percent": 50.0,
+    "score": 93.75,
+    "syntax_percent": 100.0,
+    "tests_percent": 83.33,
+    "latency_mean": 101.33,
+    "latency_median": 101.33,
+    "generation_mean": 25.76,
+    "generation_median": 25.76,
+    "prefill_mean": 18.6,
+    "prefill_median": 18.6,
+    "prompt_tokens": 381,
+    "completion_tokens": 4781,
+    "reasoning_tokens": null
+  },
+  "best": {
+    "n": 2,
+    "pass_count": 1,
+    "pass_percent": 50.0,
+    "score": 93.75,
+    "syntax_percent": 100.0,
+    "tests_percent": 83.33,
+    "latency_mean": 101.33,
+    "latency_median": 101.33,
+    "generation_mean": 25.76,
+    "generation_median": 25.76,
+    "prefill_mean": 18.6,
+    "prefill_median": 18.6,
+    "prompt_tokens": 381,
+    "completion_tokens": 4781,
+    "reasoning_tokens": null
+  },
+  "recovered": 0,
+  "initial_failures": 1,
+  "by_mode": {
+    "high": {
+      "first": {
+        "n": 2,
+        "pass_count": 1,
+        "pass_percent": 50.0,
+        "score": 93.75,
+        "syntax_percent": 100.0,
+        "tests_percent": 83.33,
+        "latency_mean": 101.33,
+        "latency_median": 101.33,
+        "generation_mean": 25.76,
+        "generation_median": 25.76,
+        "prefill_mean": 18.6,
+        "prefill_median": 18.6,
+        "prompt_tokens": 381,
+        "completion_tokens": 4781,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 2,
+        "pass_count": 1,
+        "pass_percent": 50.0,
+        "score": 93.75,
+        "syntax_percent": 100.0,
+        "tests_percent": 83.33,
+        "latency_mean": 101.33,
+        "latency_median": 101.33,
+        "generation_mean": 25.76,
+        "generation_median": 25.76,
+        "prefill_mean": 18.6,
+        "prefill_median": 18.6,
+        "prompt_tokens": 381,
+        "completion_tokens": 4781,
+        "reasoning_tokens": null
+      }
+    }
+  },
+  "by_category": {
+    "Bash e Linux": {
+      "first": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 126.5,
+        "latency_median": 126.5,
+        "generation_mean": 27.63,
+        "generation_median": 27.63,
+        "prefill_mean": 17.31,
+        "prefill_median": 17.31,
+        "prompt_tokens": 181,
+        "completion_tokens": 3202,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 1,
+        "pass_percent": 100.0,
+        "score": 100.0,
+        "syntax_percent": 100.0,
+        "tests_percent": 100.0,
+        "latency_mean": 126.5,
+        "latency_median": 126.5,
+        "generation_mean": 27.63,
+        "generation_median": 27.63,
+        "prefill_mean": 17.31,
+        "prefill_median": 17.31,
+        "prompt_tokens": 181,
+        "completion_tokens": 3202,
+        "reasoning_tokens": null
+      }
+    },
+    "Sicurezza": {
+      "first": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 87.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 66.67,
+        "latency_mean": 76.16,
+        "latency_median": 76.16,
+        "generation_mean": 23.9,
+        "generation_median": 23.9,
+        "prefill_mean": 19.9,
+        "prefill_median": 19.9,
+        "prompt_tokens": 200,
+        "completion_tokens": 1579,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 1,
+        "pass_count": 0,
+        "pass_percent": 0.0,
+        "score": 87.5,
+        "syntax_percent": 100.0,
+        "tests_percent": 66.67,
+        "latency_mean": 76.16,
+        "latency_median": 76.16,
+        "generation_mean": 23.9,
+        "generation_median": 23.9,
+        "prefill_mean": 19.9,
+        "prefill_median": 19.9,
+        "prompt_tokens": 200,
+        "completion_tokens": 1579,
+        "reasoning_tokens": null
+      }
+    }
+  },
+  "by_difficulty": {
+    "molto complesso": {
+      "first": {
+        "n": 2,
+        "pass_count": 1,
+        "pass_percent": 50.0,
+        "score": 93.75,
+        "syntax_percent": 100.0,
+        "tests_percent": 83.33,
+        "latency_mean": 101.33,
+        "latency_median": 101.33,
+        "generation_mean": 25.76,
+        "generation_median": 25.76,
+        "prefill_mean": 18.6,
+        "prefill_median": 18.6,
+        "prompt_tokens": 381,
+        "completion_tokens": 4781,
+        "reasoning_tokens": null
+      },
+      "best": {
+        "n": 2,
+        "pass_count": 1,
+        "pass_percent": 50.0,
+        "score": 93.75,
+        "syntax_percent": 100.0,
+        "tests_percent": 83.33,
+        "latency_mean": 101.33,
+        "latency_median": 101.33,
+        "generation_mean": 25.76,
+        "generation_median": 25.76,
+        "prefill_mean": 18.6,
+        "prefill_median": 18.6,
+        "prompt_tokens": 381,
+        "completion_tokens": 4781,
+        "reasoning_tokens": null
+      }
+    }
+  }
+}

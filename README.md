@@ -26,10 +26,10 @@ The launch scripts below start an OpenAI-compatible inference API, independently
 |---|---|---:|---|---|
 | **Qwen4 NVFP4 / FreeToken (recommended)** | `./s_start_qwen4_freetoken.sh start` | **135,168** | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
 | Qwen3-Coder Q5_K_M / FreeToken | `./s_start_qwen3_coder.sh start` | 102,400 | `http://127.0.0.1:28081/v1` | `Qwen3-Coder-30B-A3B-Instruct-Q5_K_M` |
-| Qwen4 BetterQ NVFP4 / FreeToken (experimental) | `./s_start_qwen4_betterQ.sh start` | 135,168 (requested) | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
+| Qwen4 BetterQ NVFP4 / FreeToken (experimental) | `./s_start_qwen4_betterQ.sh start` | 135,168 | `http://127.0.0.1:28080/v1` | `Qwen4-35B-A3B` |
 | Qwen3.6 NVFP4 / FreeToken (legacy) | `./s_start_qwen30B.sh start` | Automatic (runtime-selected) | `http://127.0.0.1:1919/v1` | `Qwen3.6-35B-A3B-NVFP4` |
 | Qwen4 UD-Q4_K_XL / Colibri | `./colibri/s_start_qwen4_colibri.sh start q4` | 132,000 | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q4_K_XL` |
-| Qwen4 UD-Q5_K_M / Colibri | `./colibri/s_start_qwen4_colibri.sh start q5` | 132,000 | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q5_K_M` |
+| Qwen4 UD-Q5_K_M / Colibri | `./s_start_qwen4_colibri_q5.sh start` | 132,000 | `http://127.0.0.1:28082/v1` | `Qwen4-35B-A3B-Colibri-UD-Q5_K_M` |
 
 First-time installation and checkpoint download instructions are available for [FreeToken Qwen4](#freetoken-qwen4), [FreeToken Qwen3-Coder](#freetoken-qwen3-coder) and [Colibri Qwen4](#colibri-qwen4). For FreeToken, copy `.env.example` to `.env` before the first launch. Qwen3-Coder additionally requires `./s_start_qwen3_coder.sh prepare` once to build its GGML CUDA kernels and measure bandwidth.
 
@@ -41,9 +41,9 @@ For example, after preparing the recommended FreeToken Qwen4 checkpoint:
 ./s_start_qwen4_freetoken.sh status
 ```
 
-All launchers support `start`, `status`, `logs`, `restart` and `stop`. For FreeToken, `start` recreates a stopped project container with the current configuration, while `stop` saves its logs and can be repeated after the container has been removed. Stop the active model before starting another backend. For Colibri, switch between Q4 and Q5 with `./colibri/s_start_qwen4_colibri.sh restart q5` (or `restart q4`).
+All launchers support `start`, `status`, `logs`, `restart` and `stop`. For FreeToken, `start` recreates a stopped project container with the current configuration, while `stop` saves its logs and can be repeated after the container has been removed. Stop the active model before starting another backend. For Colibri, switch between Q4 and Q5 by stopping the current service and starting the desired profile.
 
-The FreeToken Qwen4 context is 135,168 tokens (132 Ki tokens) by default. Override it for one launch with `--context N`; verify the live context using `/v1/models`. The BetterQ checkpoint is incomplete and its requested 135,168-token context has yet to be validated. The legacy Qwen3.6 launcher uses the older `freetoken:cuda13` image and requires the NVIDIA checkpoint in the local Hugging Face cache; its context is selected automatically by that runtime. The Colibri contexts are configured capacities; the near-full context inference tests were performed on FreeToken Qwen4 and Qwen3-Coder.
+The FreeToken Qwen4 context is 135,168 tokens (132 Ki tokens) by default. Override it for one launch with `--context N`; verify the live context using `/v1/models`. BetterQ also starts at 135,168 tokens with input embeddings in host RAM. The longest request tested at that setting used 10,585 tokens. The legacy Qwen3.6 launcher uses the older `freetoken:cuda13` image and requires the NVIDIA checkpoint in the local Hugging Face cache; its context is selected automatically by that runtime. The Colibri contexts are configured capacities; the near-full context inference tests were performed on FreeToken Qwen4 and Qwen3-Coder.
 
 ### 2. Connect to the local API
 
@@ -155,12 +155,13 @@ Open `http://127.0.0.1:8095/` to navigate run reports, or open the HTML files di
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | FreeToken Qwen4 NVFP4 | Off | 135,168 | 39/50 (78%) | 45/50 (90%) | 86.05 / 93.70 | 99.91 | 59.78 | 7.05 s |
 | FreeToken Qwen4 NVFP4 | High | 135,168 | 46/50 (92%) | **48/50 (96%)** | 94.35 / 97.10 | 102.12 | **58.53** | 23.74 s |
+| FreeToken Qwen4 BetterQ | High | 32,768 | 46/50 (92%) | 48/50 (96%) | 94.85 / 96.55 | 88.41 | 41.09 | 35.61 s |
 | Colibri Qwen4 UD-Q4_K_XL | High | 132,000 | 45/50 (90%) | 47/50 (94%) | 93.85 / 96.90 | 24.22 | 24.48 | 59.85 s |
 | FreeToken Qwen3-Coder Q5_K_M | Off | 102,400 | 35/50 (70%) | 37/50 (74%) | 82.60 / 86.85 | 55.99 | 46.32 | 8.40 s |
 
 Throughput and latency are arithmetic means for first attempts. FreeToken exposes server timing; Colibri timing is estimated from client streaming and usage. The comparison HTML includes a common client-side timing method where available. FreeToken's Qwen4 high run was about 2.4× faster in generation than Colibri's Q4 run. Including the separate 16,384-token follow-ups raises FreeToken high to 49/50 (P10 recovered) and Colibri Q4 to 48/50 (B09 recovered). These supplements use a different output budget and are kept outside the main matrix.
 
-Colibri Q5 was stopped after its first exercise because of low throughput. One matched P01 experiment then tested a larger host expert pool.
+The original Colibri Q5 run stopped after its first exercise because of low throughput. One matched P01 experiment then tested a larger host expert pool.
 
 | Q5 P01 | Automatic pool | Explicit 14 GiB pool |
 |---|---:|---:|
@@ -174,6 +175,22 @@ Colibri Q5 was stopped after its first exercise because of low throughput. One m
 
 Generation improved by 3.32× in this single trial. The larger pool held 6,530 of 10,128 non-GPU experts, up from 5,148. The engine's resident memory reached approximately 24 GiB. Route history and cache state differed after restart; this is one performance observation, with no demonstrated accuracy gain. A machine with 64 GB RAM could potentially keep more experts resident, but that configuration was not measured.
 
+### December 26 follow-up tests
+
+**FlashML remains the recommended everyday setup.** It matched BetterQ on solved exercises at the same 8,192-token budget, generated 42% more tokens per second and completed a 132,363-token multimodal request. The two configurations differ in precision, expert cache, prefill overlap and memory placement.
+
+- [BetterQ full run](coding-benchmark/runs/betterq-full-20261226-133831/results.csv) covered 50 exercises in 53 attempts. P01 and B09 hit the output limit. [Repeating just those two at 16,384 tokens](coding-benchmark/runs/betterq-p01-b09-high-16k/results.csv) recovered both. The combined 50/50 uses two budgets. The uniform-budget result remains 48/50.
+- [BetterQ at 135,168 context](coding-benchmark/runs/betterq-132k-p01-b09-high-16k/results.csv) passed P01 on the second attempt and B09 on the first. The longest request used 505 input and 10,080 output tokens. Peak VRAM was 7,361 MiB. The full context window still needs a long-input test.
+- [Colibri Q5_K_M on B10 and X05](coding-benchmark/runs/qwen4-colibri-q5-ram20-pool9-b10-x05-132k/results.csv) passed B10 on the first attempt at 17.31 prefill and 27.63 generation tok/s. X05 passed two of three checks on all three attempts. Its generation rates were 23.90, 27.58 and 27.83 tok/s. The Q5 budget was 16,384 tokens, twice the original Q4 budget.
+
+For Q5, a 25 GB RAM budget triggered the 2,048 MiB free-memory guard with 14, 12 and 9 GiB host pools. Reducing the RAM budget to 20 GB cut the per-layer cache from 121 to 67 slots. With a 9 GiB pool the run finished with at least 3,122 MiB available RAM, peak VRAM of 7,393 MiB and zero SSD swap.
+
+### Local coding lab
+
+BetterQ built a browser puzzle from scratch and requested a Firefox screenshot. Its final claim of 15/15 passed checks disagreed with the independent rerun, which found 12 passes among 14 actual tests. The screenshot also showed horizontal pieces where the specification required vertical trios.
+
+In a separate repair exercise, five autonomous rewrites used 43,643 local tokens and ended at 5/8. Targeted edits with explicit guidance took 2,397 local tokens and passed eight logic checks and six Firefox checks. A paired visual test showed that adding a screenshot helped the model render all three landing-preview gems instead of one. This single experiment does not establish a general accuracy gain or OpenAI token savings. A controlled comparison would need fresh sessions and identical acceptance tests.
+
 ## Reports and raw data
 
 Download or clone the repository and open these standalone HTML files in any browser. GitHub displays HTML source in its file viewer. The Markdown summary can be read directly on GitHub.
@@ -186,7 +203,7 @@ Download or clone the repository and open these standalone HTML files in any bro
 - [Inference, vision, context and tuning measurements](results/performance_report.html)
 - [Complete result summary](REPORT.md)
 
-Each coding run includes `run.json`, `summary.json`, `results.csv`, an English `benchmark_report.html` and the original per-attempt request, response, candidate, SSE stream and hardware evidence. Report explanations and exercise descriptions are in English. The historical prompts and model responses remain in their original language for reproducibility. Machine-specific home paths, host identifiers and GPU UUIDs have been anonymized.
+The original December 18 coding runs include `run.json`, `summary.json`, `results.csv`, an English `benchmark_report.html` and the original per-attempt request, response, candidate, SSE stream and hardware evidence. Report explanations and exercise descriptions are in English. The December 26 follow-ups include per-attempt CSV files and JSON summaries. The historical prompts and model responses remain in their original language for reproducibility. Machine-specific home paths, host identifiers and GPU UUIDs have been anonymized.
 
 The original test vectors and reference solutions are published under `coding-benchmark/private/`. They are withheld from the model during evaluation. Future models may encounter the published dataset during training, so this is a public regression benchmark rather than a permanently unseen test set.
 
@@ -259,6 +276,22 @@ docker run --rm --pull never --device=nvidia.com/gpu=all --memory 24g --memory-s
 
 The server is at `http://127.0.0.1:28080/v1`. Query it with `./s_query_qwen4.sh 'Explain DRBD'` or add `--image test-data/images/known.png`. Use `status`, `logs`, `restart` and `stop` on the launcher as needed.
 
+### FreeToken Qwen4 BetterQ
+
+Download the NVIDIA checkpoint separately from FlashML. The four weight shards total 46.88 GB. Verify their hashes before launching.
+
+```bash
+model_dir="$HOME/AI/freetoken/qwen4/nvidia-Qwen4-35B-A3B-NVFP4"
+hf download nvidia/Qwen4-35B-A3B-NVFP4 \
+  --revision 00b1f612ea8c24739c2fc38d010d92ce54349e22 --local-dir "$model_dir"
+checksums="$PWD/results/betterq-sha256.txt"
+(cd "$model_dir" && sha256sum -c "$checksums")
+./s_start_qwen4_betterQ.sh check
+./s_start_qwen4_betterQ.sh start
+```
+
+The launcher uses 256 expert slots, disables MoE prefill overlap and keeps input embeddings in host RAM. With GPU embeddings, CUDA graph capture ran out of memory. For the original 32K benchmark configuration use `./s_start_qwen4_betterQ.sh restart --context 32768`. Stop any active engine before switching.
+
 ### FreeToken Qwen3-Coder
 
 The GGUF file is `Qwen3-Coder-30B-A3B-Instruct-Q5_K_M.gguf` (21,725,584,544 bytes, SHA-256 `4b78837bbec5ee248e4a5642bf608b6793721af41b92589e40c8da0bce58b907`).
@@ -309,21 +342,29 @@ python3 "$HOME/colibri/c/tools/gguf_import.py" \
   "$model_dir/qwen4-35b-q5.colibri" --mode link --mmproj "$model_dir/qwen4-35b/mmproj-F16.gguf"
 ```
 
-Expected SHA-256 values for every shard and the mmproj are in [colibri/evidence/expected-sha256.json](colibri/evidence/expected-sha256.json). The launcher uses a transient user systemd service for persistence, `--ctx 132000`, `--ram 25`, `--vram 6.2`, GPU 0, quality policy, auto-tier, one KV slot and one queued request. It sets `COLI_CUDA_CHAIN_ROWS=64`, `COLI_CUDA_CHAIN_LAYERWISE_ROWS=64`, `COLI_CUDA_CHAIN_PROMPT_STAGE_MB=128` and `Q38_MTP=0`. Initial experiments at 256,000 context and the per-matrix fallback were much slower. The 132,000 context was configured and reported by the API; a near-full Colibri prompt was not tested.
+Expected SHA-256 values for every shard and the mmproj are in [colibri/evidence/expected-sha256.json](colibri/evidence/expected-sha256.json). The generic launcher uses a transient user systemd service for persistence, `--ctx 132000`, `--ram 25`, `--vram 6.2`, GPU 0, quality policy, auto-tier, one KV slot and one queued request. It sets `COLI_CUDA_CHAIN_ROWS=64`, `COLI_CUDA_CHAIN_LAYERWISE_ROWS=64`, `COLI_CUDA_CHAIN_PROMPT_STAGE_MB=128` and `Q38_MTP=0`. Initial experiments at 256,000 context and the per-matrix fallback were much slower. The 132,000 context was configured and reported by the API; a near-full Colibri prompt was not tested.
 
 ```bash
 ./colibri/s_start_qwen4_colibri.sh plan q4
 ./colibri/s_start_qwen4_colibri.sh start q4
 ./colibri/s_start_qwen4_colibri.sh status
 # When ready to switch checkpoint:
-./colibri/s_start_qwen4_colibri.sh restart q5
+./s_start_qwen4_colibri_q5.sh restart
 # Stop the engine:
 ./colibri/s_start_qwen4_colibri.sh stop
 ```
 
-Q4 defaults to 8,192 output tokens. Q5 defaults to 16,384, including reasoning. Override `COLI_CONTEXT`, `COLI_MAX_OUTPUT`, `COLI_RAM_GB`, `COLI_VRAM_GB` and `COLI_CUDA_CHAIN_POOL_GB` as needed. The API listens at `http://127.0.0.1:28082/v1`.
+The dedicated Q5 launcher uses the tested 20 GB RAM budget and 9 GiB pool. Q4 defaults to 8,192 output tokens. Q5 defaults to 16,384, including reasoning. Override `COLI_CONTEXT`, `COLI_MAX_OUTPUT`, `COLI_RAM_GB`, `COLI_VRAM_GB` and `COLI_CUDA_CHAIN_POOL_GB` as needed. The API listens at `http://127.0.0.1:28082/v1`.
 
 ## Running the coding benchmark
+
+With BetterQ running, `./s_bench_qwen4_betterQ.sh` prints a running comparison against FlashML on the same exercises. Use `--quick` for the short suite or `--resume ID` to continue a run. For the two Colibri Q5 follow-ups, launch `./s_start_qwen4_colibri_q5.sh start` and run
+
+```bash
+./coding-benchmark/s_run_coding_benchmark.sh --full --profile qwen4-colibri-q5 \
+  --exercise B10 --exercise X05 --timeout 1800 --run-id q5-b10-x05
+```
+
 
 Use a new run ID to retain the archived evidence. Run the profile matching the active engine.
 
@@ -361,7 +402,7 @@ The benchmark prints results after every attempt. HTML/CSV/JSON reports are refr
 - Python/Bash/SQLite candidates run in isolated containers with no network, read-only filesystem, UID 65534, 128 MiB memory, one CPU, 32-process limit, all capabilities dropped, no-new-privileges and a timeout/output cap. Compose is evaluated as declarative JSON with semantic contracts rather than deploying services.
 - Scoring: 60 correctness, 15 edge cases, 10 maintainability, 10 security, 5 efficiency. The last three use automated proxies. Pass@1 requires passing all checks on the first attempt; best pass uses the strongest observed attempt per exercise. Backend errors and truncated responses remain recorded separately.
 - Temperature 0, top-p 1; seed unspecified. Default output budget 4,096 for off, 8,192 for high. The Q5 and supplemental trials use 16,384. Comparisons across these budgets confound quantization and budget effects. Off and high sessions are independent.
-- The earliest `qwen4-first` pilot had a Python loader bug and is excluded from accuracy conclusions. The corrected `qwen4-valid` run has 122 requests across both modes. Qwen3's 16K pilot was interrupted for low RAM; its official run contains 78 requests. Q4 Colibri's 256K pilot was interrupted for low speed. The official Q4 run was resumed after B09's supplemental run with a fresh engine cache. Q5 was interrupted after P01; no full-suite Q5 accuracy claim is made.
+- The earliest `qwen4-first` pilot had a Python loader bug and is excluded from accuracy conclusions. The corrected `qwen4-valid` run has 122 requests across both modes. Qwen3's 16K pilot was interrupted for low RAM; its official run contains 78 requests. Q4 Colibri's 256K pilot was interrupted for low speed. The official Q4 run was resumed after B09's supplemental run with a fresh engine cache. The original Q5 run stopped after P01. The later B10 and X05 trials cover only two selected exercises.
 - The data is from one hardware configuration and one run per main setup. No repeated randomized trial or confidence interval was measured. Different checkpoint quantizations, context/cache layout and server timing semantics limit causal comparisons.
 
 ## Additional inference experiments

@@ -16,6 +16,17 @@ All stored coding runs. The invalid initial Qwen4 pilot is retained for audit on
 | qwen4-valid | high | completed | 50/50 | 46/50 (92.0%) | 48/50 (96.0%) | 94.35/97.1 | 102.12 | 58.53 |
 | qwen4-valid | off | completed | 50/50 | 39/50 (78.0%) | 45/50 (90.0%) | 86.05/93.7 | 99.91 | 59.78 |
 
+## December 26 follow-ups
+
+| Run | Pass@1 | Best | Initial/final score | Prefill / generation tok/s |
+|---|---:|---:|---:|---:|
+| [BetterQ 32K, 8K output](coding-benchmark/runs/betterq-full-20261226-133831/results.csv) | 46/50 | 48/50 | 94.85 / 96.55 | 88.41 / 41.09 |
+| [BetterQ 32K, P01 and B09 at 16K](coding-benchmark/runs/betterq-p01-b09-high-16k/results.csv) | 1/2 | 2/2 | 63.75 / 100 | 110.09 / 41.68 |
+| [BetterQ 132 Ki, P01 and B09 at 16K](coding-benchmark/runs/betterq-132k-p01-b09-high-16k/results.csv) | 1/2 | 2/2 | 63.75 / 100 | 77.21 / 41.67 |
+| [Colibri Q5, B10 and X05 at 16K](coding-benchmark/runs/qwen4-colibri-q5-ram20-pool9-b10-x05-132k/results.csv) | 1/2 | 1/2 | 93.75 / 93.75 | 18.60 / 25.76 |
+
+Rates are first-attempt means. Colibri rates are client estimates. The two-exercise supplements are separate from the full runs. The following reports cover the original experiments.
+
 ## Reports
 
 [PDF executive summary](results/benchmark_comparison_summary.pdf)

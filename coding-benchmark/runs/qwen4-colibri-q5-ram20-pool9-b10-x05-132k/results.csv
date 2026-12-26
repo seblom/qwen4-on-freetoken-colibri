@@ -1,0 +1,5 @@
+id,category,difficulty,mode,attempt,status,passed,score,passed_tests,total_tests,syntax,seconds,ttft,prompt_tokens,completion_tokens,reasoning_tokens,prefill_tps,generation_tps,peak_vram_mib,peak_ram_mib,peak_gpu_temp,peak_gpu_watts,peak_gpu_util
+B10,Bash e Linux,molto complesso,high,1,evaluated,True,100.0,3,3,True,126.50198498500322,10.458670073003304,181,3202,,17.30621567910538,27.626847164231243,7381.0,26133,48.84,55.62,100.0
+X05,Sicurezza,molto complesso,high,1,evaluated,False,87.5,2,3,True,76.16146219999791,10.049893971998245,200,1579,,19.900707465895138,23.902635964945002,7381.0,26616,49.78,52.37,99.0
+X05,Sicurezza,molto complesso,high,2,evaluated,False,87.5,2,3,True,466.76145223300045,34.70612985800108,899,11915,,25.903205101756583,27.578145376489964,7393.0,27175,52.72,55.65,100.0
+X05,Sicurezza,molto complesso,high,3,evaluated,False,87.5,2,3,True,536.871899867001,28.079322689001856,1505,14157,,53.59815892530343,27.825272011970547,7391.0,27958,52.19,56.15,100.0
